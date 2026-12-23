@@ -1,0 +1,16 @@
+# yoann.co
+
+Site personnel, construit avec [Astro](https://astro.build) et publié sur https://www.yoann.co.
+
+- `src/pages` : une page par fichier
+- `src/layouts` : le gabarit HTML commun
+- `src/components` : les blocs réutilisables
+- `src/styles` : le CSS global
+- `public` : les fichiers servis tels quels
+
+```sh
+npm install
+npm run dev
+```
+
+Chaque push sur `main` publie le site.
