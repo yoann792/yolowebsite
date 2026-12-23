@@ -13,25 +13,24 @@ import Base from '../layouts/Base.astro';
 
   <main>
     <h1>Hello world</h1>
-    <button class="replay" type="button" data-replay>Rejouer</button>
+    <button class="button" type="button" data-replay>Rejouer</button>
   </main>
   <Arcade />
 </Base>
 
 <style>
   main {
+    padding: 24px;
     text-align: center;
   }
 
-  .replay {
-    padding: 8px;
-    border: 0;
-    background: none;
-    color: #666;
-    font: inherit;
-    font-size: 14px;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    cursor: pointer;
+  h1 {
+    margin: 0 0 40px;
+    padding: 0.25em 0.4em 0.3em;
+    border: 6px solid var(--ink);
+    background: var(--pink);
+    box-shadow: 12px 12px 0 var(--ink);
+    font: clamp(40px, 11vw, 136px) / 1 var(--display);
+    letter-spacing: -0.03em;
   }
 </style>

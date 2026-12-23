@@ -7,15 +7,15 @@ export const HEIGHT = ROWS * TILE + HUD;
 
 const FONT = '8px "Press Start 2P", monospace';
 const COLORS = {
-  screen: '#050507',
-  wall: '#2f6bff',
-  wallWon: '#fff6dc',
-  door: '#ff9d8a',
-  dot: '#ffe9bd',
-  player: '#ffd21f',
-  ghosts: ['#ff4b33', '#35d0ba'],
-  scared: '#3350e8',
-  text: '#fff6dc',
+  screen: '#000',
+  wall: '#14f1ff',
+  wallWon: '#ff2d9b',
+  door: '#ff2d9b',
+  dot: '#fff',
+  player: '#e4ff1a',
+  ghosts: ['#ff2d9b', '#ff6a13'],
+  scared: '#7b2dff',
+  text: '#fff',
 };
 
 type Ctx = CanvasRenderingContext2D;
@@ -57,7 +57,6 @@ function drawHud(ctx: Ctx, game: Game) {
 function drawMaze(ctx: Ctx, game: Game) {
   const blink = game.phase === 'won' && Math.floor(game.phaseTime * 6) % 2 === 0;
   const path = new Path2D();
-  const solid = new Path2D();
   const isWall = (x: number, y: number) => x < COLS && y < ROWS && tileAt(x, y) === '#';
   MAZE.forEach((row, y) =>
     [...row].forEach((tile, x) => {
@@ -72,21 +71,13 @@ function drawMaze(ctx: Ctx, game: Game) {
         path.moveTo(center(x), center(y));
         path.lineTo(center(x), center(y + 1));
       }
-      if (isWall(x + 1, y) && isWall(x, y + 1) && isWall(x + 1, y + 1)) {
-        solid.rect(center(x), center(y), TILE, TILE);
-      }
     }),
   );
-  // A thick line with a thinner dark one on top gives the double outline.
-  ctx.lineCap = ctx.lineJoin = 'round';
+  ctx.lineCap = 'square';
+  ctx.lineJoin = 'miter';
   ctx.strokeStyle = blink ? COLORS.wallWon : COLORS.wall;
-  ctx.lineWidth = 8;
+  ctx.lineWidth = 6;
   ctx.stroke(path);
-  ctx.strokeStyle = COLORS.screen;
-  ctx.lineWidth = 5;
-  ctx.stroke(path);
-  ctx.fillStyle = COLORS.screen;
-  ctx.fill(solid);
 
   const doorY = MAZE.findIndex((row) => row.includes('-'));
   const doorX = MAZE[doorY].indexOf('-');
@@ -97,10 +88,8 @@ function drawMaze(ctx: Ctx, game: Game) {
 function drawDots(ctx: Ctx, game: Game, time: number) {
   ctx.fillStyle = COLORS.dot;
   for (const [key, kind] of game.dots) {
-    const pulse = 4 + Math.sin(time * 6);
-    ctx.beginPath();
-    ctx.arc(center(key % COLS), center(Math.floor(key / COLS)), kind === 'power' ? pulse : 1.6, 0, 7);
-    ctx.fill();
+    const size = kind === 'power' ? 9 + Math.sin(time * 6) * 1.5 : 3;
+    ctx.fillRect(center(key % COLS) - size / 2, center(Math.floor(key / COLS)) - size / 2, size, size);
   }
 }
 
@@ -139,12 +128,12 @@ function drawGhost(ctx: Ctx, ghost: Ghost, game: Game, time: number) {
 
   const [dx, dy] = VECTORS[ghost.dir];
   for (const side of [-2.7, 2.7]) {
-    ctx.fillStyle = ghost.scared ? COLORS.dot : '#fff';
+    ctx.fillStyle = '#fff';
     ctx.beginPath();
     ctx.arc(side, -1.5, ghost.scared ? 1.1 : 2.2, 0, 7);
     ctx.fill();
     if (ghost.scared) continue;
-    ctx.fillStyle = '#10153a';
+    ctx.fillStyle = '#000';
     ctx.beginPath();
     ctx.arc(side + dx, -1.5 + dy, 1.1, 0, 7);
     ctx.fill();
@@ -163,20 +152,21 @@ function drawMessage(ctx: Ctx, game: Game, time: number) {
   if (!text) return;
   const height = text.length * 14 + 16;
   const top = (ROWS * TILE - height) / 2;
-  const width = Math.max(...text.map((line) => line.length)) * 8 + 22;
-  ctx.fillStyle = COLORS.screen;
-  ctx.strokeStyle = COLORS.player;
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.roundRect((WIDTH - width) / 2, top, width, height, 5);
-  ctx.fill();
-  ctx.stroke();
+  const width = Math.max(...text.map((line) => line.length)) * 8 + 18;
+  const left = (WIDTH - width) / 2;
+  ctx.fillStyle = COLORS.ghosts[0];
+  ctx.fillRect(left + 4, top + 4, width, height);
+  ctx.fillStyle = COLORS.player;
+  ctx.fillRect(left, top, width, height);
+  ctx.strokeStyle = COLORS.screen;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(left, top, width, height);
   ctx.font = FONT;
   ctx.textAlign = 'center';
   text.forEach((line, i) => {
     const prompt = line.startsWith('APPUIE');
     if (prompt && Math.floor(time * 2) % 2) return;
-    ctx.fillStyle = prompt ? COLORS.player : COLORS.text;
+    ctx.fillStyle = COLORS.screen;
     ctx.fillText(line, WIDTH / 2, top + 16 + i * 14);
   });
 }
