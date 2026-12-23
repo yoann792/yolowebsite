@@ -1,0 +1,29 @@
+---
+import Base from './Base.astro';
+import Desktop from '../components/Desktop.astro';
+import Window from '../components/Window.astro';
+import { SECTIONS, type Slug } from '../sections';
+
+interface Props {
+  slug: Slug;
+}
+
+const { slug } = Astro.props;
+const { name } = SECTIONS.find((section) => section.slug === slug)!;
+const empty = !Astro.slots.has('default');
+---
+
+<Base title={`${name} · Yoann`}>
+  <!-- Someone already inside the site does not have to win the game to reach the desktop. -->
+  <script is:inline slot="head">
+    try {
+      sessionStorage.setItem('entered', '1');
+    } catch {}
+  </script>
+
+  <Desktop open={slug}>
+    <Window title={name} status={empty ? '0 élément' : undefined}>
+      <slot />
+    </Window>
+  </Desktop>
+</Base>

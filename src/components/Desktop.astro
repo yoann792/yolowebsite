@@ -1,0 +1,106 @@
+---
+import MenuBar from './MenuBar.astro';
+import { SECTIONS, type Slug } from '../sections';
+
+interface Props {
+  /** The section whose window is open, if any */
+  open?: Slug;
+}
+
+const { open } = Astro.props;
+---
+
+<div class="desktop" data-page>
+  <MenuBar />
+  <main>
+    <slot />
+  </main>
+  <nav class:list={{ covered: open }} aria-label="Bureau">
+    {
+      SECTIONS.map(({ slug, name, icon }) => (
+        <a href={`/${slug}/`} aria-current={slug === open ? 'page' : undefined}>
+          <img src={icon.src} width="64" height="64" alt="" />
+          <span>{name}</span>
+        </a>
+      ))
+    }
+  </nav>
+</div>
+
+<style>
+  .desktop {
+    box-sizing: border-box;
+    min-height: 100dvh;
+    display: grid;
+    grid-template: auto 1fr / 1fr auto;
+    /* The woven dots of the default Mac OS background */
+    background: var(--bondi)
+      conic-gradient(rgb(255 255 255 / 0.1) 25%, transparent 0 50%, rgb(0 0 0 / 0.09) 0 75%, transparent 0)
+      0 0 / 4px 4px;
+  }
+
+  main {
+    min-width: 0;
+    display: grid;
+  }
+
+  nav {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: 24px 18px;
+  }
+
+  a {
+    width: 104px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    color: var(--ink);
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  img {
+    image-rendering: pixelated;
+  }
+
+  span {
+    padding: 2px 5px 3px;
+    background: var(--platinum);
+    font: 13px/1.1 var(--geneva);
+    white-space: nowrap;
+  }
+
+  /* A selected icon darkens and its name is inverted. */
+  a:hover img,
+  a:focus-visible img,
+  a:active img {
+    filter: brightness(0.55);
+  }
+
+  a:hover span,
+  a:focus-visible span,
+  a:active span {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  a:focus-visible {
+    outline: none;
+  }
+
+  /* The icon of an open window turns into a grey shadow of itself. */
+  a[aria-current] img {
+    filter: grayscale(1) contrast(0.4) brightness(1.2);
+    opacity: 0.75;
+  }
+
+  @media (max-width: 640px) {
+    /* On a phone, the window takes the whole desk. */
+    nav.covered {
+      display: none;
+    }
+  }
+</style>

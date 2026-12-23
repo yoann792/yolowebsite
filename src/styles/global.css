@@ -1,6 +1,14 @@
 @import '@fontsource/archivo-black/latin-400.css';
 
+/* Free redrawing of the Mac's Chicago font, in the public domain */
+@font-face {
+  font-family: 'ChicagoFLF';
+  src: url('../assets/fonts/ChicagoFLF.woff2') format('woff2');
+  font-display: swap;
+}
+
 :root {
+  /* Arcade */
   --ink: #000;
   --paper: #fff;
   --acid: #e4ff1a;
@@ -9,43 +17,19 @@
   --green: #2bff5e;
   --orange: #ff6a13;
   --display: 'Archivo Black', 'Arial Black', system-ui, sans-serif;
+
+  /* Old Mac */
+  --bondi: #1f8fa8;
+  --platinum: #ddd;
+  --platinum-light: #fff;
+  --platinum-dark: #999;
+  --chicago: 'ChicagoFLF', 'Charcoal', 'Geneva', system-ui, sans-serif;
+  --geneva: 'Geneva', 'Verdana', system-ui, sans-serif;
 }
 
 body {
   margin: 0;
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  background: var(--acid);
+  background: var(--bondi);
   color: var(--ink);
-  font-family: system-ui, sans-serif;
-}
-
-/* Thick outline, hard shadow; pressing it pushes it into its shadow. */
-.button {
-  padding: 10px 18px;
-  border: 3px solid var(--ink);
-  border-radius: 0;
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow: 5px 5px 0 var(--shadow, var(--ink));
-  font: 16px/1.1 var(--display);
-  white-space: nowrap;
-  cursor: pointer;
-  transition: transform 80ms, box-shadow 80ms;
-}
-
-.button:hover {
-  transform: translate(2px, 2px);
-  box-shadow: 3px 3px 0 var(--shadow, var(--ink));
-}
-
-.button:active {
-  transform: translate(5px, 5px);
-  box-shadow: none;
-}
-
-.button:focus-visible {
-  outline: 3px solid var(--cyan);
-  outline-offset: 3px;
+  font-family: var(--geneva);
 }

@@ -1,36 +1,33 @@
 ---
 import Arcade from '../components/Arcade.astro';
+import Desktop from '../components/Desktop.astro';
 import Base from '../layouts/Base.astro';
 ---
 
 <Base title="Yoann">
-  <!-- Decided before the first paint. Without JavaScript, the page simply shows. -->
+  <!-- Decided before the first paint. Without JavaScript, the desktop simply shows. -->
   <script is:inline slot="head">
     try {
-      if (!sessionStorage.getItem('entered')) document.documentElement.classList.add('playing');
+      const replay = location.search === '?jouer';
+      if (replay) history.replaceState(null, '', '/');
+      if (replay || !sessionStorage.getItem('entered')) document.documentElement.classList.add('playing');
     } catch {}
   </script>
 
-  <main>
-    <h1>Hello world</h1>
-    <button class="button" type="button" data-replay>Rejouer</button>
-  </main>
+  <Desktop>
+    <h1>Yoann</h1>
+  </Desktop>
   <Arcade />
 </Base>
 
 <style>
-  main {
-    padding: 24px;
-    text-align: center;
-  }
-
+  /* For search engines and screen readers: the desktop itself has no title. */
   h1 {
-    margin: 0 0 40px;
-    padding: 0.25em 0.4em 0.3em;
-    border: 6px solid var(--ink);
-    background: var(--pink);
-    box-shadow: 12px 12px 0 var(--ink);
-    font: clamp(40px, 11vw, 136px) / 1 var(--display);
-    letter-spacing: -0.03em;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 </style>

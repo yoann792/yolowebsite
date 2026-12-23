@@ -1,0 +1,145 @@
+---
+import { SECTIONS } from '../sections';
+import me from '../assets/icons/me.png';
+---
+
+<header>
+  <details name="menu">
+    <summary aria-label="Menu principal"><img src={me.src} width="16" height="16" alt="" /></summary>
+    <ul>
+      <li><a href="/?jouer">Rejouer à YOLO-MAN</a></li>
+    </ul>
+  </details>
+  <details name="menu">
+    <summary>Aller</summary>
+    <ul>
+      <li><a href="/">Bureau</a></li>
+      <li class="separator" role="separator"></li>
+      {SECTIONS.map(({ slug, name }) => <li><a href={`/${slug}/`}>{name}</a></li>)}
+    </ul>
+  </details>
+  <time data-clock></time>
+</header>
+
+<style>
+  header {
+    grid-column: 1 / -1;
+    position: relative;
+    z-index: 1;
+    height: 26px;
+    display: flex;
+    align-items: stretch;
+    padding: 0 10px;
+    border-bottom: 1px solid var(--ink);
+    background: var(--platinum);
+    box-shadow:
+      inset 0 1px 0 var(--platinum-light),
+      inset 0 -1px 0 var(--platinum-dark);
+    font: 14px/1 var(--chicago);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* The rounded black corners of the old screens */
+  header::before,
+  header::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    width: 8px;
+    height: 8px;
+  }
+
+  header::before {
+    left: 0;
+    background: radial-gradient(circle at 100% 100%, transparent 7.5px, #000 8px);
+  }
+
+  header::after {
+    right: 0;
+    background: radial-gradient(circle at 0 100%, transparent 7.5px, #000 8px);
+  }
+
+  details {
+    position: relative;
+  }
+
+  summary {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    list-style: none;
+    cursor: default;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  details[open] summary,
+  summary:focus-visible {
+    background: #339;
+    color: var(--paper);
+    outline: none;
+  }
+
+  ul {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    margin: 0;
+    padding: 3px 0;
+    border: 1px solid var(--ink);
+    background: var(--platinum);
+    box-shadow:
+      inset 1px 1px 0 var(--platinum-light),
+      inset -1px -1px 0 var(--platinum-dark),
+      2px 2px 0 rgb(0 0 0 / 0.45);
+    list-style: none;
+  }
+
+  li a {
+    display: block;
+    padding: 6px 26px 6px 18px;
+    color: var(--ink);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  li a:hover,
+  li a:focus-visible {
+    background: #339;
+    color: var(--paper);
+    outline: none;
+  }
+
+  .separator {
+    height: 1px;
+    margin: 4px 1px;
+    background: var(--platinum-dark);
+    border-bottom: 1px solid var(--platinum-light);
+  }
+
+  time {
+    align-self: center;
+    margin-left: auto;
+    padding-right: 6px;
+  }
+</style>
+
+<script>
+  const clock = document.querySelector<HTMLTimeElement>('[data-clock]')!;
+  const tick = () => {
+    clock.textContent = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  };
+  tick();
+  setInterval(tick, 1000);
+
+  // A click elsewhere or Escape closes the open menu.
+  const menus = document.querySelectorAll<HTMLDetailsElement>('header details');
+  const close = (except?: Element | null) =>
+    menus.forEach((menu) => menu !== except && (menu.open = false));
+  addEventListener('pointerdown', (event) => close((event.target as Element).closest('header details')));
+  addEventListener('keydown', (event) => event.key === 'Escape' && close());
+</script>

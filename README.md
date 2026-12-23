@@ -3,6 +3,7 @@
 Site personnel, construit avec [Astro](https://astro.build) et publié sur https://www.yoann.co.
 
 - `src/pages` : une page par fichier
+- `src/sections.ts` : les icônes du bureau, une par page
 - `src/layouts` : le gabarit HTML commun
 - `src/components` : les blocs réutilisables
 - `src/game` : le mini jeu d'arcade de la page d'accueil (règles, dessin, sons)
