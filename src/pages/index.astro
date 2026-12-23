@@ -1,9 +1,37 @@
 ---
+import Arcade from '../components/Arcade.astro';
 import Base from '../layouts/Base.astro';
 ---
 
 <Base title="Yoann">
+  <!-- Decided before the first paint. Without JavaScript, the page simply shows. -->
+  <script is:inline slot="head">
+    try {
+      if (!sessionStorage.getItem('entered')) document.documentElement.classList.add('playing');
+    } catch {}
+  </script>
+
   <main>
     <h1>Hello world</h1>
+    <button class="replay" type="button" data-replay>Rejouer</button>
   </main>
+  <Arcade />
 </Base>
+
+<style>
+  main {
+    text-align: center;
+  }
+
+  .replay {
+    padding: 8px;
+    border: 0;
+    background: none;
+    color: #666;
+    font: inherit;
+    font-size: 14px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+</style>
