@@ -6,21 +6,17 @@ export type Sound = 'dot' | 'power' | 'ghost' | 'death' | 'win';
 
 // # wall, . dot, o power dot, - ghost door, G ghost house, S start, space empty
 export const MAZE = [
-  '###############',
-  '#o.....#.....o#',
-  '#.##.#.#.#.##.#',
-  '#....#...#....#',
-  '##.#.##.##.#.##',
-  '#..#.......#..#',
-  '#.##.##-##.##.#',
-  '..##.#GGG#.##..',
-  '#.##.#####.##.#',
-  '#..#...S...#..#',
-  '##.#.##.##.#.##',
-  '#....#...#....#',
-  '#.##.#.#.#.##.#',
-  '#o.....#.....o#',
-  '###############',
+  '###########',
+  '#o.......o#',
+  '#.##.#.##.#',
+  '#.........#',
+  '#.#.#-#.#.#',
+  '..#.#G#.#..',
+  '#.#.###.#.#',
+  '#....S....#',
+  '#.##.#.##.#',
+  '#o.......o#',
+  '###########',
 ];
 export const COLS = MAZE[0].length;
 export const ROWS = MAZE.length;
@@ -35,11 +31,14 @@ const DIRS = Object.keys(VECTORS) as Dir[];
 const OPPOSITE: Record<Dir, Dir> = { up: 'down', down: 'up', left: 'right', right: 'left' };
 
 const PLAYER_SPEED = 6.4; // tiles per second
-const GHOST_SPEED = 4.4;
-const SCARED_SPEED = 2.8;
-const SCARED_TIME = 6;
+const GHOST_SPEED = 3.4;
+const SCARED_SPEED = 2.2;
+const SCARED_TIME = 7;
 const SCATTER_TIME = 4;
-const CHASE_TIME = 9;
+const CHASE_TIME = 7;
+
+const HOUSE = { x: 5, y: 5 };
+const EXIT = { x: 5, y: 3 }; // just above the door
 
 interface Mover {
   x: number;
@@ -155,9 +154,8 @@ export class Game {
     this.scaredTime = 0;
     this.clock = 0;
     this.ghosts = [
-      { id: 0, x: 7, y: 5, wait: 0 },
-      { id: 1, x: 7, y: 7, wait: 2.5 },
-      { id: 2, x: 8, y: 7, wait: 6 },
+      { id: 0, ...EXIT, wait: 0 },
+      { id: 1, ...HOUSE, wait: 3 },
     ].map((g) => ({ ...g, dir: 'left' as Dir, progress: 0, moving: false, scared: false }));
   }
 
@@ -226,10 +224,10 @@ export class Game {
       return this.isOpen(g, d, true) && (inHouse || d !== OPPOSITE[g.dir]);
     });
     if (options.length === 0) return OPPOSITE[g.dir];
-    if (!inHouse && (g.scared || (g.id === 2 && this.random() < 0.6))) {
+    if (!inHouse && (g.scared || (g.id === 1 && this.random() < 0.5))) {
       return options[Math.floor(this.random() * options.length)];
     }
-    const target = inHouse ? { x: 7, y: 5 } : this.target(g);
+    const target = inHouse ? EXIT : this.target(g);
     const distance = (d: Dir) => {
       const [dx, dy] = VECTORS[d];
       return (g.x + dx - target.x) ** 2 + (g.y + dy - target.y) ** 2;
@@ -239,10 +237,8 @@ export class Game {
 
   private target(g: Ghost) {
     const scatter = this.clock % (SCATTER_TIME + CHASE_TIME) < SCATTER_TIME;
-    if (scatter) return [{ x: 13, y: 1 }, { x: 1, y: 1 }, { x: 1, y: 13 }][g.id];
-    const ahead = g.id === 1 ? 3 : 0;
-    const [dx, dy] = VECTORS[this.player.dir];
-    return { x: this.player.x + dx * ahead, y: this.player.y + dy * ahead };
+    if (scatter) return [{ x: COLS - 2, y: 1 }, { x: 1, y: 1 }][g.id];
+    return this.player;
   }
 
   private eat() {
@@ -271,7 +267,7 @@ export class Game {
       this.combo += 1;
       this.score += 100 * 2 ** this.combo;
       this.onSound('ghost');
-      Object.assign(g, { x: 7, y: 7, progress: 0, scared: false, wait: 2.5 });
+      Object.assign(g, { ...HOUSE, progress: 0, scared: false, wait: 3 });
       return;
     }
     this.lives -= 1;

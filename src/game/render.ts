@@ -13,7 +13,7 @@ const COLORS = {
   door: '#ff9d8a',
   dot: '#ffe9bd',
   player: '#ffd21f',
-  ghosts: ['#ff4b33', '#35d0ba', '#ff9f1c'],
+  ghosts: ['#ff4b33', '#35d0ba'],
   scared: '#3350e8',
   text: '#fff6dc',
 };
@@ -156,7 +156,7 @@ function drawMessage(ctx: Ctx, game: Game, time: number) {
   const lines: Partial<Record<Game['phase'], string[]>> = {
     attract: ['MANGE TOUT', 'POUR ENTRER', '', 'APPUIE POUR JOUER'],
     ready: ['GO !'],
-    over: ['GAME OVER', '', 'APPUIE POUR REJOUER'],
+    over: ['GAME OVER', '', 'APPUIE : REJOUER'],
     won: ['BIENVENUE !'],
   };
   const text = lines[game.phase];
