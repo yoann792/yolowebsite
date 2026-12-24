@@ -1,0 +1,308 @@
+---
+import '@fontsource/barlow/latin-600.css';
+import '@fontsource/barlow/latin-700.css';
+import '@fontsource/barlow-condensed/latin-600.css';
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+/** 2015 on the split-flap board of an airport: 47,458 km by plane, and every number of the year on the same flaps. */
+const all = import.meta.glob<{ default: ImageMetadata }>('../../content/life/yolo-report-2015/images/{032,036,035,043,045,046,048}.webp', { eager: true });
+const photos = await Promise.all(Object.values(all).map(({ default: src }) => getImage({ src, width: Math.min(1100, src.width), format: 'webp', quality: 70 })));
+
+interface Sign {
+  scene: string;
+  screens: number;
+  stops: string;
+  /** The pictograms of the airport: a gate, or an arrow */
+  gate: string;
+  beats: { from: number; to: number; title: string; text: string }[];
+}
+const signs: Sign[] = [
+  { scene: 'flights', screens: 4.5, stops: '1.5 2.8', gate: 'A1', beats: [
+    { from: 0.1, to: 1.7, title: 'I flew 47,458 kilometers', text: 'Paris, Helsinki, New York, Las Vegas, Copenhagen, Tokyo, Venice, and back every time.' },
+    { from: 2.05, to: 3.2, title: 'A little more than once around the Earth', text: 'The longest flight was from Amsterdam to Tokyo: 9,342 kilometers.' },
+  ] },
+  { scene: 'cities', screens: 4.3, stops: '1.2 2.9', gate: 'A2', beats: [
+    { from: 0.1, to: 3.2, title: '35 cities in 9 countries', text: '14 of them in Japan alone, in September.' },
+  ] },
+  { scene: 'photos', screens: 4, stops: '0.5 1.05 1.6 2.4', gate: 'B1', beats: [
+    { from: 0.1, to: 2.8, title: '768 photos on the way', text: 'About 2 a day, or 64 rolls of film. Tap the board for the next one.' },
+  ] },
+  { scene: 'run', screens: 4.7, stops: '1.6 3.3', gate: 'B2', beats: [
+    { from: 0.1, to: 1.75, title: 'I also crossed a continent on foot', text: '9,220 steps a day. That is 2,921 kilometers, from Paris to Moscow.' },
+    { from: 2.1, to: 3.6, title: '163 runs of 5 kilometers', text: '815 kilometers, or Paris to Munich. Plus my first half marathon in 2:08:19.' },
+  ] },
+  { scene: 'burgers', screens: 3.5, stops: '0.35 2.2', gate: 'B3', beats: [
+    { from: 0.05, to: 2.4, title: 'All that burned 256 Big Macs', text: '128,356 active calories. One flap for each burger.' },
+  ] },
+  { scene: 'hours', screens: 4.2, stops: '1.4 2.8', gate: 'C1', beats: [
+    { from: 0.1, to: 1.6, title: 'Working and sleeping took half of the year', text: '2,115 hours at work, and about 6.5 hours of sleep a night.' },
+    { from: 1.95, to: 3.1, title: 'I needed 68 different alarms', text: 'The earliest at 4:43 in the morning, the latest at 8:30 in the evening.' },
+  ] },
+  { scene: 'music', screens: 3.9, stops: '1.2 1.9 2.5', gate: 'C2', beats: [
+    { from: 0.1, to: 2.8, title: '13 days of music in my ears', text: '18,000 minutes, and my favorite artist is still the Beatles.' },
+  ] },
+  { scene: 'beer', screens: 4.8, stops: '1.2 3.3', gate: 'C3', beats: [
+    { from: 0.1, to: 1.5, title: '149 liters of beer', text: 'At the price of a pint in Paris, that is $1,749.66.' },
+    { from: 1.9, to: 3.7, title: 'What if I had bought Apple stock in 1994?', text: 'With that money, I would own $201,699.53 today. I think I am going to quit drinking.' },
+  ] },
+  { scene: 'smoke', screens: 2.9, stops: '1.4', gate: 'D1', beats: [
+    { from: 0.1, to: 1.8, title: 'One thing I did quit', text: 'My last cigarette was on January 25.' },
+  ] },
+  { scene: 'rocket', screens: 4.2, stops: '0.1 1.9 2.6', gate: 'D2', beats: [
+    { from: 0.05, to: 1.1, title: 'I launched a rocket', text: 'A passion from when I was a kid. I came back to it on December 27.' },
+    { from: 1.7, to: 3.1, title: 'See you next year', text: 'For new adventures, and more rocket launches!' },
+  ] },
+];
+---
+
+<div data-backdrop class="backdrop">
+  <div class="wall" data-wall>
+    <canvas data-board aria-hidden="true"></canvas>
+    <canvas data-over class="over" aria-hidden="true"></canvas>
+  </div>
+  <div hidden>{photos.map(({ src }) => <img src={src} alt="" data-photo />)}</div>
+</div>
+
+<section data-scene="cover" data-screens="1.6" style="--screens: 1.6">
+  <div data-stage>
+    <div class="sign" data-beat="-1 0.35">
+      <span class="gate" aria-hidden="true">
+        <svg viewBox="-14 -13 28 26"><path transform="rotate(-45)" d="M14 0C14-1.6 11-2 9-2L4-2-3-12-6-12-2.500-2-8-2-11-6-13-6-11.500 0-13 6-11 6-8 2-2.500 2-6 12-3 12 4 2 9 2C11 2 14 1.600 14 0Z" /></svg>
+      </span>
+      <div>
+        <h2>YOLO Report 2015</h2>
+        <p>My very first one. I am 28, and definitely at a higher point than last year.</p>
+        <p class="actions">
+          <button type="button" data-next>Board now</button>
+          <button type="button" class="plain" data-zoom><span class="to-full">Full screen</span><span class="to-window">Back to the window</span></button>
+          <button type="button" class="plain" data-sound aria-pressed="false">Sound on</button>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{
+  signs.map(({ scene, screens, stops, gate, beats }) => (
+    <section data-scene={scene} data-screens={screens} data-stops={stops} style={`--screens: ${screens}`}>
+      <div data-stage>
+        {beats.map(({ from, to, title, text }) => (
+          <div class="sign" data-beat={`${from} ${to}`}>
+            <span class="gate" aria-hidden="true">{gate}</span>
+            <div>
+              <h2>{title}</h2>
+              <p>{text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  ))
+}
+
+<section data-scene="end" data-screens="1.6" data-stops="0.6" style="--screens: 1.6">
+  <div data-stage>
+    <div class="sign" data-beat="0.1">
+      <span class="gate" aria-hidden="true">E1</span>
+      <div>
+        <h2>Pick the next destination</h2>
+        <form>
+          <input data-typed type="text" maxlength="17" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Type it here" aria-label="Your next destination" />
+        </form>
+        <p class="actions">
+          <button type="button" data-restart>Fly again</button>
+          <a class="plain" href="/my-life/yolo-report-2015/">Read the report</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startWrapped } from '../engine';
+  import { createLook } from './look';
+
+  const root = document.querySelector<HTMLElement>('[data-wrapped]')!;
+  startWrapped(root, (reduced) => createLook(root, reduced));
+</script>
+
+<style>
+  .backdrop {
+    overflow: hidden;
+    background: #050506;
+  }
+
+  .wall,
+  .over {
+    position: absolute;
+    inset: 0;
+  }
+
+  .wall canvas {
+    display: block;
+  }
+
+  .over {
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* The signs of the terminal hang over the board, and swing in when they arrive. */
+  .sign {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    min-height: 30cqh;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: clamp(16px, 3cqw, 44px);
+    padding: 20px 84px 24px clamp(18px, 3cqw, 44px);
+    background: #ffc917;
+    box-shadow: 0 -10px 26px rgb(0 0 0 / 0.6), inset 0 3px 0 #ffe27a;
+    color: #17181b;
+    font: 600 clamp(16px, 2.5cqh, 25px) / 1.4 'Barlow', system-ui, sans-serif;
+    transform-origin: 50% 100%;
+    transform: perspective(900px) rotateX(calc((1 - var(--in, 0)) * -96deg + var(--out, 0) * -96deg));
+    visibility: var(--shown, visible);
+  }
+
+  .sign h2 {
+    margin: 0 0 6px;
+    font: 700 clamp(26px, min(4.6cqw, 6.4cqh), 66px) / 1.05 'Barlow', system-ui, sans-serif;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  .sign p {
+    margin: 0;
+    max-width: 44em;
+    text-wrap: pretty;
+  }
+
+  .gate {
+    display: grid;
+    place-items: center;
+    width: clamp(60px, 15cqh, 150px);
+    aspect-ratio: 1;
+    border-radius: 12%;
+    background: #17181b;
+    color: #ffc917;
+    font: 700 clamp(30px, 8cqh, 80px) / 1 'Barlow', system-ui, sans-serif;
+  }
+
+  .gate svg {
+    width: 66%;
+    fill: currentColor;
+  }
+
+  .sign .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .actions > * {
+    padding: 9px 16px 10px;
+    border: 2px solid #17181b;
+    border-radius: 6px;
+    background: #17181b;
+    color: #ffc917;
+    font: 700 16px/1.2 'Barlow', system-ui, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .actions .plain {
+    background: none;
+    color: #17181b;
+  }
+
+  .actions > *:hover {
+    background: #fff;
+    color: #17181b;
+  }
+
+  .actions > *:focus-visible,
+  input:focus-visible {
+    outline: 3px solid #17181b;
+    outline-offset: 3px;
+  }
+
+  input {
+    width: min(100%, 17em);
+    box-sizing: border-box;
+    margin-top: 4px;
+    padding: 9px 12px;
+    border: 2px solid #17181b;
+    border-radius: 6px;
+    background: #fff;
+    color: #17181b;
+    font: 600 17px/1.2 'Barlow', system-ui, sans-serif;
+    text-transform: uppercase;
+  }
+
+  input::placeholder {
+    color: #55575e;
+    text-transform: none;
+  }
+
+  .to-window,
+  :global(.zoomed) .to-full {
+    display: none;
+  }
+
+  :global(.zoomed) .to-window {
+    display: inline;
+  }
+
+  @container (max-aspect-ratio: 1) {
+    .sign {
+      min-height: 38cqh;
+      grid-template-columns: 1fr;
+      align-content: start;
+      gap: 12px;
+      padding: 18px 20px 76px;
+    }
+
+    .gate {
+      width: 52px;
+      font-size: 27px;
+    }
+
+    .sign h2 {
+      font-size: clamp(27px, 7.8cqw, 60px);
+    }
+  }
+
+  :global(.window) {
+    --box-radius: 4px;
+    --box-border: #ffc917;
+    --box-close: #17181b;
+    --box-zoom: #17181b;
+    --next: #17181b;
+    --bar: #e8442e;
+  }
+
+  :global(.window .next) {
+    color: #ffc917;
+  }
+
+  @media (max-width: 640px) {
+    .actions [data-zoom] {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sign {
+      transform: none;
+      opacity: calc(var(--in, 0) * (1 - var(--out, 0)));
+    }
+  }
+</style>
