@@ -4,16 +4,16 @@ import { getCollection, render } from 'astro:content';
 import Section from '../../layouts/Section.astro';
 
 export async function getStaticPaths() {
-  const thoughts = await getCollection('thoughts');
-  return thoughts.map((thought) => ({ params: { id: thought.id }, props: { thought } }));
+  const reports = await getCollection('life');
+  return reports.map((report) => ({ params: { id: report.id }, props: { report } }));
 }
 
-const { thought } = Astro.props;
-const { title, date, lang, cover } = thought.data;
-const { Content, headings } = await render(thought);
+const { report } = Astro.props;
+const { title, date, lang, cover } = report.data;
+const { Content, headings } = await render(report);
 const chapters = headings.filter(({ depth }) => depth === 2);
 
-const words = (thought.body ?? '').split(/\s+/).length;
+const words = (report.body ?? '').split(/\s+/).length;
 const text = {
   fr: { locale: 'fr-FR', chapters: 'Sommaire', read: 'min de lecture' },
   en: { locale: 'en-GB', chapters: 'Table of contents', read: 'min read' },
@@ -21,7 +21,7 @@ const text = {
 const day = new Intl.DateTimeFormat(text.locale, { dateStyle: 'long', timeZone: 'UTC' }).format(date);
 ---
 
-<Section slug="my-thoughts" title={title}>
+<Section slug="my-life" title={title}>
   <article lang={lang}>
     {cover && <Image class="cover" src={cover} alt="" loading="eager" />}
     <header>
