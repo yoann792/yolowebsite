@@ -1,0 +1,348 @@
+---
+import '@fontsource/share-tech-mono/latin-400.css';
+
+/** 2020 on a video cassette: what a camcorder saw from the window, and what it saw outside. */
+const scenes = [
+  { name: 'street', screens: 4.2, stops: '0.5 1.9 2.9', beats: [
+    ['0 0.95', 'January, as usual', '12,213 steps a day. Paris is still full of people.'],
+    ['1.3 2.2', 'April', '4,767 steps a day, in a strict lockdown.'],
+    ['2.55 3.3', '3,345,848 steps', '30% less than in 2019. Last year I could have reached Moscow. This time I stop in Tallinn.'],
+  ] },
+  { name: 'call', screens: 3.3, stops: '0.75 1.9', beats: [
+    ['0.1 1.2', '145 days online', '3,487 hours, 15% more than in 2019. I thought it was a lot in 2019.'],
+    ['1.55 2.4', 'Can you hear me?', '36 hours on Google Meet, 21 on Zoom, and 356 in my emails.'],
+  ] },
+  { name: 'races', screens: 4.1, stops: '0.1 1.1 2 2.9', beats: [
+    ['-0.3 0.45', 'My plan: 12 half-marathons', 'A good plan. Then came March.'],
+    ['0.75 1.2', 'Well…', 'Eleven of them never happened.'],
+    ['1.65 2.35', 'I ran one, at the end of the year', 'In Marseille. I took this picture during the race.'],
+    ['2.6 3.2', '484 kilometers', '57.5% less than in 2019. In donuts burnt: 144, instead of 398.'],
+  ] },
+  { name: 'ghost', screens: 3.1, stops: '0.3 1.5', beats: [
+    ['-0.1 0.75', '35 movies, at home', '66% more than in 2019. Seven of them in March alone.'],
+    ['1.1 2.2', 'My favorite was A Ghost Story', 'Space, time and emotions, intertwined in such a poetic way.'],
+  ] },
+  { name: 'octopus', screens: 2.3, stops: '0.7', beats: [
+    ['0.1 1.4', 'My Octopus Teacher', 'My favorite documentary. Also the only one. I am an octopus fanboy, so I am a bit biased.'],
+  ] },
+  { name: 'music', screens: 3.1, stops: '0.6 1.7', beats: [
+    ['0 1', '60,952 minutes of music', '34% more than in 2019. I was stuck at home.'],
+    ['1.35 2.2', 'Most of all, Pomme', 'I am in the top 0.05% of her fans. Wow.'],
+  ] },
+  { name: 'trips', screens: 4.3, stops: '0.35 1.6 2.8', beats: [
+    ['-0.05 0.95', 'No plane this year', 'It had not happened since I was 16.'],
+    ['1.25 2.1', 'Ten new cities, by land', 'Strasbourg, Metz, Reims, Arcachon, Cochem, Munich, Füssen, Rothenburg, Bremen and Neuchâtel.'],
+    ['2.4 3.3', 'And people, too', 'I saw my parents and my friends more often than in 2019.'],
+  ] },
+  { name: 'house', screens: 3.3, stops: '0.6 2', beats: [
+    ['0 1.05', 'We bought a building', 'With two friends, on the French Riviera. Six flats. Some work to do.'],
+    ['1.7 2.5', 'And I bought a car', 'To rent it. I wanted three. Thanks, COVID.'],
+  ] },
+  { name: 'snowball', screens: 4.1, stops: '0.4 1.7 2.8', beats: [
+    ['0 0.9', 'In August, I quit my job', 'For a small newsletter I had started in February.'],
+    ['1.25 2.1', 'It is called Snowball', 'Personal finance, for humans. 71 issues, and close to 7,000 readers.'],
+    ['2.4 3.3', '291,881 words', 'More than a quarter of the whole Harry Potter saga.'],
+  ] },
+];
+---
+
+<div data-backdrop class="backdrop">
+  <canvas data-film aria-hidden="true"></canvas>
+  <div class="hud" aria-hidden="true">
+    <span class="mode" data-mode>STOP</span>
+    <span class="counter">SP <b data-counter>0:00:00</b></span>
+    <span class="date" data-date>JAN 1 2020</span>
+    <span class="zoom" data-zoom-bar>W<i></i>T</span>
+  </div>
+  <div class="camera">
+    <button type="button" data-effect>P.Effect <b data-effect-name>Off</b></button>
+    <button type="button" data-pull="-1" aria-label="Zoom out">W</button>
+    <button type="button" data-pull="1" aria-label="Zoom in">T</button>
+  </div>
+</div>
+
+<section data-scene="cover" data-screens="1.9" style="--screens: 1.9">
+  <div data-stage>
+    <div class="copy cover" data-beat="-1 0.3">
+      <h2><span>YOLO Report</span><br /><span>2020</span></h2>
+      <p><span>What a ride. I am now 33.53390892 years old, and this is my very special sixth report.</span></p>
+      <p class="actions">
+        <button type="button" data-next>▶ Play</button>
+        <button type="button" class="plain" data-zoom><span class="to-full">Full screen</span><span class="to-window">Back to the window</span></button>
+      </p>
+    </div>
+  </div>
+</section>
+
+{
+  scenes.map(({ name, screens, stops, beats }) => (
+    <section data-scene={name} data-screens={screens} data-stops={stops} style={`--screens: ${screens}`}>
+      <div data-stage>
+        {beats.map(([beat, title, text]) => (
+          <div class="copy" data-beat={beat}>
+            <h2><span>{title}</span></h2>
+            <p><span>{text}</span></p>
+          </div>
+        ))}
+      </div>
+    </section>
+  ))
+}
+
+<section data-scene="end" data-screens="1.6" data-stops="0.6" style="--screens: 1.6">
+  <div data-stage>
+    <div class="copy cover" data-beat="0.15">
+      <h2><span>Happy 2021</span><br /><span>everybody</span></h2>
+      <p><span>I reached 51% of my goals, like last year. I have always been too optimistic.</span></p>
+      <p><span>Please be kind, rewind.</span></p>
+      <p class="actions">
+        <button type="button" data-restart>◀◀ Rewind</button>
+        <a class="plain" href="/my-life/yolo-report-2020/">Read the report</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startWrapped } from '../engine';
+  import { createLook } from './look';
+
+  const root = document.querySelector<HTMLElement>('[data-wrapped]')!;
+  startWrapped(root, (reduced) => createLook(root, reduced));
+</script>
+
+<style>
+  .backdrop {
+    background: #0b0b10;
+    font-family: 'Share Tech Mono', monospace;
+    color: #fff;
+    text-shadow: 2px 0 0 rgb(255 40 60 / 0.75), -2px 0 0 rgb(40 160 255 / 0.75), 0 2px 5px #000;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hud {
+    font-size: clamp(19px, 4.2cqh, 40px);
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: pre;
+  }
+
+  .hud span {
+    position: absolute;
+  }
+
+  .hud b {
+    font-weight: 400;
+  }
+
+  .mode {
+    left: 5cqw;
+    top: 5cqh;
+  }
+
+  .counter {
+    right: 5cqw;
+    top: 5cqh;
+  }
+
+  .date {
+    left: 5cqw;
+    bottom: 5cqh;
+  }
+
+  .hud .zoom {
+    left: 50%;
+    top: 5cqh;
+    translate: -50%;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .hud .zoom.on {
+    opacity: 1;
+  }
+
+  .zoom i {
+    width: 14cqw;
+    height: 0.55em;
+    border: 2px solid #fff;
+    background: linear-gradient(#fff, #fff) calc(var(--zoom, 0) * 100%) 0 / 0.4em 100% no-repeat;
+  }
+
+  /* The buttons of the camera, on the picture */
+  .camera {
+    position: absolute;
+    right: calc(5cqw + 62px);
+    bottom: 22px;
+    display: flex;
+    gap: 6px;
+    z-index: 2;
+  }
+
+  .camera button {
+    min-width: 42px;
+    height: 42px;
+    padding: 0 12px;
+    border: 2px solid rgb(255 255 255 / 0.85);
+    border-radius: 5px;
+    background: rgb(10 10 16 / 0.62);
+    color: #fff;
+    font: 400 17px 'Share Tech Mono', monospace;
+    text-transform: uppercase;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .camera b {
+    font-weight: 400;
+    color: #ffe34d;
+  }
+
+  .camera button:active {
+    background: #fff;
+    color: #0b0b10;
+  }
+
+  .camera button:focus-visible,
+  .actions > *:focus-visible {
+    outline: 3px solid #ffe34d;
+    outline-offset: 3px;
+  }
+
+  /* The picture is behind the scenes, and its buttons take the clicks. */
+  [data-scene] {
+    pointer-events: none;
+  }
+
+  /* The title generator of the camera: white letters on black strips, laid one line at a time */
+  .copy {
+    position: absolute;
+    left: 5cqw;
+    bottom: calc(6cqh + clamp(34px, 9cqh, 80px));
+    width: min(66cqw, 900px);
+    color: #fff;
+    font: 400 clamp(17px, 3cqh, 28px) / 1.5 'Share Tech Mono', monospace;
+    clip-path: inset(0 calc((1 - var(--in, 0) * (1 - var(--out, 0))) * 100%) -10px -10px);
+    pointer-events: none;
+  }
+
+  .copy > * {
+    margin: 0 0 12px;
+  }
+
+  .copy h2 {
+    font: 400 clamp(32px, min(7cqw, 9.5cqh), 104px) / 1.16 'Share Tech Mono', monospace;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    text-shadow: 3px 0 0 rgb(255 40 60 / 0.8), -3px 0 0 rgb(40 160 255 / 0.8);
+  }
+
+  .copy h2 span,
+  .copy p:not(.actions) > span {
+    padding: 0.04em 0.28em;
+    background: rgb(6 6 12 / 0.86);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  .copy h2 + p {
+    margin-top: 14px;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 4px;
+  }
+
+  .actions > * {
+    padding: 11px 18px;
+    border: 2px solid #fff;
+    border-radius: 0;
+    background: #fff;
+    color: #0b0b10;
+    font: 400 19px/1.2 'Share Tech Mono', monospace;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .actions .plain {
+    background: rgb(6 6 12 / 0.86);
+    color: #fff;
+  }
+
+  .actions > *:hover {
+    background: #ffe34d;
+    border-color: #ffe34d;
+    color: #0b0b10;
+  }
+
+  .to-window,
+  :global(.zoomed) .to-full {
+    display: none;
+  }
+
+  :global(.zoomed) .to-window {
+    display: inline;
+  }
+
+  @container (max-aspect-ratio: 1) {
+    .mode {
+      top: calc(5cqh + 24px);
+    }
+
+    .counter {
+      top: calc(5cqh + 24px);
+    }
+
+    .hud .zoom {
+      top: calc(5cqh + 60px);
+    }
+
+    .camera {
+      left: 5cqw;
+      right: auto;
+    }
+
+    .date {
+      bottom: 80px;
+    }
+
+    .copy {
+      width: 90cqw;
+      bottom: 120px;
+      font-size: 17px;
+    }
+
+    .copy h2 {
+      font-size: clamp(30px, 9cqw, 64px);
+    }
+  }
+
+  :global(.window) {
+    --box-radius: 0;
+    --box-border: #fff;
+    --box-close: #0b0b10;
+    --box-zoom: #0b0b10;
+    --next: #fff;
+    --bar: linear-gradient(90deg, #ff2b3d, #ffe34d);
+  }
+
+  @media (max-width: 640px) {
+    .actions [data-zoom] {
+      display: none;
+    }
+  }
+</style>
