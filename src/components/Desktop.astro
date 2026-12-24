@@ -67,6 +67,11 @@ const { open } = Astro.props;
     pointer-events: none;
   }
 
+  /* Zoomed, it covers the menu bar too. */
+  .busy main:has(> :global(.zoomed)) {
+    z-index: 3;
+  }
+
   .busy main > :global(*) {
     pointer-events: auto;
   }

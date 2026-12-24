@@ -9,9 +9,12 @@ interface Props {
   /** Title of a document opened from the section, instead of the section itself */
   title?: string;
   status?: string;
+  /** Where closing the document leads. Missing: to the section. */
+  back?: string;
+  zoom?: boolean;
 }
 
-const { slug, title, status } = Astro.props;
+const { slug, title, status, back = title ? `/${slug}/` : '/', zoom } = Astro.props;
 const { name } = SECTIONS.find((section) => section.slug === slug)!;
 const empty = !Astro.slots.has('default');
 ---
@@ -23,12 +26,14 @@ const empty = !Astro.slots.has('default');
       sessionStorage.setItem('entered', '1');
     } catch {}
   </script>
+  <slot name="head" slot="head" />
 
   <Desktop open={slug}>
     <Window
       title={title ?? name}
       status={empty ? '0 élément' : status}
-      back={title ? `/${slug}/` : '/'}
+      back={back}
+      zoom={zoom}
     >
       <slot />
     </Window>
