@@ -160,7 +160,7 @@ In 2020, because of the Covid lockdown, I went to bed pretty late, but in 2021, 
 
 ![](./images/017.webp)
 
-## Exercise 🏋️‍♀️
+## Exercise 🏋️‍♀ ️
 
 Since 2019, my routine has been simple. 3 times a week, I do:
 
@@ -331,7 +331,7 @@ My other favorite movie of 2025 is Parthenope:
 
 Why? Just like The Sweet East last year, it’s a dreamy movie with a beautiful photography.
 
-### TV Shows 📺
+## TV Shows 📺
 
 Well… I did not watch any TV show in 2025. I started Pluribus (juste the pilot, lol), and I’m still not done with Succession, my favorite TV show of 2023…
 

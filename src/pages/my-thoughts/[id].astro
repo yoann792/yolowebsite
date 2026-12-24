@@ -59,7 +59,7 @@ const day = new Intl.DateTimeFormat(text.locale, { dateStyle: 'long', timeZone: 
   // A click on an image opens it at full size in its own little window.
   const dialog = document.querySelector('dialog')!;
   const large = dialog.querySelector('img')!;
-  document.querySelectorAll<HTMLImageElement>('.text img').forEach((img) => {
+  document.querySelectorAll<HTMLImageElement>('.text :not(a) > img').forEach((img) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'zoom';
