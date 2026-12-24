@@ -2,10 +2,10 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-/** The articles of "My thoughts": one folder each, with an index.md and its images. */
-const thoughts = defineCollection({
+/** The articles of "My life": one folder each, with an index.md and its images. */
+const life = defineCollection({
   loader: glob({
-    base: './src/content/thoughts',
+    base: './src/content/life',
     pattern: '*/index.md',
     generateId: ({ entry }) => entry.split('/')[0],
   }),
@@ -18,4 +18,4 @@ const thoughts = defineCollection({
     }),
 });
 
-export const collections = { thoughts };
+export const collections = { life };
