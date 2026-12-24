@@ -18,6 +18,12 @@ import me from '../assets/icons/me.png';
       {SECTIONS.map(({ slug, name }) => <li><a href={`/${slug}/`}>{name}</a></li>)}
     </ul>
   </details>
+  <details name="menu">
+    <summary>Présentation</summary>
+    <ul>
+      <li><button type="button" data-tidy>Ranger les icônes</button></li>
+    </ul>
+  </details>
   <time data-clock></time>
 </header>
 
@@ -25,7 +31,7 @@ import me from '../assets/icons/me.png';
   header {
     grid-column: 1 / -1;
     position: relative;
-    z-index: 1;
+    z-index: 2;
     height: 26px;
     display: flex;
     align-items: stretch;
@@ -99,8 +105,12 @@ import me from '../assets/icons/me.png';
     list-style: none;
   }
 
-  li a {
+  li a,
+  li button {
     display: block;
+    border: 0;
+    background: none;
+    font: inherit;
     padding: 6px 26px 6px 18px;
     color: var(--ink);
     text-decoration: none;
@@ -108,7 +118,9 @@ import me from '../assets/icons/me.png';
   }
 
   li a:hover,
-  li a:focus-visible {
+  li a:focus-visible,
+  li button:hover,
+  li button:focus-visible {
     background: #339;
     color: var(--paper);
     outline: none;
