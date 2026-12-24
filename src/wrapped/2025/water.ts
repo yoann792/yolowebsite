@@ -1,7 +1,8 @@
 import type { Sheet } from './digits';
 import { COLUMNS } from './surface';
 
-export const SLOTS = 4;
+/** Enough for the steps of a year */
+export const SLOTS = 7;
 
 /** Everything the picture depends on. Pixels are CSS pixels, y goes up. */
 export interface Water {
@@ -17,7 +18,17 @@ export interface Water {
   digits: Float32Array;
   /** Size of each digit, from 0 (absent) to 1 */
   shown: Float32Array;
+  /** The moods of the water, each from 0 to 1 */
+  sunset: number;
+  ice: number;
+  beer: number;
+  /** x, y and radius of a glass bubble, and the digit it shows in place of the units */
+  lens: [x: number, y: number, radius: number, digit: number];
 }
+
+/** The slow swell of the line of the water, in pixels. The shader draws the same. */
+export const swell = (x: number, time: number, ice: number) =>
+  (1 - ice) * (3.5 * Math.sin(x * 0.011 + time * 1.3) + 2 * Math.sin(x * 0.023 - time * 1.9));
 
 const VERTEX = `#version 300 es
 void main() {
@@ -36,7 +47,13 @@ uniform highp sampler2D uWaves;
 uniform sampler2D uSheet;
 uniform vec4 uDigits[${SLOTS}];
 uniform float uShown[${SLOTS}];
+uniform float uSunset;
+uniform float uIce;
+uniform float uBeer;
+uniform vec4 uLens;
 out vec4 color;
+
+bool inLens = false;
 
 const float ASPECT = 0.875; // width of a cell of the sheet for a height of 1
 
@@ -53,7 +70,7 @@ float surface(float x) {
     texelFetch(uWaves, ivec2(i, 0), 0).r,
     texelFetch(uWaves, ivec2(min(i + 1, ${COLUMNS - 1}), 0), 0).r,
     smoothstep(0.0, 1.0, fract(at)));
-  return uLevel + pushed + 3.5 * sin(x * 0.011 + uTime * 1.3) + 2.0 * sin(x * 0.023 - uTime * 1.9);
+  return uLevel + (1.0 - uIce) * (pushed + 3.5 * sin(x * 0.011 + uTime * 1.3) + 2.0 * sin(x * 0.023 - uTime * 1.9));
 }
 
 // The ribbons of light that ripples draw under water
@@ -69,12 +86,46 @@ float caustics(vec2 p) {
   return light;
 }
 
+// The cracks of the ice: the borders between scattered cells
+float cracks(vec2 p) {
+  vec2 cell = floor(p);
+  float near = 9.0;
+  float next = 9.0;
+  for (int y = -1; y <= 1; y++) {
+    for (int x = -1; x <= 1; x++) {
+      vec2 id = cell + vec2(x, y);
+      float away = length(id + 0.15 + 0.7 * vec2(hash(id), hash(id + 9.7)) - p);
+      if (away < near) {
+        next = near;
+        near = away;
+      } else {
+        next = min(next, away);
+      }
+    }
+  }
+  return smoothstep(0.05, 0.0, next - near);
+}
+
 // The pinstripes of Mac OS X, with a slow swoosh of blue behind them
 vec3 air(vec2 p) {
   vec2 q = p / uSize.y;
   float swoosh = sin(q.x * 2.1 + q.y * 3.4 + sin(q.x * 1.3 - uTime * 0.08) * 1.6);
   vec3 c = mix(vec3(0.93, 0.965, 0.99), vec3(1.0), smoothstep(-0.6, 0.9, swoosh));
   c = mix(vec3(0.72, 0.88, 0.97), c, smoothstep(-0.15, 0.75, (p.y - uLevel) / uSize.y + 0.1));
+  float high = clamp((p.y - uLevel) / uSize.y, 0.0, 1.0);
+  c = mix(c, mix(vec3(1.0, 0.90, 0.70), vec3(1.0, 0.98, 0.93), high * 2.0), uBeer);
+  // A grey winter sky, for the snow to show
+  c = mix(c, mix(vec3(0.80, 0.90, 0.96), vec3(0.56, 0.74, 0.88), high * 1.4), uIce);
+  if (uSunset > 0.0) {
+    float up = (p.y - uLevel) / uSize.y;
+    vec3 dusk = mix(vec3(1.0, 0.74, 0.36), vec3(0.95, 0.38, 0.30), smoothstep(0.0, 0.22, up));
+    dusk = mix(dusk, vec3(0.36, 0.17, 0.42), smoothstep(0.15, 0.48, up));
+    dusk = mix(dusk, vec3(0.10, 0.09, 0.28), smoothstep(0.42, 0.75, up));
+    float sun = length(p - vec2(uSize.x * 0.68, uLevel + uSize.y * 0.10)) / uSize.y;
+    dusk += vec3(1.0, 0.62, 0.25) * 0.55 * exp(-sun * 7.0);
+    dusk = mix(dusk, vec3(1.0, 0.95, 0.74), smoothstep(0.094, 0.09, sun));
+    c = mix(c, dusk, uSunset);
+  }
   return c - 0.026 * step(2.0, mod(p.y, 4.0));
 }
 
@@ -84,11 +135,20 @@ vec3 water(vec2 p, float below) {
   c = mix(c, vec3(0.01, 0.16, 0.50), smoothstep(0.45, 1.3, deep));
   c = mix(c, vec3(0.0, 0.03, 0.13), smoothstep(1.2, 2.3, deep));
 
+  c = mix(c, c * vec3(0.55, 0.50, 0.62) + vec3(0.30, 0.10, 0.04) * exp(-deep * 5.0), uSunset);
+  vec3 ale = mix(vec3(1.0, 0.80, 0.26), vec3(0.93, 0.56, 0.05), smoothstep(0.0, 0.45, deep));
+  c = mix(c, mix(ale, vec3(0.50, 0.21, 0.01), smoothstep(0.4, 1.6, deep)), uBeer);
+
   vec2 q = p / uSize.y;
+  if (uIce > 0.0) {
+    vec3 ice = mix(vec3(0.86, 0.96, 1.0), vec3(0.40, 0.72, 0.92), smoothstep(0.0, 0.3, deep));
+    ice += 0.30 * cracks(q * vec2(3.0, 5.0)) + 0.16 * cracks(q * vec2(8.0, 11.0) + 3.0);
+    c = mix(c, ice, uIce);
+  }
   float slant = q.x * 7.0 + q.y * 3.2;
   float rays = sin(slant + uTime * 0.21) * sin(slant * 0.43 - uTime * 0.17 + 1.0) + 0.5 * sin(slant * 2.3 + uTime * 0.3);
-  c += vec3(0.35, 0.62, 0.70) * smoothstep(0.1, 1.5, rays) * 0.55 * exp(-deep * 1.3);
-  c += vec3(0.55, 0.85, 0.80) * caustics(q * vec2(7.0, 11.0)) * 0.13 * exp(-deep * 2.6);
+  c += vec3(0.35, 0.62, 0.70) * smoothstep(0.1, 1.5, rays) * 0.55 * exp(-deep * 1.3) * (1.0 - 0.8 * max(uSunset, uBeer));
+  c += vec3(0.55, 0.85, 0.80) * caustics(q * vec2(7.0, 11.0)) * 0.13 * exp(-deep * 2.6) * (1.0 - uIce) * (1.0 - 0.7 * uBeer);
   return c;
 }
 
@@ -106,7 +166,7 @@ vec3 bubbles(vec2 p, float below, vec3 c) {
     vec2 center = vec2(0.5 + 0.22 * sin(uTime * 1.4 + dice * 40.0), 0.5);
     vec2 d = (fract(vec2(q.x, q.y)) - center) * cell;
     float away = length(d);
-    float shape = smoothstep(r, r - 1.5, away) * smoothstep(0.0, 14.0, below - r);
+    float shape = smoothstep(r, r - 1.5, away) * smoothstep(0.0, 14.0, below - r) * (1.0 - uIce);
     float rim = smoothstep(r * 0.45, r, away);
     float spot = smoothstep(r * 0.3, r * 0.1, length(d - vec2(-0.35, 0.4) * r));
     c = mix(c, c + vec3(0.30, 0.42, 0.45) * rim + 0.7 * spot + 0.03, shape * (0.9 - 0.4 * uDepth));
@@ -126,7 +186,7 @@ vec4 digits(vec2 p, float soft) {
       float size = slot.z * uShown[i] * (1.0 - 0.5 * abs(offset));
       vec2 q = (p - slot.xy + vec2(0.0, offset * slot.z * 0.72)) / size;
       if (abs(q.x) > ASPECT * 0.5 || abs(q.y) > 0.5) continue;
-      float digit = mod(floor(slot.w) + float(k), 10.0);
+      float digit = inLens && i == 0 ? uLens.w : mod(floor(slot.w) + float(k), 10.0);
       vec2 cell = vec2(mod(digit, 5.0), floor(digit / 5.0));
       vec4 texel = textureLod(uSheet, (cell + vec2(q.x / ASPECT + 0.5, 0.5 - q.y)) / vec2(5.0, 2.0), 0.0);
       float edge = max(256.0 / (size * uScale) / 48.0 * 0.8, soft);
@@ -143,8 +203,10 @@ vec3 jelly(vec4 g, vec3 behind) {
   vec3 n = normalize(vec3(g.xy * 1.9, 0.75));
   float glow = clamp(0.5 - 0.62 * n.y, 0.0, 1.0);
   vec3 c = mix(vec3(0.88, 0.20, 0.0), vec3(1.0, 0.66, 0.16), glow);
-  c = mix(c, behind * vec3(1.0, 0.62, 0.30), 0.22);
+  c = mix(c, behind * vec3(1.0, 0.62, 0.30), 0.14);
   c *= 1.0 - 0.38 * pow(1.0 - n.z, 1.6) * (1.0 - glow);
+  // On beer, the tangerine would drown: the jelly turns blue.
+  c = mix(c, c.bgr * vec3(0.6, 0.85, 1.0) + vec3(0.0, 0.10, 0.05), uBeer);
   float shine = smoothstep(0.70, 0.86, dot(n, normalize(vec3(-0.28, 0.80, 0.55))));
   float low = smoothstep(0.80, 1.0, dot(n, normalize(vec3(0.30, -0.80, 0.40))));
   return c + vec3(1.0, 0.95, 0.88) * shine * 0.72 + vec3(1.0, 0.75, 0.35) * low * 0.35;
@@ -156,6 +218,12 @@ void main() {
   float below = front - p.y;
   vec3 c;
 
+  float glass = uLens.z > 1.0 ? length(p - uLens.xy) / uLens.z : 2.0;
+  if (glass < 1.0) {
+    inLens = true;
+    p = uLens.xy + (p - uLens.xy) * mix(0.82, 1.25, pow(glass, 6.0));
+  }
+
   if (below > 0.0) {
     // Seen through water, everything sways.
     float sway = min(below * 0.08, 5.0);
@@ -165,7 +233,7 @@ void main() {
     if (g.a > 0.0) {
       vec3 lit = jelly(g, water(bent + g.xy * 40.0, below));
       lit += vec3(0.9, 0.8, 0.5) * caustics(bent / uSize.y * vec2(7.0, 11.0)) * 0.10;
-      c = mix(c, mix(lit, c, 0.06 + 0.24 * smoothstep(0.0, 0.8, below / uSize.y + uDepth)), g.a);
+      c = mix(c, mix(lit, c, 0.04 + 0.12 * smoothstep(0.0, 0.8, below / uSize.y + uDepth)), g.a);
     }
     c = bubbles(p, below, c);
     // The rim of the water, bright then dark, as at the edge of a glass
@@ -174,10 +242,16 @@ void main() {
   } else {
     // A little of the top of the water shows behind its front line.
     float back = front + 13.0 + 3.0 * sin(p.x * 0.017 - uTime * 1.1);
+    // Beer wears its head of foam here.
+    back += uBeer * (26.0 + 7.0 * sin(p.x * 0.041) + 5.0 * sin(p.x * 0.097 + 1.0));
     float top = smoothstep(0.7, -0.7, p.y - back);
     c = air(p);
     c -= vec3(0.05, 0.16, 0.26) * digits(p + vec2(0.0, 16.0), 0.45).a * 0.8;
     vec3 sheet = mix(vec3(0.38, 0.80, 0.97), vec3(0.78, 0.95, 1.0), (p.y - front) / 14.0);
+    sheet = mix(sheet, mix(vec3(0.75, 0.36, 0.30), vec3(1.0, 0.72, 0.42), (p.y - front) / 14.0), uSunset);
+    sheet = mix(sheet, vec3(0.97, 0.99, 1.0), uIce);
+    float froth = 0.05 * sin(p.x * 0.31 + sin(p.y * 0.4) * 2.0) * sin(p.y * 0.37 + sin(p.x * 0.23) * 2.0);
+    sheet = mix(sheet, vec3(1.0, 0.965, 0.87) + froth - 0.10 * smoothstep(12.0, 0.0, p.y - front), uBeer);
     c = mix(c, sheet, top);
     vec4 g = digits(p, 0.0);
     if (g.a > 0.0) {
@@ -188,10 +262,18 @@ void main() {
       c += g.a * 0.5 * smoothstep(3.0, 0.0, p.y - front);
     }
   }
+  if (glass < 1.02) {
+    vec2 n = (gl_FragCoord.xy / uScale - uLens.xy) / uLens.z;
+    float rim = pow(clamp(glass, 0.0, 1.0), 9.0);
+    vec3 lit = c + vec3(0.03, 0.07, 0.09) + rim * vec3(0.55, 0.80, 0.85);
+    lit += 0.85 * smoothstep(1.0, 0.2, length((n - vec2(-0.42, 0.66)) * vec2(3.2, 6.0)));
+    lit += vec3(0.4, 0.65, 0.65) * smoothstep(1.0, 0.0, length((n - vec2(0.15, -0.86)) * vec2(2.0, 7.0))) * 0.7;
+    c = mix(c, lit, smoothstep(1.02, 0.995, glass));
+  }
   color = vec4(c + (hash(p + fract(uTime)) - 0.5) / 255.0, 1.0);
 }`;
 
-const UNIFORMS = ['uSize', 'uScale', 'uTime', 'uLevel', 'uDepth', 'uWaves', 'uSheet', 'uDigits', 'uShown'] as const;
+const UNIFORMS = ['uSize', 'uScale', 'uTime', 'uLevel', 'uDepth', 'uWaves', 'uSheet', 'uDigits', 'uShown', 'uSunset', 'uIce', 'uBeer', 'uLens'] as const;
 
 /** Draws the water on a canvas. Returns nothing when the browser cannot. */
 export function createWater(canvas: HTMLCanvasElement) {
@@ -263,6 +345,10 @@ export function createWater(canvas: HTMLCanvasElement) {
       gl.uniform1f(at.uDepth, water.depth);
       gl.uniform4fv(at.uDigits, water.digits);
       gl.uniform1fv(at.uShown, water.shown);
+      gl.uniform1f(at.uSunset, water.sunset);
+      gl.uniform1f(at.uIce, water.ice);
+      gl.uniform1f(at.uBeer, water.beer);
+      gl.uniform4f(at.uLens, ...water.lens);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
   };

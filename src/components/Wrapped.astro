@@ -24,6 +24,9 @@ const { title, lang, report } = Astro.props;
     <a href={report} aria-label="Fermer"></a>
     <button type="button" data-zoom aria-label="Quitter le plein écran"></button>
   </div>
+  <button class="next" type="button" data-next aria-label="Suite">
+    <svg width="14" height="9" viewBox="0 0 14 9" aria-hidden="true"><path d="m1.5 1.5 5.5 5 5.5-5" fill="none" stroke="currentColor" stroke-width="2.4" /></svg>
+  </button>
   <div class="progress" aria-hidden="true"><i></i></div>
 </Section>
 
@@ -104,6 +107,32 @@ const { title, lang, report } = Astro.props;
   .controls > *:focus-visible {
     outline: 3px solid #339;
     outline-offset: 2px;
+  }
+
+  .next {
+    position: absolute;
+    right: 16px;
+    bottom: max(20px, env(safe-area-inset-bottom));
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid var(--box-border, #333);
+    border-radius: var(--box-radius, 0);
+    background: var(--next, var(--platinum));
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .next:focus-visible {
+    outline: 3px solid #339;
+    outline-offset: 2px;
+  }
+
+  /* Nothing comes after the last scene. */
+  :global(.at-end) .next {
+    visibility: hidden;
   }
 
   .progress {

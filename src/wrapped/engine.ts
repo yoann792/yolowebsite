@@ -14,6 +14,8 @@ export interface Frame {
   height: number;
   /** Screens scrolled per second */
   speed: number;
+  /** Where the visitor is, from the first scene */
+  position: number;
   /** Position inside a scene: 0 when it fills the frame, negative before that */
   at(scene: string): number;
 }
@@ -59,6 +61,7 @@ export function startWrapped(root: HTMLElement, createLook: (reduced: boolean) =
     scene.start = length;
     length += scene.screens;
   }
+  const starts = Object.fromEntries(scenes.map(({ name, start }) => [name, start]));
   const last = length - 1;
   const stops = scenes.flatMap(({ start, stops }) => stops.map((stop) => start + stop));
 
@@ -104,13 +107,15 @@ export function startWrapped(root: HTMLElement, createLook: (reduced: boolean) =
       }
     }
     frame.style.setProperty('--progress', clamp(position / last).toFixed(4));
+    frame.classList.toggle('at-end', position > last - 0.2);
     look.frame({
       time: reduced ? 0 : (now - start) / 1000,
       delta,
       width,
       height,
       speed: (position - previous) / delta,
-      at: (name) => position - scenes.find((scene) => scene.name === name)!.start,
+      position,
+      at: (name) => position - starts[name],
     });
   }
 
