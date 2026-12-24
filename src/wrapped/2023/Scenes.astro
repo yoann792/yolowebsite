@@ -1,0 +1,404 @@
+---
+import '@fontsource/bangers/latin-400.css';
+import '@fontsource/comic-neue/latin-700.css';
+
+/** 2023 as a comic book, for the year of a film that was one. A hard year, told softly. */
+const scenes = [
+  { name: 'time', screens: 2.2, stops: '0.7', beats: [
+    ['0.05 1.25', 'I am getting old', '2000 is now as far away as 1976 was in 2000. And I am still happy to get older.'],
+  ] },
+  { name: 'therapy', screens: 3.4, stops: '0.6 1.9', beats: [
+    ['0.05 1.05', 'I started therapy', 'The year was emotionally challenging. I had been saying it for years, and I finally did it.'],
+    ['1.25 2.45', 'And I am proud of it', 'Some things have to be resolved, and I was not going to do it by myself. Do not worry, I am doing great.'],
+  ] },
+  { name: 'people', screens: 3, stops: '0.6 1.7', beats: [
+    ['0.05 1', 'I stopped counting', 'I did not track my visits to friends and family this year. I just saw them way more.'],
+    ['1.2 2.1', 'My friends in the South, too', 'More than usual. And my parents, 4 or 5 times.'],
+  ] },
+  { name: 'run', screens: 3, stops: '0.6 1.75', beats: [
+    ['0.05 0.95', 'My heel is back', '52 runs and 160 kilometers. The injury seems to be over, finally.'],
+    ['1.15 2.1', '9,925 calories', 'That is 19 burgers. Only.'],
+  ] },
+  { name: 'walk', screens: 3, stops: '0.7 1.7', beats: [
+    ['0.05 1', 'Paris to Stockholm', '2,467,341 steps, or 1,784 kilometers. The year before, I made it to Kyiv.'],
+    ['1.2 2.1', '21,597 steps in a day', 'My record of the year, on the 10th of August.'],
+  ] },
+  { name: 'sleep', screens: 3, stops: '0.6 1.75', beats: [
+    ['0.05 0.95', '129 days asleep', '8 hours and 14 minutes a night. But I slept less well than in 2022.'],
+    ['1.15 2.1', 'Why Wednesday?', 'It is the day when I take the longest to fall asleep. Maybe a bit more stress?'],
+  ] },
+  { name: 'online', screens: 3, stops: '0.6 1.7', beats: [
+    ['0.05 1', '168 days online', '424 hours of email, 167 on Slack with my team, and only 18 on ChatGPT.'],
+    ['1.2 2.1', '6 months without a post', 'Almost. 32 hours on LinkedIn, against 132 the year before. That was refreshing.'],
+  ] },
+  { name: 'movies', screens: 3, stops: '0.6 1.7', beats: [
+    ['0.05 0.95', 'Zero books. Again', 'The second time in my life. The first was last year.'],
+    ['1.15 2.1', '18 movies', 'My favorite looks like this page: Spider-Man, Across the Spider-Verse. Stunning.'],
+  ] },
+  { name: 'song', screens: 2.1, stops: '0.7', beats: [
+    ['0.05 1.15', '4,076 minutes together', 'My top artist was Keaton Henson. I am in the top 0.05% of his fans.'],
+  ] },
+  { name: 'crate', screens: 3, stops: '0.65 1.8', beats: [
+    ['0.05 0.95', 'One pair of shoes', 'Signed by Virgil Abloh, and shipped in a gigantic wooden box.'],
+    ['1.15 2.1', 'And more bricks', 'Three LEGO houses and one Eiffel Tower. That one, I plan to build.'],
+  ] },
+  { name: 'team', screens: 3.1, stops: '0.7 1.85', beats: [
+    ['0.05 0.95', 'Snowball is a team', 'I hired the first four employees, and twelve creators work with us. We have more than 54,000 readers.'],
+    ['1.15 2.2', '1,622,600 words', 'In 380 issues. One and a half times the whole Harry Potter saga.'],
+  ] },
+  { name: 'show', screens: 2.1, stops: '0.7', beats: [
+    ['0.05 1.15', 'I am on TV', 'Every other Thursday since September, on BFM Business, to talk about investing.'],
+  ] },
+];
+---
+
+<div data-backdrop class="backdrop">
+  <canvas data-page aria-hidden="true"></canvas>
+  <button type="button" class="peel" data-peel aria-pressed="false">See the pencil</button>
+</div>
+
+<section data-scene="cover" data-screens="1.7" style="--screens: 1.7">
+  <div data-stage>
+    <div class="masthead" data-beat="-1 0.15">
+      <h2>YOLO <span>Report</span></h2>
+      <p class="issue"><b>No. 9</b> 2023</p>
+      <div class="blurb">
+        <p>In this issue: a heel that heals, a very big box, and a year that was not easy. I am 36.570880 years old.</p>
+        <p class="actions">
+          <button type="button" data-next>Open the book</button>
+          <button type="button" class="plain" data-zoom><span class="to-full">Full screen</span><span class="to-window">Back to the window</span></button>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{
+  scenes.map(({ name, screens, stops, beats }) => (
+    <section data-scene={name} data-screens={screens} data-stops={stops} style={`--screens: ${screens}`}>
+      <div data-stage>
+        {beats.map(([beat, title, text]) => (
+          <div class="bubble" data-beat={beat}>
+            <h2>{title}</h2>
+            <p>{text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  ))
+}
+
+<section data-scene="end" data-screens="1.7" data-stops="0.7" style="--screens: 1.7">
+  <div data-stage>
+    <div class="bubble" data-beat="0.1">
+      <h2>30.2% of my goals</h2>
+      <p>Another disaster. But the most important one is done: I started therapy. Happy 2024!</p>
+      <p class="actions">
+        <button type="button" data-restart>Read again</button>
+        <a class="plain" href="/my-life/yolo-report-2023/">Read the report</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startWrapped } from '../engine';
+  import { createLook } from './look';
+
+  const root = document.querySelector<HTMLElement>('[data-wrapped]')!;
+  startWrapped(root, (reduced) => createLook(root, reduced));
+</script>
+
+<style>
+  .backdrop {
+    --ink: #13111c;
+    overflow: hidden;
+    background: #f9f3e6;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  [data-scene] {
+    pointer-events: none;
+  }
+
+  .bubble {
+    position: absolute;
+    left: 4cqw;
+    top: 7cqh;
+    width: min(37cqw, 600px);
+    padding: 2.4cqh 2.2cqw;
+    border: 3px solid #13111c;
+    border-radius: 26px;
+    background: #fff;
+    color: #13111c;
+    font: 700 clamp(17px, min(2.2cqw, 3.1cqh), 30px) / 1.32 'Comic Neue', system-ui, sans-serif;
+    opacity: calc(var(--in, 0) * 3 * (1 - var(--out, 0)));
+    transform-origin: 40% 118%;
+    scale: calc((0.3 + var(--in, 0) * 0.7) * (1 - var(--out, 0) * 0.5));
+    rotate: calc((1 - var(--in, 0)) * -9deg);
+  }
+
+  /* The tail goes to the one who speaks. */
+  .bubble::before,
+  .bubble::after {
+    content: '';
+    position: absolute;
+    left: 36%;
+    top: 100%;
+    width: 44px;
+    height: 34px;
+    background: #13111c;
+    clip-path: polygon(0 0, 100% 0, 62% 100%);
+  }
+
+  .bubble::after {
+    top: calc(100% - 3px);
+    left: calc(36% + 5px);
+    width: 34px;
+    height: 27px;
+    background: #fff;
+  }
+
+  .bubble h2 {
+    margin: 0 0 0.25em;
+    font: 400 clamp(29px, min(4.4cqw, 6.6cqh), 66px) / 0.98 Bangers, Impact, sans-serif;
+    letter-spacing: 0.02em;
+    text-wrap: balance;
+  }
+
+  .bubble p {
+    margin: 0;
+  }
+
+  .masthead {
+    position: absolute;
+    inset: 0;
+    opacity: calc(1 - var(--out, 0));
+    translate: 0 calc(var(--out, 0) * -40cqh);
+  }
+
+  .masthead h2 {
+    position: absolute;
+    left: 5cqw;
+    top: 5cqh;
+    margin: 0;
+    color: #e8302f;
+    font: 400 min(17cqw, 25cqh) / 0.82 Bangers, Impact, sans-serif;
+    letter-spacing: 0.02em;
+    transform: rotate(-4deg);
+    transform-origin: 0 100%;
+    -webkit-text-stroke: 0.05em #13111c;
+    paint-order: stroke fill;
+    filter: drop-shadow(0.035em 0.045em 0 #13111c);
+  }
+
+  .masthead h2 span {
+    display: block;
+    color: #ffd91a;
+    font-size: 0.6em;
+    line-height: 0.95;
+  }
+
+  .issue {
+    position: absolute;
+    right: 5cqw;
+    top: 5cqh;
+    margin: 0;
+    padding: 0.25em 0.6em;
+    border: 3px solid #13111c;
+    background: #fff;
+    color: #13111c;
+    font: 400 clamp(18px, 3.4cqh, 34px) / 1.1 Bangers, Impact, sans-serif;
+    text-align: center;
+    transform: rotate(3deg);
+  }
+
+  .issue b {
+    display: block;
+    color: #e8302f;
+    font-size: 1.4em;
+    font-weight: 400;
+  }
+
+  .blurb {
+    position: absolute;
+    left: 5cqw;
+    bottom: 7cqh;
+    width: min(43cqw, 560px);
+    padding: 2.2cqh 2cqw;
+    border: 3px solid #13111c;
+    background: #fff27a;
+    box-shadow: 6px 6px 0 #13111c;
+    color: #13111c;
+    font: 700 clamp(17px, min(2.1cqw, 3cqh), 28px) / 1.32 'Comic Neue', system-ui, sans-serif;
+  }
+
+  .blurb p {
+    margin: 0;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 14px;
+  }
+
+  .actions > *,
+  .peel {
+    padding: 10px 17px;
+    border: 3px solid #13111c;
+    border-radius: 0;
+    background: #e8302f;
+    box-shadow: 4px 4px 0 #13111c;
+    color: #fff;
+    font: 400 21px/1.1 Bangers, Impact, sans-serif;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .actions .plain,
+  .peel {
+    background: #fff;
+    color: #13111c;
+  }
+
+  .actions > *:hover,
+  .peel:hover {
+    background: #ffd91a;
+    color: #13111c;
+  }
+
+  .actions > *:active,
+  .peel:active {
+    translate: 3px 3px;
+    box-shadow: 1px 1px 0 #13111c;
+  }
+
+  .actions > *:focus-visible,
+  .peel:focus-visible {
+    outline: 3px solid #1f6fe0;
+    outline-offset: 3px;
+  }
+
+  .peel {
+    position: absolute;
+    left: 4cqw;
+    bottom: 4.5cqh;
+    font-size: 18px;
+  }
+
+  .peel[hidden] {
+    display: none;
+  }
+
+  .backdrop :global(.sound) {
+    position: absolute;
+    color: #ffd91a;
+    font: 400 clamp(44px, 10cqh, 96px) / 1 Bangers, Impact, sans-serif;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    pointer-events: none;
+    -webkit-text-stroke: 0.12em #13111c;
+    paint-order: stroke fill;
+    translate: -50% -50%;
+    animation: pop 0.9s cubic-bezier(0.2, 1.7, 0.4, 1) both;
+  }
+
+  @keyframes pop {
+    0% {
+      transform: rotate(var(--tilt)) scale(0.1);
+    }
+    35%,
+    75% {
+      opacity: 1;
+      transform: rotate(var(--tilt)) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: rotate(var(--tilt)) scale(1.15);
+    }
+  }
+
+  .to-window,
+  :global(.zoomed) .to-full {
+    display: none;
+  }
+
+  :global(.zoomed) .to-window {
+    display: inline;
+  }
+
+  @container (max-aspect-ratio: 1) {
+    .bubble {
+      left: 14px;
+      right: 14px;
+      top: calc(3.4cqh + 22px);
+      width: auto;
+      padding: 11px 15px;
+      border-radius: 20px;
+      font-size: clamp(17px, 4.4cqw, 26px);
+      line-height: 1.24;
+      transform-origin: 82% 118%;
+    }
+
+    .bubble::before {
+      left: 66%;
+    }
+
+    .bubble::after {
+      left: calc(66% + 5px);
+    }
+
+    .bubble h2 {
+      font-size: clamp(27px, 7.6cqw, 54px);
+    }
+
+    .masthead h2 {
+      top: 7cqh;
+      font-size: min(33cqw, 20cqh);
+    }
+
+    .issue {
+      top: calc(7cqh + min(33cqw, 20cqh));
+    }
+
+    .blurb {
+      left: 14px;
+      right: 74px;
+      bottom: 20px;
+      width: auto;
+      padding: 12px 14px;
+    }
+
+    .peel {
+      left: 26px;
+      top: 33cqh;
+      bottom: auto;
+      padding: 7px 12px;
+      font-size: 16px;
+    }
+  }
+
+  :global(.window) {
+    --box-radius: 0;
+    --box-border: #13111c;
+    --box-close: #e8302f;
+    --box-zoom: #ffd91a;
+    --next: #ffd91a;
+    --bar: #e8302f;
+  }
+
+  @media (max-width: 640px) {
+    .actions [data-zoom] {
+      display: none;
+    }
+  }
+</style>
