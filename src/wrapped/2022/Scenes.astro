@@ -1,0 +1,578 @@
+---
+import '@fontsource/audiowide/latin-400.css';
+import '@fontsource/silkscreen/latin-400.css';
+import { album } from './album';
+
+/** 2022 as an album, burned on a disc and played on the computer of the time. */
+const scenes = [
+  { name: 'back', screens: 2, stops: '0.6', beats: [
+    ['0.05 1.1', 'Guess who is back', 'Dozens of you wrote to ask when the 2022 report would be out. I felt a bit like Eminem dropping a new album.'],
+  ] },
+  { name: 'salary', screens: 2, stops: '0.7', beats: [
+    ['0.1 1.1', 'My first salary', 'For the first time in my life, a company I built pays me every month.'],
+  ] },
+  { name: 'crowd', screens: 3, stops: '0.8 1.9', beats: [
+    ['0.1 1.15', '1.6 million dollars', 'Raised in February with the community of Snowball. 488 people now own a part of it.'],
+    ['1.35 2.1', '96 issues, 512,400 words', 'Read by more than 45,000 people. There is a book now, too.'],
+  ] },
+  { name: 'heel', screens: 2.9, stops: '0.65 1.8', beats: [
+    ['0.05 1.05', '156 runs planned', 'I did 36, for 134 kilometers: 71% less than in 2021.'],
+    ['1.25 2', 'Marathon: none', 'The heel again. Just like in 2020 and 2021, only worse.'],
+  ] },
+  { name: 'kyiv', screens: 3, stops: '0.65 1.75', beats: [
+    ['0.05 1.05', '2,792,590 steps', 'Almost a walk from Paris to Kyiv.'],
+    ['1.2 2.1', '7,821 a day', 'And 25,472 on the 9th of May, my longest day out.'],
+  ] },
+  { name: 'sleep', screens: 2.2, stops: '0.7', beats: [
+    ['0.1 1.3', '129 days asleep', '8 hours and 32 minutes a night, 25% more than in 2021. I did not expect that.'],
+  ] },
+  { name: 'inbox', screens: 3, stops: '0.65 1.75', beats: [
+    ['0.05 1.05', '553 hours of email', 'That is 23 full days in my inbox, 44% more than the year before.'],
+    ['1.2 2.1', '162 days online', 'With the Mac and the phone together. More than five months.'],
+  ] },
+  { name: 'silence', screens: 2.1, stops: '0.7', beats: [
+    ['0.1 1.2', 'Zero books', 'This track is silent. It had not happened since high school.'],
+  ] },
+  { name: 'screen', screens: 2.9, stops: '0.6 1.75', beats: [
+    ['0.05 0.95', 'Jibaro', 'My favorite movie of the year lasts 17 minutes. It is an episode of Love, Death + Robots.'],
+    ['1.2 2', 'The Boys', 'My favorite show, and the only one I watched.'],
+  ] },
+  { name: 'lana', screens: 2.9, stops: '0.6 1.7', beats: [
+    ['0.05 1.05', '28,463 minutes of music', '29% less than in 2021.'],
+    ['1.2 2', 'On repeat', 'If You Lie Down With Me, by Lana Del Rey: 131 times. I am in the top 1% of the fans, again.'],
+  ] },
+  { name: 'toys', screens: 2.8, stops: '0.55 1.75', beats: [
+    ['0 1', 'I went a bit overboard', 'A DeLorean and a suitcase by Daniel Arsham, two robots, two Jurassic Park cars.'],
+    ['1.2 1.9', 'And three Barbies', 'Plus five sets of LEGO. Two of them are the same Starry Night.'],
+  ] },
+  { name: 'guests', screens: 2.9, stops: '0.75 1.85', beats: [
+    ['0.05 0.9', 'Featured on 22 podcasts', 'Three more than in 2021. I listened to fewer than five.'],
+    ['1.2 2', 'Left off the album', 'We stopped TYPYC, our clothing brand, and the kitchen factory. I sold the two cars I was renting out.'],
+  ] },
+];
+---
+
+<div data-backdrop class="backdrop">
+  <canvas data-trails aria-hidden="true"></canvas>
+  <canvas data-neon aria-hidden="true"></canvas>
+  <div class="shade"></div>
+
+  <div class="case" data-case aria-hidden="true">
+    <div class="tray"><i></i></div>
+    <div class="disc"><b></b><span>YOLO 2022</span></div>
+    <div class="lid">
+      <div class="art">
+        <strong>YOLO<br />REPORT</strong>
+        <em>2022</em>
+        <span class="label">Quantified self<b>Explicit numbers</b></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="player" data-player>
+    <ol class="list" data-list>
+      {album.map(({ scene, title }) => <li><button type="button" data-track={scene}>{title}</button></li>)}
+    </ol>
+    <div class="screen" aria-hidden="true">
+      <span class="clock" data-clock>00:00</span>
+      <canvas data-meter width="64" height="20"></canvas>
+      <span class="marquee" data-marquee></span>
+      <i class="seek"></i>
+    </div>
+    <div class="keys">
+      <button type="button" data-skip="-1" aria-label="Previous track"><svg viewBox="0 0 12 12"><path d="M1 1h2v10H1zM11 1v10L4 6z" /></svg></button>
+      <button type="button" data-play aria-label="Play"><svg viewBox="0 0 12 12"><path class="go" d="M2 1l9 5-9 5z" /><path class="hold" d="M2 1h3v10H2zM7 1h3v10H7z" /></svg></button>
+      <button type="button" data-skip="1" aria-label="Next track"><svg viewBox="0 0 12 12"><path d="M9 1h2v10H9zM1 1v10l7-5z" /></svg></button>
+      <button type="button" data-sound aria-pressed="false">SOUND OFF</button>
+      <button type="button" data-mode aria-label="Change the light show">Tunnel</button>
+      <button type="button" data-open>Tracks</button>
+    </div>
+  </div>
+</div>
+
+<section data-scene="cover" data-screens="2.1" style="--screens: 2.1">
+  <div data-stage>
+    <div class="copy title" data-beat="-1 0.12">
+      <h2>YOLO Report 2022</h2>
+      <p>My eighth album. Late, as always. I am now 35.681399 years old.</p>
+      <p class="actions">
+        <button type="button" data-start>Play with sound</button>
+        <button type="button" class="plain" data-zoom><span class="to-full">Full screen</span><span class="to-window">Back to the window</span></button>
+      </p>
+    </div>
+  </div>
+</section>
+
+{
+  scenes.map(({ name, screens, stops, beats }) => (
+    <section data-scene={name} data-screens={screens} data-stops={stops} style={`--screens: ${screens}`}>
+      <div data-stage>
+        {beats.map(([beat, title, text]) => (
+          <div class="copy" data-beat={beat}>
+            <h2>{title}</h2>
+            <p>{text.split(' ').map((word) => <><span data-word>{word}</span>{' '}</>)}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  ))
+}
+
+<section data-scene="end" data-screens="1.8" data-stops="0.8" style="--screens: 1.8">
+  <div data-stage>
+    <div class="copy title" data-beat="0.15">
+      <h2>31.53% of my goals</h2>
+      <p>Another disaster, about as big as last year. I gave most of my time to Snowball, and that is ok. Happy new year 2023. I know, it is late.</p>
+      <p class="actions">
+        <button type="button" data-restart>Play again</button>
+        <a class="plain" href="/my-life/yolo-report-2022/">Read the report</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startWrapped } from '../engine';
+  import { createLook } from './look';
+
+  const root = document.querySelector<HTMLElement>('[data-wrapped]')!;
+  startWrapped(root, (reduced) => createLook(root, reduced));
+</script>
+
+<style>
+  .backdrop {
+    overflow: hidden;
+    background: #0a0818;
+    color: #fff;
+    font-family: Audiowide, system-ui, sans-serif;
+  }
+
+  .backdrop > canvas,
+  .shade {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* The words need a calm side. */
+  .shade {
+    background: linear-gradient(90deg, rgb(6 4 20 / 0.86) 20%, rgb(6 4 20 / 0.45) 48%, transparent 66%);
+  }
+
+  [data-scene] {
+    pointer-events: none;
+  }
+
+  .copy {
+    position: absolute;
+    left: 5cqw;
+    top: 11cqh;
+    width: min(43cqw, 640px);
+    color: #fff;
+    font-family: Audiowide, system-ui, sans-serif;
+    opacity: calc(var(--in, 0) * (1 - var(--out, 0)));
+    translate: 0 calc((1 - var(--in, 0)) * 16cqh - var(--out, 0) * 16cqh);
+    filter: blur(calc(var(--out, 0) * 9px));
+  }
+
+  .copy h2 {
+    margin: 0 0 2.6cqh;
+    font: 400 clamp(28px, min(5cqw, 8.4cqh), 78px) / 1.04 Audiowide, system-ui, sans-serif;
+    text-wrap: balance;
+    background: linear-gradient(#fff 30%, #a9c0ea 49%, #5d6f9e 52%, #f2f6ff 82%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+
+  .copy p {
+    margin: 0 0 2.6cqh;
+    font-size: clamp(18px, min(2.4cqw, 3.4cqh), 34px);
+    line-height: 1.42;
+  }
+
+  /* Karaoke */
+  .copy [data-word] {
+    color: rgb(255 255 255 / 0.5);
+    transition: color 0.18s;
+  }
+
+  .copy :global([data-word].lit) {
+    color: #ffe95c;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .actions > * {
+    padding: 12px 20px;
+    border: 1px solid #0a0818;
+    border-radius: 999px;
+    background: linear-gradient(#ffd6f0, #ff4fa3 48%, #d91f78 52%, #ff86c3);
+    box-shadow: inset 0 1px 0 #fff, 0 0 0 2px rgb(255 255 255 / 0.4), 0 6px 18px rgb(0 0 0 / 0.5);
+    color: #26001a;
+    font: 400 17px/1.2 Audiowide, system-ui, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .actions .plain {
+    background: linear-gradient(#fff, #b6c4e2 48%, #8597c4 52%, #dce6fb);
+    color: #10142c;
+  }
+
+  .actions > *:hover {
+    filter: brightness(1.12);
+  }
+
+  .actions > *:active {
+    scale: 0.96;
+  }
+
+  .actions > *:focus-visible,
+  .player button:focus-visible {
+    outline: 3px solid #ffe95c;
+    outline-offset: 2px;
+  }
+
+  .to-window,
+  :global(.zoomed) .to-full {
+    display: none;
+  }
+
+  :global(.zoomed) .to-window {
+    display: inline;
+  }
+
+  /* The case and its disc */
+  .case {
+    --side: min(37cqw, 56cqh);
+    position: absolute;
+    left: calc(72.5cqw - var(--side) / 2);
+    top: calc(42cqh - var(--side) / 2);
+    width: var(--side);
+    height: var(--side);
+    transform-style: preserve-3d;
+    transform: perspective(1100px) translateX(calc(var(--lid) * var(--slide, 14%))) rotateX(var(--tip)) rotateY(var(--turn)) scale(calc(1 - var(--away) * 0.6 - var(--lid) * var(--shrink, 0)));
+    opacity: calc(1 - var(--away));
+  }
+
+  .case[hidden] {
+    display: none;
+  }
+
+  .tray,
+  .lid,
+  .art,
+  .disc {
+    position: absolute;
+    inset: 0;
+    border-radius: 3px;
+  }
+
+  .tray {
+    background: radial-gradient(circle, #15151d 12%, transparent 12.5%), radial-gradient(circle, #2b2c39 59%, #1a1a24 60%, #20212c 68%, transparent 68.5%), linear-gradient(135deg, #383a4b, #14141c);
+    box-shadow: 0 0 0 2px rgb(255 255 255 / 0.35), 0 30px 60px rgb(0 0 0 / 0.6);
+  }
+
+  .disc {
+    inset: 4%;
+    border-radius: 50%;
+    transform: translateZ(calc(4px + var(--out) * 160px)) translate(calc(var(--out) * -34%), calc(var(--away) * 160%)) rotate(var(--spin));
+    background: radial-gradient(circle, #0a0818 7%, rgb(255 255 255 / 0.55) 7.5% 13%, rgb(200 210 235 / 0.9) 13.5% 17%, transparent 17.5%), repeating-radial-gradient(circle, rgb(255 255 255 / 0.07) 0 1px, transparent 1px 3px), conic-gradient(from calc(var(--shine) - var(--spin)), #dfe6f5, #ff8ad4 6%, #ffe27a 11%, #7affc1 16%, #6fb9ff 21%, #dfe6f5 27%, #aeb8cd 40%, #f8faff 50%, #ff9bd9 56%, #ffe98f 61%, #86ffd0 66%, #7cc2ff 71%, #dfe6f5 78%, #a7b1c7 90%, #dfe6f5);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.7), 0 10px 30px rgb(0 0 0 / 0.5);
+  }
+
+  .disc span {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 16%;
+    color: #1b1440;
+    font-size: calc(var(--side) * 0.075);
+    text-align: center;
+    transform: rotate(-4deg);
+  }
+
+  .lid {
+    transform-style: preserve-3d;
+    transform-origin: 0 50%;
+    transform: translateZ(10px) rotateY(calc(var(--lid) * -158deg));
+  }
+
+  .art {
+    overflow: hidden;
+    background: radial-gradient(circle at 74% 78%, #ffe95c 0 13%, transparent 13.4%), repeating-radial-gradient(circle at 74% 78%, transparent 0 5%, rgb(255 255 255 / 0.16) 5% 5.7%), linear-gradient(150deg, #7b5cff, #ff4fa3 58%, #ff8a3d);
+    box-shadow: 0 0 0 2px rgb(255 255 255 / 0.55), inset calc(var(--side) * 0.05) 0 0 rgb(10 8 24 / 0.85);
+  }
+
+  /* The light on the plastic */
+  .art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(calc(112deg + var(--turn)), transparent 32%, rgb(255 255 255 / 0.42) 40%, rgb(255 255 255 / 0.1) 47%, transparent 48%, transparent 62%, rgb(255 255 255 / 0.18) 63%, transparent 72%);
+  }
+
+  .art strong {
+    position: absolute;
+    left: 11%;
+    top: 7%;
+    color: #fff;
+    font-size: calc(var(--side) * 0.158);
+    font-weight: 400;
+    line-height: 0.98;
+    text-shadow: calc(var(--side) * 0.012) calc(var(--side) * 0.012) 0 #2a0f5c;
+  }
+
+  .art em {
+    position: absolute;
+    left: 11%;
+    top: 40%;
+    color: #ffe95c;
+    font-size: calc(var(--side) * 0.115);
+    font-style: normal;
+    text-shadow: calc(var(--side) * 0.01) calc(var(--side) * 0.01) 0 #2a0f5c;
+  }
+
+  .label {
+    position: absolute;
+    left: 11%;
+    bottom: 6%;
+    padding: 0.35em 0.6em 0;
+    border: 2px solid #000;
+    background: #fff;
+    color: #000;
+    font: 700 calc(var(--side) * 0.034) / 1.2 system-ui, sans-serif;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .label b {
+    display: block;
+    margin: 0.3em -0.6em 0;
+    padding: 0.25em 0.6em;
+    background: #000;
+    color: #fff;
+  }
+
+  /* The player */
+  .player {
+    position: absolute;
+    left: 5cqw;
+    bottom: 4cqh;
+    width: min(430px, 90cqw - 70px);
+    padding: 8px;
+    border-radius: 6px;
+    background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 3px), linear-gradient(#5b6280, #2e3247 50%, #23263a);
+    box-shadow: inset 1px 1px 0 #a3acd0, inset -1px -1px 0 #0b0d18, 0 12px 34px rgb(0 0 0 / 0.6);
+    font: 400 14px/1.2 Silkscreen, monospace;
+    translate: 0 160%;
+    transition: translate 0.6s cubic-bezier(0.2, 1.3, 0.4, 1);
+  }
+
+  .player:global(.in) {
+    translate: 0;
+  }
+
+  .screen {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 14px;
+    align-items: center;
+    padding: 7px 10px 10px;
+    border-radius: 3px;
+    background: #05070d;
+    box-shadow: inset 1px 1px 0 #000, inset -1px -1px 0 #59607e;
+    color: #3dff7a;
+  }
+
+  .clock {
+    font-size: 30px;
+    line-height: 1;
+  }
+
+  .screen canvas {
+    width: 100%;
+    height: 26px;
+    image-rendering: pixelated;
+  }
+
+  .marquee {
+    grid-column: 1 / -1;
+    overflow: hidden;
+    height: 18px;
+    white-space: pre;
+  }
+
+  .seek {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: calc(var(--progress, 0) * 100%);
+    height: 4px;
+    background: #ffd93d;
+  }
+
+  .keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 7px;
+  }
+
+  .player button {
+    min-width: 40px;
+    min-height: 34px;
+    padding: 0 9px;
+    border: 0;
+    border-radius: 3px;
+    background: linear-gradient(#e4e8f6, #a2abc9);
+    box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #4b5270, 0 0 0 1px #10121f;
+    color: #161a2e;
+    font: 400 14px/1 Silkscreen, monospace;
+    cursor: pointer;
+  }
+
+  .player button:active,
+  .player button[aria-pressed='true'] {
+    background: linear-gradient(#8b95b8, #c6cde4);
+    box-shadow: inset 1px 1px 0 #4b5270, inset -1px -1px 0 #fff, 0 0 0 1px #10121f;
+  }
+
+  .player button[aria-pressed='true'] {
+    color: #0b5a2a;
+  }
+
+  .player svg {
+    display: block;
+    width: 14px;
+    height: 14px;
+    margin: auto;
+    fill: currentColor;
+  }
+
+  .hold,
+  .player :global(.playing) .go {
+    display: none;
+  }
+
+  .player :global(.playing) .hold {
+    display: inline;
+  }
+
+  .list {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 6px);
+    display: none;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(7, auto);
+    grid-auto-flow: column;
+    margin: 0;
+    padding: 6px;
+    border: 2px solid #59607e;
+    border-radius: 4px;
+    background: #05070d;
+    counter-reset: track;
+    list-style: none;
+  }
+
+  .player:global(.listed) .list {
+    display: grid;
+  }
+
+  .player .list button {
+    width: 100%;
+    min-height: 30px;
+    background: none;
+    box-shadow: none;
+    color: #3dff7a;
+    font-size: 13px;
+    text-align: left;
+    counter-increment: track;
+  }
+
+  .player .list button::before {
+    content: counter(track) '. ';
+  }
+
+  .player .list button:hover {
+    background: #16203a;
+  }
+
+  .player .list :global(button.on) {
+    background: #1d3fae;
+    color: #fff;
+  }
+
+  @container (max-aspect-ratio: 1) {
+    .shade {
+      background: linear-gradient(rgb(6 4 20 / 0.88) 24%, rgb(6 4 20 / 0.4) 40%, transparent 52%);
+    }
+
+    .copy {
+      left: 18px;
+      right: 18px;
+      top: 7cqh;
+      width: auto;
+    }
+
+    .copy h2 {
+      font-size: clamp(28px, 8.6cqw, 62px);
+      margin-bottom: 1.4cqh;
+    }
+
+    .copy p {
+      font-size: clamp(18px, 4.6cqw, 30px);
+    }
+
+    .case {
+      --side: min(68cqw, 38cqh);
+      --slide: 32%;
+      --shrink: 0.34;
+      left: calc(50cqw - var(--side) / 2);
+      top: calc(60cqh - var(--side) / 2);
+    }
+
+    .player {
+      left: 12px;
+      right: 12px;
+      bottom: 64px;
+      width: auto;
+    }
+  }
+
+  :global(.window) {
+    --box-radius: 3px;
+    --box-border: #a3acd0;
+    --box-close: #ff4fa3;
+    --box-zoom: #3dff7a;
+    --next: #ffe95c;
+    --bar: linear-gradient(90deg, #7b5cff, #ff4fa3, #ffe95c);
+  }
+
+  @media (max-width: 640px) {
+    .actions [data-zoom] {
+      display: none;
+    }
+
+    .player [data-mode] {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .player,
+    .copy [data-word] {
+      transition: none;
+    }
+  }
+</style>
