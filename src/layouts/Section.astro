@@ -6,14 +6,17 @@ import { SECTIONS, type Slug } from '../sections';
 
 interface Props {
   slug: Slug;
+  /** Title of a document opened from the section, instead of the section itself */
+  title?: string;
+  status?: string;
 }
 
-const { slug } = Astro.props;
+const { slug, title, status } = Astro.props;
 const { name } = SECTIONS.find((section) => section.slug === slug)!;
 const empty = !Astro.slots.has('default');
 ---
 
-<Base title={`${name} · Yoann`}>
+<Base title={`${title ?? name} · Yoann`}>
   <!-- Someone already inside the site does not have to win the game to reach the desktop. -->
   <script is:inline slot="head">
     try {
@@ -22,7 +25,11 @@ const empty = !Astro.slots.has('default');
   </script>
 
   <Desktop open={slug}>
-    <Window title={name} status={empty ? '0 élément' : undefined}>
+    <Window
+      title={title ?? name}
+      status={empty ? '0 élément' : status}
+      back={title ? `/${slug}/` : '/'}
+    >
       <slot />
     </Window>
   </Desktop>

@@ -1,0 +1,269 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import Section from '../../layouts/Section.astro';
+
+export async function getStaticPaths() {
+  const thoughts = await getCollection('thoughts');
+  return thoughts.map((thought) => ({ params: { id: thought.id }, props: { thought } }));
+}
+
+const { thought } = Astro.props;
+const { title, date, lang, cover } = thought.data;
+const { Content, headings } = await render(thought);
+const chapters = headings.filter(({ depth }) => depth === 2);
+
+const words = (thought.body ?? '').split(/\s+/).length;
+const text = {
+  fr: { locale: 'fr-FR', chapters: 'Sommaire', read: 'min de lecture' },
+  en: { locale: 'en-GB', chapters: 'Table of contents', read: 'min read' },
+}[lang];
+const day = new Intl.DateTimeFormat(text.locale, { dateStyle: 'long', timeZone: 'UTC' }).format(date);
+---
+
+<Section slug="my-thoughts" title={title}>
+  <article lang={lang}>
+    {cover && <Image class="cover" src={cover} alt="" loading="eager" />}
+    <header>
+      <h2>{title}</h2>
+      <p>
+        <time datetime={date.toISOString().slice(0, 10)}>{day}</time> · {Math.round(words / 230)} {text.read}
+      </p>
+    </header>
+    {
+      chapters.length > 2 && (
+        <details>
+          <summary>{text.chapters}</summary>
+          <ol>
+            {chapters.map((chapter) => (
+              <li>
+                <a href={`#${chapter.slug}`}>{chapter.text}</a>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )
+    }
+    <div class="text">
+      <Content />
+    </div>
+  </article>
+
+  <dialog aria-label="Image">
+    <form method="dialog"><button aria-label="Fermer l’image"></button></form>
+    <div><img alt="" /></div>
+  </dialog>
+</Section>
+
+<script>
+  // A click on an image opens it at full size in its own little window.
+  const dialog = document.querySelector('dialog')!;
+  const large = dialog.querySelector('img')!;
+  document.querySelectorAll<HTMLImageElement>('.text img').forEach((img) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'zoom';
+    button.setAttribute('aria-label', 'Agrandir l’image');
+    img.replaceWith(button);
+    button.append(img);
+    button.addEventListener('click', () => {
+      large.src = img.src;
+      dialog.showModal();
+    });
+  });
+  dialog.addEventListener('click', (event) => event.target === dialog && dialog.close());
+</script>
+
+<style>
+  article {
+    max-width: 640px;
+    margin: 0 auto;
+    font: 16px/1.7 var(--geneva);
+    overflow-wrap: break-word;
+  }
+
+  .cover {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  header {
+    margin: 28px 0 24px;
+  }
+
+  header h2 {
+    margin: 0;
+    font: 34px/1.1 var(--chicago);
+  }
+
+  header p {
+    margin: 10px 0 0;
+    color: #555;
+    font-size: 14px;
+  }
+
+  details {
+    margin-bottom: 28px;
+    padding: 10px 14px;
+    border: 1px solid var(--ink);
+    background: var(--platinum);
+    box-shadow:
+      inset 1px 1px 0 var(--platinum-light),
+      inset -1px -1px 0 var(--platinum-dark);
+    font-size: 14px;
+  }
+
+  summary {
+    font: 14px/1.4 var(--chicago);
+    cursor: pointer;
+  }
+
+  ol {
+    margin: 10px 0 4px;
+    padding-left: 30px;
+  }
+
+  .text :global(h2),
+  .text :global(h3) {
+    font-family: var(--chicago);
+    font-weight: 400;
+    line-height: 1.25;
+    scroll-margin-top: 16px;
+  }
+
+  .text :global(h2) {
+    margin: 64px 0 16px;
+    padding-top: 20px;
+    border-top: 1px solid var(--ink);
+    font-size: 25px;
+  }
+
+  .text :global(h3) {
+    margin: 40px 0 12px;
+    font-size: 19px;
+  }
+
+  .text :global(p),
+  .text :global(ul) {
+    margin: 0 0 1.1em;
+  }
+
+  .text :global(ul) {
+    padding-left: 1.4em;
+    list-style: square;
+  }
+
+  .text :global(li) {
+    margin-bottom: 0.4em;
+  }
+
+  article :global(a) {
+    color: #339;
+  }
+
+  /* A yellow note from the Stickies app */
+  .text :global(blockquote) {
+    margin: 24px 0;
+    padding: 18px 20px 4px;
+    border: 1px solid #a99c3a;
+    background: #fef49c;
+    box-shadow: 2px 2px 0 rgb(0 0 0 / 0.2);
+    font-size: 15px;
+  }
+
+  .text :global(.zoom) {
+    display: block;
+    max-width: 100%;
+    margin: 24px auto;
+    padding: 0;
+    border: 1px solid var(--ink);
+    background: none;
+    box-shadow: 2px 2px 0 rgb(0 0 0 / 0.25);
+    cursor: zoom-in;
+  }
+
+  .text :global(.zoom:focus-visible) {
+    outline: 3px solid #339;
+  }
+
+  .text :global(img) {
+    display: block;
+    max-width: 100%;
+    width: auto;
+    height: auto;
+    max-height: 560px;
+  }
+
+  dialog {
+    max-width: min(1100px, 100vw - 24px);
+    max-height: calc(100dvh - 24px);
+    box-sizing: border-box;
+    padding: 0 5px 5px;
+    border: 1px solid var(--ink);
+    background: var(--platinum);
+    overflow: hidden;
+  }
+
+  dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.55);
+  }
+
+  dialog form {
+    flex: none;
+    height: 32px;
+    display: flex;
+    align-items: center;
+  }
+
+  dialog button {
+    position: relative;
+    width: 15px;
+    height: 15px;
+    margin-left: 5px;
+    padding: 0;
+    border: 1px solid #333;
+    border-radius: 0;
+    appearance: none;
+    background: linear-gradient(135deg, #aaa, #fff);
+  }
+
+  dialog button::after {
+    content: '';
+    position: absolute;
+    inset: -14px;
+  }
+
+  dialog div {
+    min-height: 0;
+    overflow: auto;
+    border: 1px solid var(--ink);
+    background: var(--paper);
+  }
+
+  dialog img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  @media (max-width: 640px) {
+    /* Wider than the phone on purpose: the image can be explored with a finger. */
+    dialog img {
+      max-width: 900px;
+    }
+
+    header h2 {
+      font-size: 28px;
+    }
+
+    .text :global(h2) {
+      font-size: 22px;
+    }
+  }
+</style>
