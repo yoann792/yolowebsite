@@ -175,9 +175,12 @@ const { open } = Astro.props;
 
   /** How far each icon is from its slot in the column. Missing: still in place. */
   let places: Record<string, Place> = {};
-  try {
-    places = JSON.parse(localStorage.getItem('icons') ?? '{}') ?? {};
-  } catch {}
+  const load = () => {
+    try {
+      places = JSON.parse(localStorage.getItem('icons') ?? '{}') ?? {};
+    } catch {}
+  };
+  load();
 
   const save = (key: string, value: string) => {
     try {
@@ -207,6 +210,12 @@ const { open } = Astro.props;
   const placeAll = () => icons.forEach(place);
   placeAll();
   addEventListener('resize', placeAll);
+  // The Back button can bring a page back as it was: icons may have moved since.
+  addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    load();
+    placeAll();
+  });
 
   let hintTimer = 0;
   const select = (selected?: HTMLElement) => {
