@@ -58,7 +58,7 @@ export class Board {
   fit(width: number, height: number) {
     const ratio = Math.min(2, devicePixelRatio);
     const columns = width < height ? 15 : Math.max(24, Math.round(width / ((height / 16) * 0.7)));
-    const flap = Math.round((width * ratio) / columns);
+    const flap = Math.ceil((width * ratio) / columns);
     const rows = Math.ceil((height * ratio) / (flap / 0.7));
     const tall = Math.ceil((height * ratio) / rows);
     if (columns === this.columns && rows === this.rows && flap === this.cell.width && tall === this.cell.height) return false;
