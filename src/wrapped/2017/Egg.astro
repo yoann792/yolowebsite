@@ -1,0 +1,168 @@
+---
+interface Props {
+  scene: string;
+  /** What the three buttons do, for screen readers. Without it they are only drawn. */
+  buttons?: string[];
+  /** Shows what is inside, apart */
+  parts?: boolean;
+}
+const { scene, buttons, parts = false } = Astro.props;
+const SHELL = 'M300 8C440 8 590 220 590 420C590 600 460 712 300 712C140 712 10 600 10 420C10 220 160 8 300 8Z';
+const chain = Array.from({ length: 9 }, (_, i) => i);
+---
+
+<div class:list={['egg', { parts }]} data-device="egg">
+  {parts && (
+    <svg class="back" viewBox="0 0 600 720" aria-hidden="true">
+      <path d={SHELL} fill="var(--body)" /><path d={SHELL} fill="#000" opacity=".28" />
+      <rect x="180" y="430" width="240" height="150" rx="16" fill="#000" opacity=".22" />
+      {[[120, 300], [480, 300], [180, 640], [420, 640]].map(([x, y]) => <><circle cx={x} cy={y} r="17" fill="#fff" opacity=".45" /><circle cx={x} cy={y} r="8" fill="#000" opacity=".5" /></>)}
+    </svg>
+    <svg class="cell" viewBox="0 0 600 720" aria-hidden="true">
+      {[230, 370].map((x) => <><circle cx={x} cy="505" r="62" fill="#aab0ba" /><circle cx={x} cy="505" r="62" fill="none" stroke="#7b818c" stroke-width="5" /><circle cx={x} cy="499" r="50" fill="#dfe3e9" /><path d={`M${x - 16} 499H${x + 16}M${x} 483V515`} stroke="#7b818c" stroke-width="7" /></>)}
+    </svg>
+    <svg class="circuit" viewBox="0 0 600 720" aria-hidden="true">
+      <path d="M130 190H470Q500 190 500 220V560Q500 640 420 640H180Q100 640 100 560V220Q100 190 130 190Z" fill="#177a4c" stroke="#3fc48a" stroke-width="5" />
+      <path d="M150 560V470H240M450 560V440H380M300 600V500M180 250V330H250M430 250V360H360M300 210V330" fill="none" stroke="#5fe0a5" stroke-width="7" />
+      <path d="M240 330Q300 300 360 330Q392 400 360 470Q300 505 240 470Q208 400 240 330Z" fill="#0d0f12" />
+      <circle cx="290" cy="380" r="14" fill="#fff" opacity=".16" />
+      {[190, 300, 410].map((x) => <circle cx={x} cy="596" r="27" fill="#e2b94a" stroke="#177a4c" stroke-width="7" />)}
+    </svg>
+  )}
+  <svg class="shell" viewBox="0 0 600 720" aria-hidden="true">
+    <defs>
+      <radialGradient id={`round-${scene}`} cx=".33" cy=".22" r=".85">
+        <stop stop-color="#fff" stop-opacity=".75" /><stop offset=".22" stop-color="#fff" stop-opacity=".16" /><stop offset=".6" stop-color="#fff" stop-opacity="0" /><stop offset="1" stop-color="#000" stop-opacity=".3" />
+      </radialGradient>
+      <clipPath id={`egg-${scene}`}><path d={SHELL} /></clipPath>
+      <mask id={`hole-${scene}`}><rect width="600" height="720" fill="#fff" /><rect x="140" y="242" width="320" height="240" rx="12" fill="#000" /></mask>
+    </defs>
+    <g mask={parts ? `url(#hole-${scene})` : undefined}>
+      <g class="links">{chain.map((i) => <circle cx={300 + Math.sin(i * 0.5) * 6} cy={-14 - i * 26} r="12" fill="#cfd3da" stroke="#8b909b" stroke-width="3" />)}<rect x="270" y="-26" width="60" height="54" rx="20" fill="none" stroke="var(--body)" stroke-width="18" /></g>
+      <path d={SHELL} fill="var(--body)" />
+      <g clip-path={`url(#egg-${scene})`}>
+        <g fill="var(--trim)">
+          <path d="M-20 150L90 210L30 90Z" /><circle cx="520" cy="190" r="34" /><path d="M480 640l60-40 20 70z" />
+          <path d="M40 520q30-40 60 0t60 0" fill="none" stroke="var(--trim)" stroke-width="16" stroke-linecap="round" />
+          <circle cx="150" cy="120" r="16" /><path d="M400 80l50 26-44 34z" /><rect x="510" y="470" width="44" height="44" rx="6" transform="rotate(20 530 490)" />
+        </g>
+      </g>
+      <path d={SHELL} fill={`url(#round-${scene})`} />
+      <path d="M118 214L170 196L240 208L300 194L372 210L440 196L486 222L476 290L490 360L474 430L486 498L430 516L350 506L290 520L210 506L150 518L114 494L126 420L110 350L124 280Z" fill="var(--trim)" stroke="#17181f" stroke-opacity=".25" stroke-width="4" />
+      <text x="300" y="232" text-anchor="middle">YOLOTCHI</text>
+      {!parts && <rect x="132" y="234" width="336" height="256" rx="16" fill="#17181f" />}
+      {!parts && <rect class="plate" x="140" y="242" width="320" height="240" rx="10" />}
+    </g>
+  </svg>
+  <div class="screen"><canvas aria-hidden="true"></canvas></div>
+  <div class="keys">
+    {[0, 1, 2].map((i) => (buttons ? <button type="button" data-button={i} aria-label={buttons[i]} style={`--i: ${i}`} /> : <span style={`--i: ${i}`} />))}
+  </div>
+</div>
+
+<style>
+  .egg {
+    position: absolute;
+    width: 600px;
+    height: 720px;
+    left: 0;
+    top: 0;
+    margin: -360px 0 0 -300px;
+    /* It hangs from its chain, far above. */
+    transform: translate(var(--x), var(--y)) scale(var(--egg)) translateY(-790px) rotate(var(--swing, 0deg)) translateY(790px);
+  }
+
+  svg {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+  }
+
+  .shell {
+    filter: drop-shadow(0 26px 22px rgb(0 0 0 / 0.28));
+  }
+
+  text {
+    fill: #17181f;
+    font: 900 19px 'Rubik', system-ui, sans-serif;
+    letter-spacing: 0.18em;
+  }
+
+  .plate {
+    fill: #bcc8a4;
+  }
+
+  .screen {
+    position: absolute;
+    left: 140px;
+    top: 242px;
+    width: 320px;
+    height: 240px;
+    border-radius: 10px;
+    box-shadow: inset 0 7px 12px rgb(0 0 0 / 0.38);
+    overflow: hidden;
+  }
+
+  .screen canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .screen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(118deg, rgb(255 255 255 / 0.3) 24%, transparent 24.5% 34%, rgb(255 255 255 / 0.12) 34.5% 40%, transparent 40.5%);
+  }
+
+  .keys > * {
+    position: absolute;
+    left: calc(164px + var(--i) * 108px);
+    top: calc(566px + (var(--i) - 1) * (var(--i) - 1) * -20px);
+    width: 58px;
+    height: 58px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 28%, rgb(255 255 255 / 0.9), transparent 42%), var(--trim);
+    box-shadow: 0 6px 0 rgb(0 0 0 / 0.32), 0 0 0 5px rgb(0 0 0 / 0.16);
+  }
+
+  .keys button {
+    cursor: pointer;
+  }
+
+  .keys button:active,
+  [data-pressed='0'] .keys > :nth-child(1),
+  [data-pressed='1'] .keys > :nth-child(2),
+  [data-pressed='2'] .keys > :nth-child(3) {
+    translate: 0 5px;
+    box-shadow: 0 1px 0 rgb(0 0 0 / 0.32), 0 0 0 5px rgb(0 0 0 / 0.16);
+  }
+
+  .keys button:focus-visible {
+    outline: 5px solid #17181f;
+    outline-offset: 7px;
+  }
+
+  /* Taken apart: each piece goes its way. */
+  .parts {
+    --o: var(--open, 0);
+    --egg: calc(min(84cqh, 58cqw) / 720px);
+  }
+
+  @container (max-aspect-ratio: 1) {
+    .parts {
+      --egg: calc(min(46cqh, 92cqw) / 720px);
+    }
+  }
+
+  .parts .back { transform: translate(calc(var(--o) * 150px), calc(var(--o) * -250px)) scale(calc(1 - var(--o) * 0.42)) rotate(calc(var(--o) * 12deg)); }
+  .parts .cell { transform: translate(calc(var(--o) * 170px), calc(var(--o) * 60px)) scale(calc(1 - var(--o) * 0.3)) rotate(calc(var(--o) * -20deg)); }
+  .parts .circuit { transform: translate(calc(var(--o) * -160px), calc(var(--o) * -215px)) scale(calc(1 - var(--o) * 0.42)) rotate(calc(var(--o) * -9deg)); }
+  .parts .shell { transform: translate(calc(var(--o) * -160px), calc(var(--o) * 215px)) scale(calc(1 - var(--o) * 0.42)) rotate(calc(var(--o) * 6deg)); }
+  .parts .screen { background: #bcc8a4; transform: translate(calc(var(--o) * 160px), calc(var(--o) * 270px)) scale(calc(1 - var(--o) * 0.35)) rotate(calc(var(--o) * -5deg)); }
+  .parts .keys > * { transform: translate(calc(var(--o) * (var(--i) - 1) * -46px), calc(var(--o) * (var(--i) * 26px - 210px))); }
+  .parts .links { opacity: calc(1 - var(--o)); }
+</style>
