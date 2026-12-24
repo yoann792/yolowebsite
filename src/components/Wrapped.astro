@@ -1,0 +1,156 @@
+---
+import Section from '../layouts/Section.astro';
+
+interface Props {
+  title: string;
+  lang: 'fr' | 'en';
+  /** The full text, where closing the window leads */
+  report: string;
+}
+
+const { title, lang, report } = Astro.props;
+---
+
+<Section slug="my-life" title={title} back={report} zoom>
+  <!-- A phone has no room for a window: the experience fills it from the start. -->
+  <script is:inline>
+    if (matchMedia('(max-width: 640px)').matches) document.querySelector('.window').classList.add('zoomed');
+  </script>
+  <div class="wrapped" data-wrapped lang={lang} tabindex="0" aria-label={title}>
+    <slot />
+  </div>
+  <div class="controls">
+    <a href={report} aria-label="Fermer"></a>
+    <button type="button" data-zoom aria-label="Quitter le plein écran"></button>
+  </div>
+  <button class="next" type="button" data-next aria-label="Suite">
+    <svg width="14" height="9" viewBox="0 0 14 9" aria-hidden="true"><path d="m1.5 1.5 5.5 5 5.5-5" fill="none" stroke="currentColor" stroke-width="2.4" /></svg>
+  </button>
+  <div class="progress" aria-hidden="true"><i></i></div>
+</Section>
+
+<style>
+  /* Scenes are measured in heights of this frame (cqh), so they fit the window and the full screen alike. */
+  .wrapped {
+    height: 100%;
+    overflow: hidden auto;
+    overflow-anchor: none;
+    container-type: size;
+    outline: none;
+    scrollbar-width: none;
+  }
+
+  .wrapped::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* What stays behind every scene */
+  .wrapped :global([data-backdrop]) {
+    position: sticky;
+    top: 0;
+    height: 100cqh;
+    margin-bottom: -100cqh;
+  }
+
+  .wrapped :global([data-scene]) {
+    position: relative;
+    height: calc(var(--screens) * 100cqh);
+  }
+
+  .wrapped :global([data-stage]) {
+    position: sticky;
+    top: 0;
+    height: 100cqh;
+    overflow: hidden;
+  }
+
+  /* Without the title bar, its two boxes move here. A year can restyle them. */
+  .controls {
+    position: absolute;
+    top: max(14px, env(safe-area-inset-top));
+    left: 14px;
+    display: none;
+    gap: 12px;
+  }
+
+  :global(.zoomed) .controls {
+    display: flex;
+  }
+
+  .controls > * {
+    position: relative;
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    border: 1px solid var(--box-border, #333);
+    border-radius: var(--box-radius, 0);
+    background: var(--box-close, linear-gradient(135deg, #aaa, #fff));
+    appearance: none;
+  }
+
+  .controls > *::after {
+    content: '';
+    position: absolute;
+    inset: -14px -6px;
+  }
+
+  .controls button {
+    background: var(--box-zoom, linear-gradient(135deg, #aaa, #fff));
+  }
+
+  .controls > :first-child::after {
+    left: -14px;
+  }
+
+  .controls > *:focus-visible {
+    outline: 3px solid #339;
+    outline-offset: 2px;
+  }
+
+  .next {
+    position: absolute;
+    right: 16px;
+    bottom: max(20px, env(safe-area-inset-bottom));
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid var(--box-border, #333);
+    border-radius: var(--box-radius, 0);
+    background: var(--next, var(--platinum));
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .next:focus-visible {
+    outline: 3px solid #339;
+    outline-offset: 2px;
+  }
+
+  /* Nothing comes after the last scene. */
+  :global(.at-end) .next {
+    visibility: hidden;
+  }
+
+  .progress {
+    position: absolute;
+    inset: auto 0 0;
+    height: 5px;
+    pointer-events: none;
+  }
+
+  .progress i {
+    display: block;
+    height: 100%;
+    background: var(--bar, var(--ink));
+    clip-path: inset(0 calc((1 - var(--progress, 0)) * 100%) 0 0);
+  }
+
+  @media (max-width: 640px) {
+    .controls button {
+      display: none;
+    }
+  }
+</style>

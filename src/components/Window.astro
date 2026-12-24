@@ -5,18 +5,21 @@ interface Props {
   status?: string;
   /** Where closing the window leads */
   back?: string;
+  /** Adds the box that fills the screen, and lets the content touch the frame */
+  zoom?: boolean;
 }
 
-const { title, status, back = '/' } = Astro.props;
+const { title, status, back = '/', zoom } = Astro.props;
 ---
 
 <section class="window">
   <div class="title-bar">
     <a class="close" href={back} aria-label="Fermer la fenêtre"></a>
     <h1>{title}</h1>
+    {zoom && <button class="zoom" type="button" data-zoom aria-label="Plein écran" />}
   </div>
   {status && <p class="status">{status}</p>}
-  <div class="content">
+  <div class:list={['content', { bleed: zoom }]}>
     <slot />
   </div>
 </section>
@@ -67,14 +70,17 @@ const { title, status, back = '/' } = Astro.props;
     font: 14px/20px var(--chicago);
   }
 
-  .close {
+  .close,
+  .zoom {
     position: absolute;
     left: 6px;
     z-index: 1;
     width: 13px;
     height: 13px;
     box-sizing: border-box;
+    padding: 0;
     border: 1px solid #333;
+    border-radius: 0;
     background: linear-gradient(135deg, #aaa, #fff);
     box-shadow:
       0 0 0 3px var(--platinum),
@@ -82,15 +88,33 @@ const { title, status, back = '/' } = Astro.props;
       inset -1px -1px 0 var(--platinum-dark);
   }
 
+  .zoom {
+    left: auto;
+    right: 6px;
+    appearance: none;
+  }
+
+  /* The smaller square that told the zoom box from the close box */
+  .zoom::before {
+    content: '';
+    position: absolute;
+    inset: 0 4px 4px 0;
+    border: solid #333;
+    border-width: 0 1px 1px 0;
+  }
+
   /* A larger target than the tiny box itself */
-  .close::after {
+  .close::after,
+  .zoom::after {
     content: '';
     position: absolute;
     inset: -10px;
   }
 
   .close:hover,
-  .close:focus-visible {
+  .close:focus-visible,
+  .zoom:hover,
+  .zoom:focus-visible {
     background: #555;
     outline: none;
   }
@@ -115,12 +139,35 @@ const { title, status, back = '/' } = Astro.props;
     background: var(--paper);
   }
 
+  .bleed {
+    position: relative;
+    overflow: hidden;
+    padding: 0;
+  }
+
+  .window:global(.zoomed) {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+  }
+
+  .window:global(.zoomed) .title-bar {
+    display: none;
+  }
+
+  .window:global(.zoomed) .content {
+    border: 0;
+  }
+
   @keyframes open {
     from { transform: scale(0.15); }
   }
 
   @media (max-width: 640px) {
-    .window {
+    .window:not(:global(.zoomed)) {
       height: calc(100% - 24px);
     }
   }

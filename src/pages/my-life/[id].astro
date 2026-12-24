@@ -13,10 +13,13 @@ const { title, date, lang, cover } = report.data;
 const { Content, headings } = await render(report);
 const chapters = headings.filter(({ depth }) => depth === 2);
 
+// The years that have their animated version
+const wrapped = Object.keys(import.meta.glob('./*/wrapped.astro')).includes(`./${report.id}/wrapped.astro`);
+
 const words = (report.body ?? '').split(/\s+/).length;
 const text = {
-  fr: { locale: 'fr-FR', chapters: 'Sommaire', read: 'min de lecture' },
-  en: { locale: 'en-GB', chapters: 'Table of contents', read: 'min read' },
+  fr: { locale: 'fr-FR', chapters: 'Sommaire', read: 'min de lecture', wrapped: 'Lancer le Wrapped' },
+  en: { locale: 'en-GB', chapters: 'Table of contents', read: 'min read', wrapped: 'Play the Wrapped' },
 }[lang];
 const day = new Intl.DateTimeFormat(text.locale, { dateStyle: 'long', timeZone: 'UTC' }).format(date);
 ---
@@ -29,6 +32,7 @@ const day = new Intl.DateTimeFormat(text.locale, { dateStyle: 'long', timeZone: 
       <p>
         <time datetime={date.toISOString().slice(0, 10)}>{day}</time> · {Math.round(words / 230)} {text.read}
       </p>
+      {wrapped && <a class="play" href={`/my-life/${report.id}/wrapped/`}>{text.wrapped}</a>}
     </header>
     {
       chapters.length > 2 && (
@@ -101,6 +105,31 @@ const day = new Intl.DateTimeFormat(text.locale, { dateStyle: 'long', timeZone: 
     margin: 10px 0 0;
     color: #555;
     font-size: 14px;
+  }
+
+  /* The default button of Mac OS 9, in its thick ring */
+  header .play {
+    display: inline-block;
+    margin: 20px 3px 0;
+    padding: 12px 26px 13px;
+    border: 1px solid var(--ink);
+    border-radius: 5px;
+    background: var(--platinum);
+    box-shadow:
+      inset 1px 1px 0 var(--platinum-light),
+      inset -1px -1px 0 var(--platinum-dark),
+      0 0 0 2px var(--platinum),
+      0 0 0 3px var(--ink);
+    color: var(--ink);
+    font: 16px/1.2 var(--chicago);
+    text-decoration: none;
+  }
+
+  header .play:hover,
+  header .play:focus-visible {
+    background: #339;
+    color: var(--paper);
+    outline: none;
   }
 
   details {

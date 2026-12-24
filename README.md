@@ -7,6 +7,7 @@ Site personnel, construit avec [Astro](https://astro.build) et publié sur https
 - `src/layouts` : le gabarit HTML commun
 - `src/components` : les blocs réutilisables
 - `src/game` : le mini jeu d'arcade de la page d'accueil (règles, dessin, sons)
+- `src/wrapped` : les versions animées des reports. `engine.ts` est commun (scènes au scroll, plein écran), chaque année a son dossier pour son univers
 - `src/styles` : le CSS global
 - `public` : les fichiers servis tels quels
 

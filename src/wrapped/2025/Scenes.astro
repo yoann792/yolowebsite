@@ -1,0 +1,763 @@
+---
+import '@fontsource/nunito/latin-900.css';
+import { LAND, ROUTE } from './map';
+
+/** 2025 in Aqua, the look of Mac OS X in 2001: water, glass and jelly. */
+const apps = [
+  { name: 'Email', hours: 367, note: '15 days in my inbox. Still 6% less than in 2024.' },
+  { name: 'Newsletters', hours: 326, note: 'Almost 14 days writing on Snowball’s website. 14% less than in 2024.' },
+  { name: 'Slack', hours: 271, note: '11 days talking to my team. 18% more than in 2024.' },
+  { name: 'Vibe coding', hours: 143, note: '6 entire days on Lovable, Cursor and Claude Code.' },
+  { name: 'Notion', hours: 136, note: 'Close to 6 days of docs.' },
+  { name: 'AI chats', hours: 85, note: '51 h on ChatGPT, 21 h on Claude, 13 h on Perplexity.' },
+  { name: 'Discord', hours: 44, note: 'With the Snowball community.' },
+  { name: 'LinkedIn', hours: 16.5, note: 'Only 16.5 hours.' },
+];
+const marks = [0, 100, 200, 300];
+---
+
+<div data-backdrop>
+  <canvas aria-hidden="true"></canvas>
+  <canvas data-props aria-hidden="true"></canvas>
+  <p class="count" data-count aria-hidden="true"></p>
+</div>
+
+<section data-scene="cover" data-screens="1.6" style="--screens: 1.6">
+  <div data-stage class="cover">
+    <div class="copy">
+      <h2>YOLO Report</h2>
+      <p>My eleventh one. I am now 38.57 years old.</p>
+      <p class="actions">
+        <button class="gel" type="button" data-zoom><span class="to-full">Full screen</span><span class="to-window">Back to the window</span></button>
+        <button class="gel clear" type="button" data-next>Dive in</button>
+      </p>
+    </div>
+  </div>
+</section>
+
+<section data-scene="run" data-screens="4.5" data-stops="1.2 3" style="--screens: 4.5">
+  <div data-stage>
+    <div class="copy" data-beat="0 1.45">
+      <h2>Kilometers I ran</h2>
+      <p>133 runs, 52 hours. A third more distance than in 2024, and 36 more runs.</p>
+    </div>
+    <div class="copy" data-beat="1.85 3.4">
+      <h2>Donuts I burned</h2>
+      <p>35,865 calories, gone for a run.</p>
+    </div>
+  </div>
+</section>
+
+<section data-scene="walk" data-screens="4.1" data-stops="1.2 2.5" style="--screens: 4.1">
+  <div data-stage>
+    <div class="copy light" data-beat="0.05 1.2">
+      <h2>Steps I took</h2>
+      <p>7,213 a day on average. My best day was August 23, with 23,377.</p>
+    </div>
+    <div class="copy light" data-beat="1.55 2.9">
+      <h2>Almost Paris to Kyiv</h2>
+      <p>2,300 kilometers on foot, runs included.</p>
+    </div>
+    <svg class="map" viewBox="60 20 860 520" data-beat="0.9 2.9" aria-hidden="true">
+      <defs>
+        <linearGradient id="land" x2="0" y2="1">
+          <stop stop-color="#fff" />
+          <stop offset="1" stop-color="#cfe9f7" />
+        </linearGradient>
+      </defs>
+      <path class="shore" d={LAND} />
+      <path fill="url(#land)" d={LAND} />
+      <g data-route>
+        <path class="path" d={ROUTE} />
+        <path class="walked" d={ROUTE} pathLength="1" />
+        <circle cx="267" cy="275" r="7" />
+        <circle cx="739" cy="232" r="7" />
+        <g class="walker" style={`offset-path: path('${ROUTE}')`}>
+          <circle class="ripple" r="26" />
+          <circle class="dot" r="11" />
+        </g>
+      </g>
+      <text x="267" y="306">Paris</text>
+      <text x="739" y="263">Kyiv</text>
+    </svg>
+  </div>
+</section>
+
+<section data-scene="sleep" data-screens="2.9" data-stops="0.8" style="--screens: 2.9">
+  <div data-stage>
+    <div class="breath" data-beat="0 1.6">
+      <div class="ball"></div>
+      <div class="light">
+        <h2>7 h 40</h2>
+        <p>of sleep a night. My ring asks for 11 more minutes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section data-scene="age" data-screens="3.4" data-stops="1" style="--screens: 3.4">
+  <div data-stage>
+    <div class="copy light" data-beat="0 2.1">
+      <h2>I am 38. My blood says 30.</h2>
+      <p>That is my biological age, according to my health check. Look through the bubble.</p>
+    </div>
+  </div>
+</section>
+
+<section data-scene="online" data-screens="8.8" data-stops="0.45 2.3 4.2 6.2 7.6" style="--screens: 8.8">
+  <div data-stage class="online">
+    <ol class="ruler" data-ruler data-beat="0.6 4.5" aria-hidden="true">
+      {marks.map((day) => <li data-day={day} style={`--day: ${day}`}>{day}</li>)}
+      <li class="end" data-day="365" style="--day: 365">365 days</li>
+    </ol>
+
+    <div class="copy question" data-beat="0 0.75">
+      <h2>How much of 2025 did I spend online?</h2>
+      <p>Let’s fill the year with water and see.</p>
+    </div>
+
+    <div class="copy" data-beat="1.05 2.55">
+      <h2>First, my MacBook</h2>
+      <p>99 days of work and leisure, or 2,387 hours. It was 94 days in 2024.</p>
+    </div>
+
+    <div class="copy" data-beat="2.9 4.6">
+      <h2>Then, my iPhone</h2>
+      <p>About 7 hours a day on it. That makes 206 days online, more than half of the year.</p>
+    </div>
+
+    <div class="copy light" data-beat="5.2 7.05">
+      <h2>What was I doing down there?</h2>
+      <p>Hours on my Mac. Pop a bubble.</p>
+    </div>
+    <div class="bubbles" data-bubbles data-beat="5.1 7.05">
+      {
+        apps.map(({ name, hours, note }, i) => (
+          <button type="button" data-hours={hours} aria-expanded="false" style={`--i: ${i}`}>
+            <span class="ball">
+              <span class="label">
+                <b>{name}</b>
+                <span>{hours} h</span>
+              </span>
+            </span>
+            <span class="note">{note}</span>
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="copy light middle" data-beat="7.25 7.8">
+      <h2>I’m still living in the metaverse.</h2>
+    </div>
+  </div>
+</section>
+
+<section data-scene="music" data-screens="5" data-stops="1.3 2.9" style="--screens: 5">
+  <div data-stage>
+    <div class="copy" data-beat="0 1.6">
+      <h2>Minutes of music</h2>
+      <p>78 days from January to mid-November. 32% more than in 2024.</p>
+    </div>
+    <div class="copy" data-beat="1.95 3.5">
+      <h2>Times I played my top song</h2>
+      <p>Yes, the same one. My top artist was Solann.</p>
+    </div>
+    <div class="disc" data-beat="1.95 3.5" aria-hidden="true"><i data-disc></i></div>
+  </div>
+</section>
+
+<section data-scene="flow" data-screens="3.7" data-stops="0.5 1.6" style="--screens: 3.7">
+  <div data-stage>
+    <div class="copy light" data-beat="0 0.95">
+      <h2>My favorite movie was Flow</h2>
+      <p>“Not a single word. Just images.”</p>
+    </div>
+  </div>
+</section>
+
+<section data-scene="snowball" data-screens="4.8" data-stops="0.9 3" style="--screens: 4.8">
+  <div data-stage>
+    <div class="copy" data-beat="0.1 1.5">
+      <h2>Snowball kept rolling</h2>
+      <p>More than €500,000 in yearly revenue, up 11%, and more than 70,000 readers.</p>
+    </div>
+    <div class="copy" data-beat="1.9 3.5">
+      <h2>Editions sent so far</h2>
+      <p>1.5 million words. All of Harry Potter is 1.08 million.</p>
+    </div>
+  </div>
+</section>
+
+<section data-scene="money" data-screens="3.8" data-stops="1.6 2.6" style="--screens: 3.8">
+  <div data-stage>
+    <div class="copy light" data-beat="0 1.7">
+      <h2>Euros to my name</h2>
+      <p>Without real estate. 3.7% less than last year: a bad one for people with as much crypto as me.</p>
+    </div>
+    <div class="copy light" data-beat="2.05 2.65">
+      <h2>I’m here for the long term.</h2>
+      <p>Hiccups like that are totally normal.</p>
+    </div>
+    <svg class="gauge" viewBox="-110 -112 220 132" data-gauge data-beat="0 2.65" aria-hidden="true">
+      <defs>
+        <linearGradient id="dial" x2="0" y2="1">
+          <stop stop-color="#fff" />
+          <stop offset="1" stop-color="#b9dcf2" />
+        </linearGradient>
+      </defs>
+      <path d="M-105 12A106 106 0 1 1 105 12Z" fill="#0b2f63" />
+      <path d="M-98 6A98 98 0 0 1 98 6Z" fill="url(#dial)" />
+      {[550, 575, 600, 625, 650].map((k) => {
+        const angle = ((k - 600) / 50) * 72;
+        return (
+          <g transform={`rotate(${angle})`}>
+            <path d="M0-90V-78" stroke="#06264d" stroke-width="3" />
+            <text y="-62">{k}k</text>
+          </g>
+        );
+      })}
+      <path class="needle" d="M-4 0 0-84 4 0Z" fill="#f26a10" />
+      <circle r="9" fill="#06264d" />
+      <path d="M-84-8A86 86 0 0 1 84-8Q0-58-84-8Z" fill="#fff" opacity="0.35" />
+    </svg>
+  </div>
+</section>
+
+<section data-scene="beer" data-screens="4.6" data-stops="1.5 2.8" style="--screens: 4.6">
+  <div data-stage>
+    <div class="copy" data-beat="0.1 1.9">
+      <h2>Liters of beer</h2>
+      <p>Way too much, once again. June was the worst: 41 liters.</p>
+    </div>
+    <div class="copy" data-beat="2.25 3.4">
+      <h2>3 haircuts. 38 nail trims.</h2>
+      <p>It was 35 trims every year since 2021. I broke the streak.</p>
+    </div>
+  </div>
+</section>
+
+<section data-scene="end" data-screens="3.9" data-stops="1.05 2.9" style="--screens: 3.9">
+  <div data-stage>
+    <div class="copy" data-beat="0 1.25">
+      <h2>Percent of my goals reached</h2>
+      <p>27.3, to be exact. Not a good year again, haha.</p>
+    </div>
+    <div class="copy" data-beat="2.1">
+      <h2>Happy 2026! Have a great life.</h2>
+      <p class="actions">
+        <button class="gel" type="button" data-restart>Dive again</button>
+        <a class="gel clear" href="/my-life/yolo-report-2025/">Read the full report</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startWrapped } from '../engine';
+  import { createLook } from './look';
+
+  const root = document.querySelector<HTMLElement>('[data-wrapped]')!;
+  startWrapped(root, (reduced) => createLook(root, reduced));
+</script>
+
+<style>
+  [data-backdrop],
+  [data-scene] {
+    --round: 'Nunito', 'Arial Rounded MT Bold', system-ui, sans-serif;
+    --lucida: 'Lucida Grande', 'Lucida Sans Unicode', 'Lucida Sans', 'Geneva', 'Verdana', sans-serif;
+    --deep: #06264d;
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Each beat drifts in from below and leaves upwards, like everything that floats. */
+  [data-beat] {
+    opacity: calc(var(--in, 0) * (1 - var(--out, 0)));
+    translate: 0 calc((1 - var(--in, 0)) * 40px - var(--out, 0) * 40px);
+  }
+
+  .copy {
+    position: absolute;
+    inset: 9cqh 0 auto;
+    box-sizing: border-box;
+    padding: 0 clamp(20px, 7cqw, 90px);
+    color: var(--deep);
+    text-align: center;
+  }
+
+  h2 {
+    margin: 0;
+    font: 900 clamp(30px, min(7.4cqw, 9cqh), 84px) / 1.04 var(--round);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 0.7em auto 0;
+    max-width: 34em;
+    font: clamp(15px, min(2.2cqw, 2.8cqh), 22px) / 1.4 var(--lucida);
+    text-wrap: balance;
+  }
+
+  .cover h2 {
+    font-size: clamp(44px, min(15cqw, 14cqh), 150px);
+  }
+
+  .question {
+    top: 30cqh;
+  }
+
+  .light {
+    color: #fff;
+    text-shadow: 0 1px 12px rgb(0 40 100 / 0.5);
+  }
+
+  .middle {
+    top: 36cqh;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 1.3em;
+  }
+
+  /* The Aqua button: a pill of blue jelly lit from above, glowing from below */
+  .gel {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 0 24px;
+    border: 1px solid #0c4a9e;
+    border-radius: 22px;
+    background: linear-gradient(#2f7fe0, #3f9bf0 45%, #7fd4ff 85%, #b5efff);
+    box-shadow:
+      0 5px 9px rgb(10 60 130 / 0.35),
+      inset 0 -3px 6px rgb(255 255 255 / 0.55),
+      inset 0 2px 5px rgb(0 30 100 / 0.55);
+    color: #001c3d;
+    font: 15px/1 var(--lucida);
+    text-decoration: none;
+    text-shadow: 0 1px 1px rgb(255 255 255 / 0.5);
+    cursor: pointer;
+  }
+
+  .gel::before {
+    content: '';
+    position: absolute;
+    inset: 2px 9px auto;
+    height: 17px;
+    border-radius: 12px 12px 9px 9px / 13px 13px 6px 6px;
+    background: linear-gradient(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.18));
+  }
+
+  .clear {
+    border-color: #7a8794;
+    background: linear-gradient(#cfd6dc, #eef2f5 45%, #fff 85%);
+    box-shadow:
+      0 5px 9px rgb(20 40 70 / 0.25),
+      inset 0 -3px 6px #fff,
+      inset 0 2px 5px rgb(40 60 90 / 0.4);
+  }
+
+  .gel:hover {
+    filter: brightness(1.07) saturate(1.1);
+  }
+
+  .gel:active {
+    filter: brightness(0.85);
+  }
+
+  .gel:focus-visible {
+    outline: 3px solid #ff8a1f;
+    outline-offset: 3px;
+  }
+
+  .to-window,
+  :global(.zoomed) .to-full {
+    display: none;
+  }
+
+  :global(.zoomed) .to-window {
+    display: inline;
+  }
+
+  /* The year, from the bottom to the top of the frame */
+  .ruler {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 90px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--deep);
+    font: 13px/1 var(--lucida);
+    translate: none;
+  }
+
+  .ruler li {
+    position: absolute;
+    right: 0;
+    bottom: calc(var(--day) / 365 * 100%);
+    padding-right: 26px;
+    translate: 0 50%;
+    transition: color 0.3s;
+  }
+
+  .ruler li::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 0;
+    width: 18px;
+    height: 2px;
+    margin-top: -1px;
+    background: currentColor;
+  }
+
+  .ruler li:first-child {
+    translate: 0 -8px;
+  }
+
+  .ruler .end {
+    translate: 0 calc(100% + 8px);
+    white-space: nowrap;
+  }
+
+  .ruler .wet {
+    color: #fff;
+  }
+
+  /* A sheet of gel floating on the sea, with the walk drawn on it */
+  .map {
+    position: absolute;
+    inset: 30cqh 0 auto;
+    width: min(100%, 66cqh);
+    height: 40cqh;
+    margin: 0 auto;
+    overflow: visible;
+    filter: drop-shadow(0 7px 5px rgb(0 40 110 / 0.35));
+    mask: radial-gradient(ellipse 50% 50%, #000 70%, transparent);
+  }
+
+  .shore {
+    fill: none;
+    stroke: rgb(255 255 255 / 0.4);
+    stroke-width: 9;
+    stroke-linejoin: round;
+  }
+
+  .map text {
+    fill: var(--deep);
+    font: 900 24px var(--round);
+    text-anchor: middle;
+  }
+
+  .map circle {
+    fill: var(--deep);
+  }
+
+  .path,
+  .walked {
+    fill: none;
+    stroke: rgb(6 38 77 / 0.35);
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1 11;
+  }
+
+  .walked {
+    stroke: #f26a10;
+    stroke-width: 7;
+    stroke-dasharray: var(--walked, 0) 2;
+  }
+
+  .walker {
+    offset-distance: calc(var(--walked, 0) * 100%);
+    offset-rotate: 0deg;
+  }
+
+  .map .dot {
+    fill: #f26a10;
+    stroke: #fff;
+    stroke-width: 4;
+  }
+
+  .map .ripple {
+    fill: none;
+    stroke: #f26a10;
+    stroke-width: 3;
+    animation: ripple 1.2s ease-out infinite;
+  }
+
+  @keyframes ripple {
+    from { transform: scale(0.4); }
+    to { transform: scale(1.5); opacity: 0; }
+  }
+
+  /* One slow breath every eight seconds: the rest of the page holds its own */
+  .breath {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    text-align: center;
+  }
+
+  .breath > * {
+    grid-area: 1 / 1;
+  }
+
+  .breath .ball {
+    --d: min(74cqh, 84cqw);
+    --up: 1;
+    position: static;
+    animation: breathe 8s ease-in-out infinite;
+  }
+
+  .breath h2 {
+    font-size: clamp(54px, min(15cqw, 16cqh), 170px);
+  }
+
+  .breath p {
+    max-width: 15em;
+  }
+
+  @keyframes breathe {
+    0%, 100% { scale: 0.84; }
+    45%, 55% { scale: 1; }
+  }
+
+  .disc {
+    position: absolute;
+    inset: 36cqh 0 auto;
+    display: grid;
+    place-items: center;
+  }
+
+  /* A compact disc: the rainbow turns with the light, not with the disc */
+  .disc i {
+    width: min(33cqh, 62cqw);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+      repeating-radial-gradient(circle, transparent 0 2px, rgb(255 255 255 / 0.12) 2px 3px),
+      conic-gradient(#e9eef3, #ffd3e6, #fff6c4, #c8ffe0, #bfe4ff, #e9eef3 22%, #c9d2da 34%, #f7fafc 48%, #e9eef3 52%, #d9c8ff, #c0f0ff, #f0ffc8, #ffd9d0, #e9eef3 74%, #c9d2da 86%, #e9eef3);
+    box-shadow:
+      0 12px 24px rgb(10 50 110 / 0.35),
+      inset 0 0 0 2px rgb(255 255 255 / 0.9),
+      inset 0 0 14px rgb(30 60 100 / 0.35);
+    mask: radial-gradient(circle, transparent 7.5%, #000 8%);
+  }
+
+  .gauge {
+    position: absolute;
+    inset: 36cqh 0 auto;
+    width: 100%;
+    height: 30cqh;
+    filter: drop-shadow(0 8px 18px rgb(0 0 0 / 0.5));
+  }
+
+  .gauge text {
+    fill: var(--deep);
+    font: 900 11px var(--round);
+    text-anchor: middle;
+  }
+
+  .needle {
+    rotate: calc((var(--worth, 550000) - 600000) / 50000 * 72deg);
+    transition: rotate 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  .bubbles {
+    position: absolute;
+    inset: 31cqh 0 5cqh;
+  }
+
+  .bubbles button {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #fff;
+    font: 13px/1.3 var(--lucida);
+    text-shadow: 0 1px 3px rgb(0 30 90 / 0.7);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .bubbles button:focus-visible {
+    outline: none;
+  }
+
+  /* They come up from the depths one after the other. */
+  .ball {
+    --up: clamp(0, var(--in, 0) * 2 - var(--i) * 0.13, 1);
+    position: absolute;
+    top: calc(var(--d) / -2);
+    left: calc(var(--d) / -2);
+    width: var(--d);
+    height: var(--d);
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background:
+      radial-gradient(ellipse 34% 20% at 34% 17%, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.1) 90%, transparent),
+      radial-gradient(ellipse 60% 26% at 56% 93%, rgb(190 250 255 / 0.75), transparent),
+      radial-gradient(circle, rgb(120 215 255 / 0.05) 45%, rgb(130 220 255 / 0.38) 82%, rgb(225 250 255 / 0.9) 98%);
+    box-shadow:
+      0 0 22px rgb(120 220 255 / 0.28),
+      inset 0 0 14px rgb(200 245 255 / 0.4);
+    transform: translateY(calc((1 - var(--up)) * 70cqh)) var(--stretch, );
+    transition: opacity 0.18s, scale 0.18s;
+  }
+
+  .ball::after {
+    content: '';
+    position: absolute;
+    inset: min(0px, calc((var(--d) - 48px) / 2));
+    border-radius: 50%;
+  }
+
+  button:hover .ball {
+    scale: 1.05;
+  }
+
+  button:focus-visible .ball {
+    outline: 3px solid #ff8a1f;
+    outline-offset: 2px;
+  }
+
+  .label {
+    display: grid;
+    justify-items: center;
+    font-size: clamp(13px, calc(var(--d) * 0.095), 20px);
+  }
+
+  .label b {
+    font-family: var(--round);
+    font-weight: 900;
+    white-space: nowrap;
+  }
+
+  .bubbles :global(.small) .label {
+    position: absolute;
+    top: calc(100% + 4px);
+    white-space: nowrap;
+  }
+
+  /* Popped: the bubble bursts outwards and what it held stays in the water. */
+  .note {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: max-content;
+    max-width: min(190px, 48cqw);
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: rgb(255 255 255 / 0.94);
+    color: var(--deep);
+    font-size: 14px;
+    text-shadow: none;
+    text-align: center;
+    text-wrap: balance;
+    opacity: 0;
+    visibility: hidden;
+    translate: -50% -50%;
+    scale: 0.6;
+    transition: opacity 0.2s, scale 0.35s cubic-bezier(0.3, 1.8, 0.5, 1), visibility 0.2s;
+  }
+
+  [aria-expanded='true'] {
+    z-index: 1;
+  }
+
+  [aria-expanded='true'] .ball {
+    scale: 1.35;
+    opacity: 0;
+  }
+
+  [aria-expanded='true'] .note {
+    opacity: 1;
+    visibility: visible;
+    scale: 1;
+  }
+
+  /* The controls of the frame, dressed as the red and green lights of the time, and its striped progress bar */
+  :global(.window) {
+    --box-radius: 50%;
+    --box-border: rgb(60 20 0 / 0.5);
+    --box-close: radial-gradient(ellipse 60% 35% at 50% 20%, rgb(255 255 255 / 0.95), transparent),
+      radial-gradient(circle at 50% 90%, #ffb1a3, #e2372a 70%);
+    --box-zoom: radial-gradient(ellipse 60% 35% at 50% 20%, rgb(255 255 255 / 0.95), transparent),
+      radial-gradient(circle at 50% 90%, #c9ff9e, #3fae2a 70%);
+    --next: linear-gradient(#cfd6dc, #eef2f5 45%, #fff 85%);
+    --bar: linear-gradient(rgb(255 255 255 / 0.65), transparent 60%),
+      repeating-linear-gradient(115deg, #2f86ea 0 9px, #8fd0ff 9px 18px);
+  }
+
+  /* Without WebGL: plain blue water, and the number as text */
+  .count {
+    display: none;
+  }
+
+  :global(.flat) canvas:first-child {
+    display: none;
+  }
+
+  :global(.flat) [data-backdrop] {
+    background: linear-gradient(#0a66c8d9, #0a66c8d9) bottom / 100% var(--level, 0) no-repeat, #f4f9fc;
+  }
+
+  :global(.flat) [data-scene='flow'] .light {
+    color: var(--deep);
+    text-shadow: none;
+  }
+
+  :global(.flat) .count {
+    position: absolute;
+    inset: auto 0 14cqh;
+    display: block;
+    max-width: none;
+    color: #f26a10;
+    font: 900 min(40cqh, 36cqw) / 1 var(--round);
+    text-align: center;
+  }
+
+  @media (max-width: 640px) {
+    .cover .to-window,
+    .cover [data-zoom] {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-beat] {
+      translate: none;
+    }
+
+    .ball {
+      --up: 1;
+    }
+
+    .breath .ball,
+    .ripple {
+      animation: none;
+    }
+  }
+</style>
