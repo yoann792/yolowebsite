@@ -174,8 +174,10 @@ export function startWrapped(root: HTMLElement, createLook: (reduced: boolean) =
 
   addEventListener('keydown', (event) => {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
-    if (event.key === 'ArrowRight') next();
-    else if (event.key === 'ArrowLeft') back();
+    // In a text field, the arrows move the cursor.
+    const typing = event.target instanceof HTMLInputElement;
+    if (event.key === 'ArrowRight' && !typing) next();
+    else if (event.key === 'ArrowLeft' && !typing) back();
     else if (event.key === 'Escape' && zoomed()) zoom(false);
     else return;
     event.preventDefault();
