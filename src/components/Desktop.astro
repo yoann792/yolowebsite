@@ -10,7 +10,7 @@ interface Props {
 const { open } = Astro.props;
 ---
 
-<div class="desktop" data-page>
+<div class:list={['desktop', { busy: open }]} data-page>
   <MenuBar />
   <main>
     <slot />
@@ -39,8 +39,15 @@ const { open } = Astro.props;
       0 0 / 4px 4px;
   }
 
+  /* An open window scrolls inside its frame, not the desk behind it. */
+  .busy {
+    height: 100dvh;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
   main {
     min-width: 0;
+    min-height: 0;
     display: grid;
   }
 

@@ -3,14 +3,16 @@ interface Props {
   title: string;
   /** Line under the title bar, as in the Finder */
   status?: string;
+  /** Where closing the window leads */
+  back?: string;
 }
 
-const { title, status } = Astro.props;
+const { title, status, back = '/' } = Astro.props;
 ---
 
 <section class="window">
   <div class="title-bar">
-    <a class="close" href="/" aria-label="Fermer la fenêtre"></a>
+    <a class="close" href={back} aria-label="Fermer la fenêtre"></a>
     <h1>{title}</h1>
   </div>
   {status && <p class="status">{status}</p>}
