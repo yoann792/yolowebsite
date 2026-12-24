@@ -12,7 +12,6 @@ const { title, lang, report } = Astro.props;
 ---
 
 <Section slug="my-life" title={title} back={report} zoom>
-  <meta slot="head" name="robots" content="noindex" />
   <!-- A phone has no room for a window: the experience fills it from the start. -->
   <script is:inline>
     if (matchMedia('(max-width: 640px)').matches) document.querySelector('.window').classList.add('zoomed');
