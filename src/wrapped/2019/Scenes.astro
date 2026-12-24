@@ -1,0 +1,457 @@
+---
+import '@fontsource/dotgothic16/latin-400.css';
+import '@fontsource/barlow-condensed/latin-600.css';
+
+/** 2019 on a Minitel, the French screen of the eighties: every page is received by phone, cell after cell. */
+const scenes = [
+  { name: 'menu', screens: 1.6, stops: '0.3', title: 'Menu', text: 'Ten services. Type a number, then Envoi.' },
+  { name: 'friends', screens: 2.8, stops: '0.3 1.6', title: 'Friends and family', text: 'In 2019 I saw my parents 2 times, my best friends in the south 3 times, and another group of best friends not even once. They live 3.5 hours from Paris. 2018 was bad, 2019 was even worse. I will try to do better.' },
+  { name: 'marathon', screens: 4.1, stops: '0.6 1.5 3', title: 'My second marathon', text: '42.03 kilometers along Loch Ness in 4:06:44, 14 minutes slower than in 2016. In the year: 121 runs, 1,140 kilometers and 110 hours, for 79,658 calories, or 147 Big Macs.' },
+  { name: 'weather', screens: 2.9, stops: '0.7 1.75', title: 'Weather of my walks', text: '15,512 steps a day in August, 10,459 in November. 4,787,370 steps in the year, or 2,970 kilometers.' },
+  { name: 'sleep', screens: 2.6, stops: '1 1.6', title: 'What time I go to bed', text: 'From 11:26 pm on Sunday to 1:09 am on Friday. I need 10 minutes to fall asleep. 98 days asleep in 2019, 6 more than in 2018.' },
+  { name: 'muscles', screens: 2.2, stops: '1.15', title: 'Muscles', text: '15,600 abs, 15,600 sit-ups and 15,600 pull-ups: 100 of each, 3 times a week.' },
+  { name: 'bill', screens: 3.2, stops: '1.1 2.1', title: 'Hours online', text: '1,564 hours on the computer and about 1,460 on the iPhone: 3,024 hours, or 126 days. Emails 225, Slack 195, LinkedIn 149, Docs 115, Sheets 102, Notes 52, Facebook 2.' },
+  { name: 'tv', screens: 3.2, stops: '0.2 1.15 2.1', title: 'Movies and books', text: '21 movies. My favorites were Joker and Apollo 11, and The Morning Show on TV. 12 books and 3,338 pages. My favorites were Reinventing Organizations and Red Notice.' },
+  { name: 'top', screens: 2.9, stops: '1 1.85', title: 'Music', text: 'My top artists: Angèle, The Pirouettes, Billie Eilish, Thérapie TAXI and Pomme. 45,442 minutes of music, twice as much as in 2018.' },
+  { name: 'curtain', screens: 2.6, stops: '0 1.55', title: 'Behind the Curtain', text: 'My first newsletter, started on October 27. 1,628 people joined.' },
+  { name: 'money', screens: 2.7, stops: '0.9 1.6', title: 'Money, and two trucks', text: 'I bought two old trucks of La Poste with a small loan and rented them. I saved more than half of my salary.' },
+];
+const LETTERS = ['AZERTYUIOP', 'QSDFGHJKLM', 'WXCVBN,.;:'];
+---
+
+<div data-backdrop class="backdrop">
+  <div class="machine" data-machine>
+    <div class="case">
+      <div class="bezel">
+        <div class="glass"><canvas data-tube aria-hidden="true"></canvas></div>
+        <p class="choice" data-choice role="status" hidden></p>
+      </div>
+      <div class="chin" aria-hidden="true"><b>YOLOTEL</b><i></i></div>
+    </div>
+    <div class="board">
+      <div class="services">
+        <button type="button" data-key="menu">Sommaire</button>
+        <button type="button" data-key="back">Retour</button>
+        <button type="button" data-next>Suite</button>
+        <button type="button" data-key="envoi" class="send">Envoi</button>
+        <button type="button" data-key="call" class="call">Connexion Fin</button>
+      </div>
+      <div class="keys">
+        <div class="letters" aria-hidden="true">{LETTERS.map((row) => <div>{[...row].map((letter) => <span>{letter}</span>)}</div>)}<div><span class="space"></span></div></div>
+        <div class="digits">{[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((digit) => <button type="button" data-key={digit} aria-label={`Service ${digit}`}>{digit}</button>)}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section data-scene="cover" data-screens="2" style="--screens: 2">
+  <div data-stage>
+    <div class="copy" data-beat="-1 0.05">
+      <h2>YOLO Report 2019</h2>
+      <p>My fifth one, by phone. Put the handset on the table and dial.</p>
+      <p class="actions">
+        <button type="button" data-next>Dial 3615</button>
+        <button type="button" class="plain" data-zoom><span class="to-full">Full screen</span><span class="to-window">Back to the window</span></button>
+      </p>
+    </div>
+  </div>
+</section>
+
+{
+  scenes.map(({ name, screens, stops, title, text }) => (
+    <section data-scene={name} data-screens={screens} data-stops={stops} style={`--screens: ${screens}`}>
+      <div data-stage>
+        <div class="spoken">
+          <h2>{title}</h2>
+          <p>{text}</p>
+        </div>
+      </div>
+    </section>
+  ))
+}
+
+<section data-scene="end" data-screens="1.8" data-stops="0.8" style="--screens: 1.8">
+  <div data-stage>
+    <div class="copy" data-beat="0.4">
+      <h2>End of call</h2>
+      <p>I reached 51% of my goals. As usual, I was way too ambitious.</p>
+      <p class="actions">
+        <button type="button" data-restart>Redial</button>
+        <a class="plain" href="/my-life/yolo-report-2019/">Read the report</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startWrapped } from '../engine';
+  import { createLook } from './look';
+
+  const root = document.querySelector<HTMLElement>('[data-wrapped]')!;
+  startWrapped(root, (reduced) => createLook(root, reduced));
+</script>
+
+<style>
+  .backdrop {
+    overflow: hidden;
+    /* The wallpaper and the table of the living room */
+    background:
+      linear-gradient(transparent 80%, #0006 80% 80.6%, #a2562a 80.6%, #7d3d1c),
+      radial-gradient(circle at 50% 0, #e8892f 0 24%, #f4c04a 24.5% 42%, #7a3b1e 42.5% 60%, transparent 60.5%) 0 0 / 15cqh 15cqh,
+      radial-gradient(circle at 50% 100%, #f4c04a 0 24%, #e8892f 24.5% 42%, #7a3b1e 42.5% 60%, transparent 60.5%) 7.5cqh 7.5cqh / 15cqh 15cqh,
+      #f3dfae;
+  }
+
+  /* Sizes are those of the close view. From afar, the whole machine is made smaller. */
+  .machine {
+    --near: 0;
+    --screen: min(93cqw, 109cqh);
+    --far: 0.5;
+    --x: 23cqw;
+    --y: 11cqh;
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: var(--screen);
+    transform-origin: 50% 0;
+    transform: translate(calc(-50% + (1 - var(--near)) * var(--x)), calc((1 - var(--near)) * var(--y))) scale(calc(var(--far) + (1 - var(--far)) * var(--near)));
+    font-family: 'Barlow Condensed', system-ui, sans-serif;
+    font-weight: 600;
+    --u: calc(var(--screen) / 100);
+  }
+
+  .case {
+    position: relative;
+    margin: 0 calc(var(--u) * -5);
+    padding: calc(var(--u) * 1) calc(var(--u) * 5) calc(var(--u) * 1.4);
+    border-radius: calc(var(--u) * 5) calc(var(--u) * 5) calc(var(--u) * 2) calc(var(--u) * 2);
+    background: linear-gradient(#0000 90%, #0003), linear-gradient(100deg, #e9dcc0, #d6c5a2 60%, #bfab85);
+    box-shadow: 0 calc(var(--u) * 3) calc(var(--u) * 6) rgb(0 0 0 / 0.5), inset 0 calc(var(--u) * 0.5) 0 rgb(255 255 255 / 0.6);
+  }
+
+  .bezel {
+    position: relative;
+    padding: calc(var(--u) * 2.6);
+    border-radius: calc(var(--u) * 4);
+    background: linear-gradient(160deg, #2b1d15, #4a3527);
+    box-shadow: inset 0 calc(var(--u) * 0.8) calc(var(--u) * 1.6) #000a;
+  }
+
+  .glass {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: calc(var(--u) * 2.6) / calc(var(--u) * 3);
+    background: #07080d;
+    padding: calc(var(--u) * 1.3) calc(var(--u) * 1.6);
+    box-shadow: 0 0 0 calc(var(--u) * 0.5) #120b07;
+    overflow: hidden;
+  }
+
+  .glass canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* The curve of the tube, and the window of the room in it */
+  .glass::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background:
+      linear-gradient(115deg, rgb(255 255 255 / 0.13), transparent 26%),
+      radial-gradient(ellipse at center, transparent 62%, rgb(0 0 0 / 0.5));
+    pointer-events: none;
+  }
+
+  .choice {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--u) * 9);
+    translate: -50%;
+    margin: 0;
+    padding: 8px 18px;
+    background: #ff3b30;
+    color: #fff;
+    font: 400 max(16px, calc(var(--u) * 2.8)) 'DotGothic16', monospace;
+    white-space: nowrap;
+  }
+
+  .chin {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: calc(var(--u) * 3.4);
+    padding: 0 calc(var(--u) * 2);
+    color: #6d5a3c;
+    font-size: calc(var(--u) * 2);
+    letter-spacing: 0.3em;
+  }
+
+  .chin i {
+    width: calc(var(--u) * 1.4);
+    height: calc(var(--u) * 1.4);
+    border-radius: 50%;
+    background: #ff3b30;
+    box-shadow: 0 0 calc(var(--u) * 1.6) #ff3b30;
+  }
+
+  /* The keyboard folds down in front. */
+  .board {
+    margin: calc(var(--u) * 0.6) calc(var(--u) * -5) 0;
+    padding: calc(var(--u) * 1.6) calc(var(--u) * 3) calc(var(--u) * 3);
+    border-radius: calc(var(--u) * 1.4) calc(var(--u) * 1.4) calc(var(--u) * 4) calc(var(--u) * 4);
+    background: linear-gradient(#cdb98f, #e4d5b4 14%, #d8c7a2);
+    box-shadow: 0 calc(var(--u) * 2.4) 0 #a08b63, 0 calc(var(--u) * 5) calc(var(--u) * 6) rgb(0 0 0 / 0.5);
+  }
+
+  .services {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: calc(var(--u) * 1.4);
+    padding-right: calc(var(--u) * 6);
+  }
+
+  .board button,
+  .letters span {
+    display: grid;
+    place-items: center;
+    height: calc(var(--u) * 6);
+    padding: 0;
+    border: 0;
+    border-radius: calc(var(--u) * 0.9);
+    background: linear-gradient(#6d5644, #573f30);
+    box-shadow: 0 calc(var(--u) * 0.8) 0 #2f2018, inset 0 1px 0 rgb(255 255 255 / 0.3);
+    color: #fff5df;
+    font: 600 max(calc(var(--u) * 2.7), 13px) / 1 'Barlow Condensed', system-ui, sans-serif;
+  }
+
+  .board button {
+    cursor: pointer;
+  }
+
+  .board .send {
+    background: linear-gradient(#3e9d5c, #2c7a44);
+  }
+
+  .board .call {
+    background: linear-gradient(#e0533f, #b93726);
+  }
+
+  .board button:active,
+  .board button.lit {
+    translate: 0 calc(var(--u) * 0.5);
+    box-shadow: 0 calc(var(--u) * 0.3) 0 #2f2018;
+  }
+
+  .board button.lit {
+    background: #ffe92e;
+    color: #2b1d15;
+  }
+
+  .board button:focus-visible {
+    outline: 3px solid #ff3b30;
+    outline-offset: 2px;
+  }
+
+  .keys {
+    display: grid;
+    grid-template-columns: 1fr 27%;
+    gap: calc(var(--u) * 4);
+    margin-top: calc(var(--u) * 3);
+  }
+
+  .letters {
+    display: grid;
+    gap: calc(var(--u) * 1.4);
+  }
+
+  .letters div {
+    display: flex;
+    gap: calc(var(--u) * 1);
+  }
+
+  .letters div:nth-child(2) {
+    padding-left: calc(var(--u) * 1.6);
+    margin-right: calc(var(--u) * -1.6);
+  }
+
+  .letters div:nth-child(3) {
+    padding-left: calc(var(--u) * 3.2);
+    margin-right: calc(var(--u) * -3.2);
+  }
+
+  .letters span {
+    flex: 1;
+    height: calc(var(--u) * 5);
+    font-size: calc(var(--u) * 2.3);
+  }
+
+  .letters .space {
+    margin: 0 22%;
+  }
+
+  .digits {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: calc(var(--u) * 1.4) calc(var(--u) * 1.2);
+  }
+
+  .digits button {
+    height: calc(var(--u) * 5);
+  }
+
+  .digits button:last-child {
+    grid-column: 2;
+  }
+
+  /* The keyboard is behind the scenes, and takes the clicks. */
+  [data-scene] {
+    pointer-events: none;
+  }
+
+  .copy {
+    position: absolute;
+    left: 5cqw;
+    top: 50%;
+    width: 35cqw;
+    padding: 24px 26px 12px;
+    background: #fff6dd;
+    border: 4px solid #2b1d15;
+    box-shadow: 9px 9px 0 rgb(43 29 21 / 0.55);
+    color: #2b1d15;
+    font: 400 clamp(16px, 2.4cqh, 22px) / 1.45 'DotGothic16', monospace;
+    opacity: calc(var(--in, 0) * (1 - var(--out, 0)));
+    translate: calc((1 - var(--in, 0)) * -40px - var(--out, 0) * 60cqw) -50%;
+  }
+
+  .copy > * {
+    margin: 0 0 14px;
+  }
+
+  .copy h2 {
+    font: 400 clamp(32px, min(5.6cqw, 9cqh), 84px) / 1.02 'DotGothic16', monospace;
+    letter-spacing: -0.04em;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .actions > * {
+    padding: 11px 18px;
+    border: 0;
+    border-radius: 6px;
+    background: #b93726;
+    box-shadow: 0 5px 0 #6d1c12;
+    color: #fff;
+    font: 400 17px/1.2 'DotGothic16', monospace;
+    text-decoration: none;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .actions .plain {
+    background: #573f30;
+    box-shadow: 0 5px 0 #2f2018;
+  }
+
+  .actions > *:active {
+    translate: 0 4px;
+    box-shadow: 0 1px 0 #2f2018;
+  }
+
+  .actions > *:focus-visible {
+    outline: 3px solid #2b1d15;
+    outline-offset: 3px;
+  }
+
+  /* The pages are drawn. This says them to those who cannot see them. */
+  .spoken {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .to-window,
+  :global(.zoomed) .to-full {
+    display: none;
+  }
+
+  :global(.zoomed) .to-window {
+    display: inline;
+  }
+
+  @container (max-aspect-ratio: 1) {
+    .machine {
+      --screen: 91cqw;
+      --far: 0.72;
+      --x: 0px;
+      --y: 5cqh;
+      top: max(38px, 4cqh);
+    }
+
+    .glass {
+      aspect-ratio: 40 / 45;
+    }
+
+    .bezel {
+      padding: calc(var(--u) * 1.6);
+    }
+
+    .services {
+      padding-right: 0;
+    }
+
+    .letters {
+      display: none;
+    }
+
+    .keys {
+      display: block;
+    }
+
+    .digits {
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .digits button:last-child {
+      grid-column: auto;
+    }
+
+    .board button {
+      height: calc(var(--u) * 11);
+      font-size: max(calc(var(--u) * 4), 13px);
+    }
+
+    .copy {
+      left: 14px;
+      right: 14px;
+      top: auto;
+      bottom: 26px;
+      width: auto;
+      padding: 16px 18px 6px;
+      translate: 0 calc((1 - var(--in, 0)) * 40px + var(--out, 0) * 40cqh);
+    }
+  }
+
+  :global(.window) {
+    --box-radius: 4px;
+    --box-border: #2b1d15;
+    --box-close: #ff3b30;
+    --box-zoom: #ffe92e;
+    --next: #ffe92e;
+    --bar: repeating-linear-gradient(90deg, #ff3b30 0 10px, #ffe92e 10px 20px, #25e05b 20px 30px, #2fe6ff 30px 40px);
+  }
+
+  @media (max-width: 640px) {
+    .actions [data-zoom] {
+      display: none;
+    }
+  }
+</style>
