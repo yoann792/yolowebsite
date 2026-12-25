@@ -69,7 +69,7 @@ function refresh() {
     else icon.removeAttribute('aria-current');
   });
   history.replaceState({ depth }, '', active?.path ?? '/');
-  document.title = active ? `${active.title} · Yoann` : 'Yoann';
+  document.title = active ? `${active.title} · Yoann Lopez` : 'Yoann Lopez';
 }
 
 function focus(win: Win) {

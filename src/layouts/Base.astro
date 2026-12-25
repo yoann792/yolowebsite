@@ -12,7 +12,7 @@ interface Props {
 const {
   title,
   shareTitle = title,
-  description = 'Press start, grab the mushroom and come in. Inside: my YOLO Reports since 2015, my music, and the projects I gave up on.',
+  description = 'My personal website, built like an old Mac. Inside: a review of every year of my life since 2015, my stats, my playlists and my abandoned projects.',
 } = Astro.props;
 const url = new URL(Astro.url.pathname, Astro.site);
 // The console of the entry game. 1200 x 630, the size that every app expects.
@@ -41,7 +41,7 @@ const image = new URL('/share.png', Astro.site);
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="A see-through pocket console running Super YOLO, next to the words: Hi, I'm Yoann. Jump in!" />
+    <meta property="og:image:alt" content="A see-through pocket console running Super YOLO, next to the words: Hi, I'm Yoann Lopez. Jump in!" />
     <meta name="twitter:card" content="summary_large_image" />
     <!-- Opened in a window of the desktop: see src/desktop/windows.ts -->
     <script is:inline>
