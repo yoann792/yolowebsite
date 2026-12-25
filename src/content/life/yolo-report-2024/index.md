@@ -112,7 +112,7 @@ Today, I’m less extreme, and I stopped tracking everything I’m eating; I do 
 2023 wasn’t a good year regarding running, but 2024 was way better! My injury improved, and it seems that it’s finally over at the moment. Most of my runs were 5k runs. I’ll start to increase the distance this year.
 
 - I ran 92 this year. 77% more than in 2023 (52 times).
-- I ran a total of 437 kilometers, or 173% more than in 2022 (160 km).
+- I ran a total of 437 kilometers, or 173% more than in 2023 (160 km).
 - I ran a total of 40 hours, or 167% more than last year (15 hours).
 - I burnt about 27,206 calories (174% more than last year). That’s the equivalent of 136 Donuts (only…).
 
@@ -245,7 +245,7 @@ But how can this Neanderthal DNA influence my traits? (all of them are true):
 
 *A rare picture of me playing at the PlayStation 2, when I got out of prison in 2006 (kidding, I was studying at the University of Aix en Provence)*
 
-My Rescue Time app tracked 2,058 hours of work/leisure on my MacBook :
+My Rescue Time app tracked 2,252 hours of work/leisure on my MacBook :
 
 ![](./images/030.webp)
 
@@ -486,7 +486,7 @@ In 2020, this passion of mine, investing & wealth management, became my full-tim
 
 ![](./images/050.webp)
 
-**At the moment, my net worth (without real estate) is €611,847**
+**At the moment, my net worth (without real estate) is €611,487**
 
 ![](./images/051.webp)
 
@@ -550,7 +550,7 @@ Here are some key figures about Snowball this year:
 
 **Here are some key figures:**
 
-- €450,000+ of annual revenues vs €400,000 last year (+10%).
+- €450,000+ of annual revenues vs €437,000 last year (+3%).
 - More than 65k readers (+24.5%).
 - Revenues from paid subscriptions are stagnating, but advertising revenues have increased.
 - More than 7000 [“L’effet Snowball”](<https://www.amazon.fr/Leffet-snowball-comment-investir-intelligence/dp/241600431X/ref=sr_1_2?crid=1HMY4WC3VSRCV&keywords=l%27effet+snowball%2C+ou+comment+investir+avec+intelligence&qid=1706471087&sprefix=l%27effet+snowball%2Caps%2C92&sr=8-2>) books have been sold so far. In the book industry, in France, 5000 thousand sales are considered a good figure. Are you curious about how much money I made so far? Around €8000.

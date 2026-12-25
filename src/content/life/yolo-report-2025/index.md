@@ -533,7 +533,7 @@ In 2020, this passion of mine, investing & wealth management, became my full-tim
 - Cryptos
 - Art
 
-**In December 2024, my net worth (without real estate) was €611,847.**
+**In December 2024, my net worth (without real estate) was €611,487.**
 
 ![](./images/064.webp)
 
@@ -541,7 +541,7 @@ In 2020, this passion of mine, investing & wealth management, became my full-tim
 
 ![](./images/065.webp)
 
-**That’s a 4.6% decrease compared to last year. The increase from 2023 to 2024 was more than 80%.**
+**That’s a 3.7% decrease compared to last year. The increase from 2023 to 2024 was more than 80%.**
 
 2025 was a bad year for investors like me, overexposed to crypto. Doesn’t matter. I’m here for the long term. Hiccups like that are totally normal.
 

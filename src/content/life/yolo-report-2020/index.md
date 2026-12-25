@@ -641,7 +641,7 @@ That’s a great product if you want to invest money without the hassle of picki
 
 **Crypto**
 
-My cryptocurrency portfolio exploded. I had something like less than €2k invested in 2019. I invested around €4,000 in 2020 and my portfolio is now worth around €15,560 → a 250% increase. I use Shrimpy to automate my crypto investments for the curious. [Here’s a referral code is you want](<https://shrimpy.io/referral?r=sG7X7tg74>). ;)
+My cryptocurrency portfolio exploded. I had something like less than €2k invested in 2019. I invested around €4,000 in 2020 and my portfolio is now worth around €15,650 → a 250% increase. I use Shrimpy to automate my crypto investments for the curious. [Here’s a referral code is you want](<https://shrimpy.io/referral?r=sG7X7tg74>). ;)
 
 My strategy is simple: 70% Bitcoin et 30% Ethereum with a rebalancing every 2 weeks.
 
@@ -662,7 +662,7 @@ I have $5,000 invested in two artworks on [Masterworks](<https://www.masterworks
 - $2,500 in a Pierre Soulages
 - $2,500 in an Alex Katz
 
-**In December 2020 my net worth is €80,325 so a 231% increase since December 2019 mainly driven by my stocks and cryptocurrencies portfolios + my savings. €55k already invested and €25k in cash to invest. I invested a total of around €20k in 2020.**
+**In December 2020 my net worth is €80,325 so a 132% increase since December 2019 mainly driven by my stocks and cryptocurrencies portfolios + my savings. €55k already invested and €25k in cash to invest. I invested a total of around €20k in 2020.**
 
 ![](./images/093.webp)
 

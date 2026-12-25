@@ -153,7 +153,7 @@ This year my running training was designed to run my second marathon, which was 
 
 ![](./images/029.webp)
 
-- My least active month was in November with only 313,757 steps but still, a more than recommended daily average with 10,479 steps/day.
+- My least active month was in November with only 313,757 steps but still, a more than recommended daily average with 10,459 steps/day.
 - Without any big surprise, the day I did the most steps was during the Marathon: 10/6/2019 with 48,890 steps.
 
 ## Sleep 😴

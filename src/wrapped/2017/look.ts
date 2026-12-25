@@ -164,7 +164,7 @@ export function createLook(root: HTMLElement, reduced: boolean): Look {
               note = 'BITCOINS';
               text = fit(49142);
             } else {
-              const worth = 683712646 * clamp((here - 1.8) / 0.8) ** 3;
+              const worth = 566690000 * clamp((here - 1.8) / 0.8) ** 3;
               note = worth >= 1e8 ? 'TOO MUCH!' : 'EUROS';
               text = worth >= 1e8 ? (now % 0.8 < 0.55 ? 'E' : ' ') : fit(Math.max(49142 * 0.07, Math.round(worth)));
             }

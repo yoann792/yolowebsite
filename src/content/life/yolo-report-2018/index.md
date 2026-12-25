@@ -102,7 +102,7 @@ Due to some technical issues with my connected scale, I do not have a nice graph
 4/ I kinda achieved that one but got a back injury right before the paris half marathon
 
 - I ran 101 times in 2018 (with runs ranging from 5k to 21k), that’s almost 38% less than in 2017
-- I ran a total of 629km which is 37 less than in 2017. It is more or less the same distance as a Paris → Avignon (compared to a Paris → Prague in 2017)
+- I ran a total of 629km which is 37% less than in 2017. It is more or less the same distance as a Paris → Avignon (compared to a Paris → Prague in 2017)
 
 ![](./images/003.webp)
 
@@ -262,7 +262,7 @@ What I actually did in 2018
 
 ![](./images/023.webp)
 
-- I spent 134 hours or 5.2 days in Google Docs
+- I spent 134 hours or 5.6 days in Google Docs
 
 ![](./images/024.webp)
 
@@ -332,7 +332,7 @@ An interesting book about past civilizations told through the memories of a cryo
 
 **What I actually did in 2018**
 
-1/ Failed, I did half\
+1/ Failed, I did 12\
 2/ Success, I went to Canada for the first time
 
 - 12 cities explored including **new ones: Bordeaux**, New York, Calvi, **Toronto, Kingston, Montreal, Niagara falls, Quebec City, Rennes,** Bruxelles, Antwerp, Gent
@@ -445,7 +445,7 @@ Unmakr is still alive. [Kinou](<https://medium.com/u/d5e8b08da0c0>) (AKA Christo
 
 ![](./images/041.webp)
 
-- 22,174 minutes listened, or 15.4 days (0.45% more than 2018). The interesting fact about this is that 40% of my time spent listening to music was through my Amazon Echo at home
+- 22,174 minutes listened, or 15.4 days (0.45% more than 2017). The interesting fact about this is that 40% of my time spent listening to music was through my Amazon Echo at home
 - [here’s my top 100 songs playlist on spotify](<https://open.spotify.com/playlist/37i9dQZF1EjgcW66HzNTEu>)
 - Since 2016 I track my music by creating monthly playlist. Every time I like a song a lot I add it to my playlist. You can find all of them on my spotify profile:
 
