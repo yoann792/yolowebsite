@@ -114,6 +114,23 @@ function open(path: string) {
   return true;
 }
 
+const slugOf = (path: string) => path.split('/')[1];
+
+/** Follows a link to a page of another section, in the window of that section. */
+function visit(path: string) {
+  const win = stack.find(({ slug }) => slug === slugOf(path));
+  if (!win || win.path === path) return openWindow(path);
+  if (!win.load) {
+    win.close();
+    return openWindow(path);
+  }
+  win.trail.push(win.path);
+  win.path = path;
+  win.load(path);
+  focus(win);
+  push();
+}
+
 // Geometry
 
 const place = (element: HTMLElement, { x, y, width, height }: Box) => {
@@ -218,6 +235,7 @@ function frameWindow(path: string, slug: string, title: string, box: Box): Win {
 
   const follow = (path: string) => {
     if (path === '/') return win.close();
+    if (slugOf(path) !== slug) return visit(path);
     win.trail.push(win.path);
     win.path = path;
     win.load!(path);
@@ -280,6 +298,7 @@ function firstWindow(element: HTMLElement, slug: string): Win {
     if (pathname === location.pathname) return;
     event.preventDefault();
     if (pathname === '/') return win.close();
+    if (slugOf(pathname) !== slug) return visit(pathname);
 
     const zoomed = element.classList.contains('zoomed');
     const box = zoomed ? nextBox() : boxOf(element);

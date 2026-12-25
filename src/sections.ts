@@ -1,6 +1,7 @@
 import life from './assets/icons/my-life.png';
 import me from './assets/icons/me.png';
 import thoughts from './assets/icons/my-thoughts.png';
+import monitor from './assets/icons/monitor.png';
 import tools from './assets/icons/my-tools.png';
 import winamp from './assets/icons/winamp.png';
 
@@ -10,6 +11,7 @@ export const SECTIONS = [
   { slug: 'my-thoughts', name: 'My thoughts', icon: thoughts },
   { slug: 'my-tools', name: 'My tools', icon: tools },
   { slug: 'my-music', name: 'My music', icon: winamp },
+  { slug: 'activity-monitor', name: 'Activity Monitor', icon: monitor },
   { slug: 'me', name: 'Me', icon: me },
 ] as const;
 

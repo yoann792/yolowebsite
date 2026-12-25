@@ -1,0 +1,656 @@
+---
+import Section from '../layouts/Section.astro';
+import { FIRST, GROUPS, LAST, SIGNALS, YEARS, change, peakOf, rangeOf, runs, write } from '../monitor/data';
+
+const last = YEARS.length - 1;
+const WIDE = 110;
+const HIGH = 20;
+
+/** The little graph of a row */
+const spark = (signal: (typeof SIGNALS)[number]) => {
+  const [bottom, top] = rangeOf(signal);
+  return runs(signal.values).map((run) =>
+    run.map((i) => [(i + 0.5) * (WIDE / YEARS.length), HIGH - 2 - ((signal.values[i]! - bottom) / (top - bottom)) * (HIGH - 4)]),
+  );
+};
+---
+
+<Section slug="activity-monitor">
+  <div class="monitor" data-monitor>
+    <div class="panels">
+      <div class="gauge">
+        <p class="screen" aria-hidden="true">
+          <span class="level">{Array.from({ length: 20 }, () => <i />)}</span>
+        </p>
+        <p class="readout">
+          <b data-name>{SIGNALS[0].name}</b>
+          <strong data-value></strong>
+          <span data-unit></span>
+          <em data-change></em>
+        </p>
+      </div>
+      <div class="screen scope">
+        <canvas data-scope tabindex="0" role="slider" aria-label="Year" aria-valuemin={FIRST} aria-valuemax={LAST} aria-valuenow={LAST}></canvas>
+      </div>
+    </div>
+
+    <p class="log"><b data-year>{LAST}</b><span data-note></span></p>
+
+    <div class="tools">
+      <button type="button" class="play" data-play>Play {FIRST}–{LAST}</button>
+      <div class="tabs" role="group" aria-label="Signals to show">
+        <button type="button" data-group="" aria-pressed="true">All</button>
+        {
+          Object.entries(GROUPS).map(([id, { name, color }]) => (
+            <button type="button" data-group={id} aria-pressed="false">
+              <i style={`background: ${color}`} />
+              {name}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="list">
+      <table>
+        <thead>
+          <tr>
+            <th>Signal</th>
+            <th class="number" data-column>{LAST}</th>
+            <th class="number"><abbr title="Compared with the year before">Change</abbr></th>
+            <th class="graph">{FIRST}–{LAST}</th>
+            <th class="number peak">Peak</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            SIGNALS.map((signal) => {
+              const { id, name, group, values, short } = signal;
+              const peak = peakOf(signal);
+              return (
+                <tr data-signal={id} data-in={group} style={`--color: ${GROUPS[group].color}; --glow: ${GROUPS[group].glow}`}>
+                  <th scope="row">
+                    <button type="button">
+                      <i />
+                      {name}
+                    </button>
+                  </th>
+                  <td class="number">
+                    <span data-cell>{values[last] == null ? '—' : write(signal, values[last]!)}</span>
+                    {short && <small>{short}</small>}
+                  </td>
+                  <td class="number" data-gap>
+                    {change(signal, last) ?? '—'}
+                  </td>
+                  <td class="graph">
+                    <svg viewBox={`0 0 ${WIDE} ${HIGH}`} width={WIDE} height={HIGH} aria-hidden="true">
+                      <rect data-mark y="0" width={WIDE / YEARS.length} height={HIGH} x={(last * WIDE) / YEARS.length} />
+                      {spark(signal).map((points) =>
+                        points.length > 1 ? (
+                          <polyline points={points.map((point) => point.join()).join(' ')} />
+                        ) : (
+                          <circle cx={points[0][0]} cy={points[0][1]} r="1.5" />
+                        ),
+                      )}
+                    </svg>
+                  </td>
+                  <td class="number peak">
+                    {write(signal, values[peak]!)} <small>in {YEARS[peak]}</small>
+                  </td>
+                </tr>
+              );
+            })
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <p class="foot">
+      <span data-count></span>
+      <a data-report href={`/my-life/yolo-report-${LAST}/`}>Open the {LAST} report</a>
+    </p>
+  </div>
+</Section>
+
+<style>
+  .monitor {
+    --edge: inset 1px 1px 0 var(--platinum-light), inset -1px -1px 0 var(--platinum-dark);
+    box-sizing: border-box;
+    margin: -24px;
+    height: calc(100% + 48px);
+    min-height: 470px;
+    /* A wide row scrolls or wraps in here, and never widens the page. */
+    contain: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    background: var(--platinum);
+    font: 13px/1.3 var(--geneva);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .panels {
+    flex: none;
+    height: 228px;
+    display: grid;
+    grid-template-columns: 196px minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .screen {
+    position: relative;
+    border: 1px solid var(--ink);
+    background: #06120c;
+    box-shadow:
+      -1px -1px 0 var(--platinum-dark),
+      1px 1px 0 var(--platinum-light);
+    overflow: hidden;
+  }
+
+  /* The lines of the tube */
+  .screen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(rgb(0 0 0 / 0.22) 0 1px, transparent 1px 3px);
+    pointer-events: none;
+  }
+
+  .gauge {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .gauge .screen {
+    display: grid;
+    padding: 8px 58px;
+  }
+
+  .level {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 2px;
+  }
+
+  .level i {
+    flex: 1;
+    background: var(--color);
+    opacity: 0.2;
+  }
+
+  .level i.on {
+    background: var(--glow);
+    opacity: 1;
+    box-shadow: 0 0 6px var(--color);
+  }
+
+  .readout {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 1px 6px;
+    padding: 7px 9px 8px;
+    border: 1px solid var(--ink);
+    background: #eee;
+  }
+
+  .readout strong,
+  .readout span {
+    grid-column: 1 / -1;
+  }
+
+  .readout b {
+    font: 14px/1.2 var(--chicago);
+  }
+
+  .readout strong {
+    font: 27px/1.1 var(--chicago);
+    white-space: nowrap;
+  }
+
+  .readout em {
+    grid-area: 1 / 2;
+    font-size: 12px;
+    font-style: normal;
+  }
+
+  .readout span {
+    min-height: 2.4em;
+    font-size: 12px;
+    line-height: 1.2;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  canvas:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -3px;
+  }
+
+  .log {
+    flex: none;
+    display: flex;
+    gap: 10px;
+    padding: 6px 9px 7px;
+    border: 1px solid var(--ink);
+    background: #ffffcf;
+  }
+
+  .log b {
+    font: 14px/1.2 var(--chicago);
+  }
+
+  .tools {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .tools button {
+    padding: 4px 10px 5px;
+    border: 1px solid var(--ink);
+    border-radius: 0;
+    background: var(--platinum);
+    box-shadow: var(--edge);
+    color: var(--ink);
+    font: 13px/1.2 var(--chicago);
+    white-space: nowrap;
+  }
+
+  .tools .play {
+    border-radius: 4px;
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  .tabs button + button {
+    margin-left: -1px;
+  }
+
+  .tools i,
+  th i {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-right: 6px;
+    border: 1px solid var(--ink);
+    background: var(--color);
+  }
+
+  .tools button:is(:active, [aria-pressed='true']) {
+    background: #339;
+    box-shadow: none;
+    color: var(--paper);
+  }
+
+  :is(.tools button, th button, .foot a):focus-visible {
+    outline: 2px solid #339;
+    outline-offset: 1px;
+  }
+
+  .list {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    border: 1px solid var(--ink);
+    background: var(--paper);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 4px 10px 5px;
+    background: var(--platinum);
+    box-shadow: var(--edge), 0 1px 0 var(--ink);
+    font: 13px/1.2 var(--chicago);
+    text-align: left;
+  }
+
+  abbr {
+    text-decoration: none;
+  }
+
+  tbody tr:nth-child(even) {
+    background: #f1f3fa;
+  }
+
+  tbody :is(td, th) {
+    padding: 2px 10px;
+    font-weight: 400;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  thead .number,
+  tbody .number {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .graph {
+    width: 110px;
+  }
+
+  small {
+    margin-left: 2px;
+    color: #555;
+    font-size: 11px;
+  }
+
+  td.empty {
+    color: #767676;
+  }
+
+  tbody tr {
+    position: relative;
+  }
+
+  /* The whole row is the button. */
+  th button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+  }
+
+  th button::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  tbody tr:hover {
+    background: #dde2f5;
+  }
+
+  tbody tr.chosen {
+    background: #339;
+    color: var(--paper);
+  }
+
+  tr.chosen :is(small, td.empty) {
+    color: #dfe3ff;
+  }
+
+  svg {
+    display: block;
+    background: #06120c;
+  }
+
+  polyline {
+    fill: none;
+    stroke: var(--glow);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+
+  circle {
+    fill: var(--glow);
+  }
+
+  rect {
+    fill: rgb(255 255 255 / 0.28);
+  }
+
+  .foot {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 16px;
+    /* Clear of the size box of the window */
+    padding: 0 16px 0 2px;
+    font-size: 12px;
+  }
+
+  .foot a {
+    color: #339;
+  }
+
+  @media (max-width: 560px) {
+    .panels {
+      height: 296px;
+      grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    }
+
+    .gauge {
+      grid-template: auto / 44px minmax(0, 1fr);
+    }
+
+    .gauge .screen {
+      padding: 6px;
+    }
+
+    .readout span {
+      min-height: 1.2em;
+    }
+
+    .peak {
+      display: none;
+    }
+
+    .graph,
+    svg {
+      width: 52px;
+    }
+
+    thead .graph {
+      font-size: 0;
+    }
+
+    :is(thead, tbody) :is(td, th) {
+      padding-inline: 4px;
+    }
+
+    tbody :is(td, th) {
+      padding-block: 6px;
+    }
+
+    .tools {
+      justify-content: start;
+      gap: 4px;
+    }
+
+    .tabs {
+      display: contents;
+    }
+
+    .tabs button + button {
+      margin-left: 0;
+    }
+
+    .tools button {
+      padding-block: 8px;
+    }
+
+    .monitor {
+      min-height: 640px;
+    }
+  }
+</style>
+
+<script>
+  import { GROUPS, SIGNALS, YEARS, change, rangeOf, write, type Signal } from '../monitor/data';
+  import { createScope } from '../monitor/scope';
+
+  const root = document.querySelector<HTMLElement>('[data-monitor]')!;
+  const find = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-${name}]`)!;
+  const canvas = find<HTMLCanvasElement>('scope');
+  const play = find<HTMLButtonElement>('play');
+  const report = find<HTMLAnchorElement>('report');
+  const lights = [...root.querySelectorAll('.level i')];
+  const rows = [...root.querySelectorAll<HTMLTableRowElement>('[data-signal]')];
+  const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-group]')];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const scope = createScope(canvas);
+
+  const last = YEARS.length - 1;
+  /** Seconds to draw a trace, and to play all the years */
+  const DRAW = 0.9;
+  const PLAY = 8;
+
+  let signal: Signal = SIGNALS[0];
+  /** The year that stays when nothing is pointed at */
+  let kept = last;
+  let pointed: number | undefined;
+  let beam = 0;
+  let playing = false;
+  let shown = -1;
+
+  /** Writes the numbers of a year everywhere. */
+  function show(index: number) {
+    shown = index;
+    const year = YEARS[index];
+    const value = signal.values[index];
+    const [bottom, top] = rangeOf(signal);
+    const level = value == null ? 0 : Math.max(value ? 1 : 0, Math.round(((value - bottom) / (top - bottom)) * lights.length));
+
+    const { color, glow } = GROUPS[signal.group];
+    root.style.setProperty('--color', color);
+    root.style.setProperty('--glow', glow);
+    lights.forEach((light, i) => light.classList.toggle('on', i < level));
+    find('name').textContent = signal.name;
+    find('value').textContent = value == null ? 'No signal' : write(signal, value);
+    find('unit').textContent = value == null ? '' : signal.unit;
+    find('change').textContent = change(signal, index) ?? '';
+    find('year').textContent = find('column').textContent = String(year);
+    find('note').textContent = signal.notes[year] ?? (value == null ? signal.missing : `${signal.name}: ${write(signal, value)}.`);
+    canvas.setAttribute('aria-valuenow', String(year));
+    canvas.setAttribute('aria-valuetext', `${year}: ${value == null ? 'no signal' : `${write(signal, value)} ${signal.unit}`}`);
+
+    let alive = 0;
+    rows.forEach((row, i) => {
+      const other = SIGNALS[i];
+      const reading = other.values[index];
+      const cell = row.querySelector<HTMLElement>('[data-cell]')!;
+      if (reading != null) alive++;
+      cell.textContent = reading == null ? '—' : write(other, reading);
+      cell.parentElement!.classList.toggle('empty', reading == null);
+      row.querySelector('[data-gap]')!.textContent = change(other, index) ?? '—';
+      row.querySelector('[data-mark]')!.setAttribute('x', String((index * 110) / YEARS.length));
+      row.classList.toggle('chosen', other === signal);
+      row.querySelector('button')!.setAttribute('aria-pressed', String(other === signal));
+    });
+    find('count').textContent = `${alive} of ${SIGNALS.length} signals in ${year}`;
+    report.textContent = `Open the ${year} report`;
+    report.href = `/my-life/yolo-report-${year}/`;
+  }
+
+  const current = () => pointed ?? kept;
+
+  function stop() {
+    playing = false;
+    play.textContent = play.dataset.label!;
+  }
+  play.dataset.label = play.textContent!;
+
+  function select(next: Signal) {
+    signal = next;
+    if (!playing) beam = reduced.matches ? last : 0;
+    show(current());
+  }
+
+  function keep(index: number) {
+    if (playing) beam = last;
+    stop();
+    kept = Math.max(0, Math.min(last, index));
+    pointed = undefined;
+    show(kept);
+  }
+
+  // The scope
+
+  const under = (event: PointerEvent) => scope.yearAt(event.clientX - canvas.getBoundingClientRect().left);
+  canvas.addEventListener('pointerdown', (event) => {
+    if (event.button === 0) keep(under(event));
+  });
+  canvas.addEventListener('pointermove', (event) => {
+    if (playing) return;
+    if (event.buttons) return keep(under(event));
+    if (event.pointerType === 'mouse') pointed = under(event);
+  });
+  canvas.addEventListener('pointerleave', () => (pointed = undefined));
+  canvas.addEventListener('keydown', (event) => {
+    const to = {
+      ArrowLeft: kept - 1,
+      ArrowDown: kept - 1,
+      ArrowRight: kept + 1,
+      ArrowUp: kept + 1,
+      Home: 0,
+      End: last,
+    }[event.key];
+    if (to === undefined) return;
+    event.preventDefault();
+    keep(to);
+  });
+
+  // The controls
+
+  play.addEventListener('click', () => {
+    if (playing) return keep(kept);
+    playing = true;
+    pointed = undefined;
+    beam = 0;
+    kept = 0;
+    play.textContent = 'Stop';
+  });
+
+  rows.forEach((row, i) => row.querySelector('button')!.addEventListener('click', () => select(SIGNALS[i])));
+
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => {
+      const { group } = tab.dataset;
+      tabs.forEach((other) => other.setAttribute('aria-pressed', String(other === tab)));
+      rows.forEach((row) => (row.hidden = !!group && row.dataset.in !== group));
+      if (group && signal.group !== group) select(SIGNALS.find((other) => other.group === group)!);
+    });
+  }
+
+  // The clock
+
+  let before = 0;
+  function tick(now: number) {
+    requestAnimationFrame(tick);
+    const spent = Math.min((now - before) / 1000, 0.1);
+    before = now;
+    if (beam < last) {
+      beam = Math.min(last, beam + (last * spent) / (playing ? PLAY : DRAW));
+      if (playing) {
+        kept = Math.round(beam);
+        if (beam === last) stop();
+      }
+    }
+    if (current() !== shown) show(current());
+    scope.draw({ signal, year: current(), beam, time: reduced.matches ? 0 : now / 1000 });
+  }
+
+  new ResizeObserver(scope.resize).observe(canvas);
+  scope.resize();
+  select(signal);
+  requestAnimationFrame(tick);
+</script>
