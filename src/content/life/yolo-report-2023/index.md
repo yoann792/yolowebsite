@@ -600,7 +600,7 @@ And this is what it looks like today:
 
 ![](./images/061.webp)
 
-- Just like we sold aflat for about €70k in 2022, we sold another flat for around €110,000. As a reminder, we paid for the entire building + all the refurbishing €320,000 more or less. We still own 3 flats that we’re renting long term (we’re cash flow positive).
+- Just like we sold aflat for about €70k in 2022, we sold another flat for around €110,000. As a reminder, we paid for the entire building + all the refurbishing €320,000 more or less. We still own 4 flats that we’re renting long term (we’re cash flow positive).
 
 ## Podcasts & TV🎙
 

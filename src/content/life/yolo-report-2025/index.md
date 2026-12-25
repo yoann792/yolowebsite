@@ -627,7 +627,7 @@ And this is what it looks like today:
 
 ![](./images/070.webp)
 
-- As a reminder, we sold a flat for about €70k in 2022, and we sold another flat for around €110,000 in 2023. As a reminder, we paid for the entire building + all the refurbishing €320,000 more or less. We still own 4 flats that we’re renting long term (we’re cash flow positive).
+- As a reminder, we sold a flat for about €70k in 2022, and we sold another flat for around €110,000 in 2023. As a reminder, we paid for the entire building + all the refurbishing €320,000 more or less. We still own 5 flats: 4 in Fréjus that we’re renting long term (we’re cash flow positive), and 1 in Aix-en-Provence.
 
 In 2024, we bought a new flat in Aix-en-Provence with the same group of friends. We bought it for about €120,000, and we should spend about €40,000 on refurbishment. Here’s what it looked like at the end of 2024:
 
