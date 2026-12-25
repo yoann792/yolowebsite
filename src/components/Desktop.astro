@@ -203,6 +203,18 @@ const { open } = Astro.props;
     opacity: 0.75;
   }
 
+  /* Seven icons are too tall for a phone: smaller ones all fit. */
+  @media (max-height: 699px) {
+    nav {
+      padding-block: 8px;
+    }
+
+    nav img {
+      width: 56px;
+      height: 56px;
+    }
+  }
+
   @media (max-width: 640px) {
     /* On a phone, the window takes the whole desk. */
     nav.covered {
