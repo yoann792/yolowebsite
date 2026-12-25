@@ -555,7 +555,7 @@ Since 2019, the first time I talked about my personal finances here, my portfoli
 
 In 2025, I invested in 0 new startup + 1 exit:
 
-- Exit: Curve. I invested around €1,500 and got €0 after their sale. Nice. 😅
+- Exit: Curve. I invested around €1,000 and got €0 after their sale. Nice. 😅
 
 Old investments:
 
