@@ -95,9 +95,28 @@ export function openWindow(path: string) {
   if (open(path)) push();
 }
 
+const sectionOf = (path: string) => path.split('/')[1];
+
+/** Shows a page in the window of its own section, whatever that window was showing. */
+function visit(path: string) {
+  const win = stack.find(({ slug }) => slug === sectionOf(path));
+  if (win && win.path !== path) {
+    if (!win.load) win.close();
+    else {
+      win.trail.push(win.path);
+      win.path = path;
+      win.load(path);
+      focus(win);
+      push();
+      return;
+    }
+  }
+  openWindow(path);
+}
+
 /** Tells if there is a new window. */
 function open(path: string) {
-  const slug = path.split('/')[1];
+  const slug = sectionOf(path);
   const section = SECTIONS.find((section) => section.slug === slug);
   if (!section) return false;
   const already = stack.find((win) => win.slug === slug);
@@ -112,23 +131,6 @@ function open(path: string) {
   opened++;
   refresh();
   return true;
-}
-
-const slugOf = (path: string) => path.split('/')[1];
-
-/** Follows a link to a page of another section, in the window of that section. */
-function visit(path: string) {
-  const win = stack.find(({ slug }) => slug === slugOf(path));
-  if (!win || win.path === path) return openWindow(path);
-  if (!win.load) {
-    win.close();
-    return openWindow(path);
-  }
-  win.trail.push(win.path);
-  win.path = path;
-  win.load(path);
-  focus(win);
-  push();
 }
 
 // Geometry
@@ -235,7 +237,7 @@ function frameWindow(path: string, slug: string, title: string, box: Box): Win {
 
   const follow = (path: string) => {
     if (path === '/') return win.close();
-    if (slugOf(path) !== slug) return visit(path);
+    if (sectionOf(path) !== slug) return visit(path);
     win.trail.push(win.path);
     win.path = path;
     win.load!(path);
@@ -298,7 +300,7 @@ function firstWindow(element: HTMLElement, slug: string): Win {
     if (pathname === location.pathname) return;
     event.preventDefault();
     if (pathname === '/') return win.close();
-    if (slugOf(pathname) !== slug) return visit(pathname);
+    if (sectionOf(pathname) !== slug) return visit(pathname + link.hash);
 
     const zoomed = element.classList.contains('zoomed');
     const box = zoomed ? nextBox() : boxOf(element);
@@ -362,7 +364,7 @@ function travel({ state }: PopStateEvent) {
   const win = front();
   if (depth > before) {
     const path = location.pathname + location.hash;
-    const same = stack.find(({ slug }) => slug === path.split('/')[1]);
+    const same = stack.find(({ slug }) => slug === sectionOf(path));
     if (same?.load && same.path !== path) {
       same.trail.push(same.path);
       same.path = path;
