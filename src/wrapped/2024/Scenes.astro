@@ -1,0 +1,410 @@
+---
+import '@fontsource/mr-dafoe/latin-400.css';
+import '@fontsource/kanit/latin-500-italic.css';
+import '@fontsource/kanit/latin-800-italic.css';
+
+/** 2024 as an arcade racing game, for someone who feels the urge to buy a Porsche. Each scene is a vehicle to catch up with. */
+const scenes = [
+  { name: 'years', screens: 3, stops: '0.6 1.6', beats: [
+    ['0 0.95', 'Closer to 2050', '2000 is now further away than 2050. It feels like the opposite.'],
+    ['1.15 1.95', 'And to a Porsche', 'I feel the urge to buy one getting closer and closer. Kidding. Or am I?'],
+  ] },
+  { name: 'godfather', screens: 2.2, stops: '0.6', beats: [
+    ['0.05 1.2', 'I am a godfather', 'Of a beautiful baby, since last May.'],
+  ] },
+  { name: 'run', screens: 3, stops: '0.6 1.65', beats: [
+    ['0.05 0.95', '437 kilometers of running', 'In 92 runs. That is 173% more than in 2023: the injury seems to be over.'],
+    ['1.15 1.95', '136 donuts', '27,206 calories burnt. Only.'],
+  ] },
+  { name: 'body', screens: 3, stops: '0.6 1.65', beats: [
+    ['0.05 0.95', 'Between 60 and 64 kilos', 'As usual. Nothing new on the scale.'],
+    ['1.15 1.95', 'A new routine', 'In the summer I started Freeletics workouts, on top of the runs.'],
+  ] },
+  { name: 'york', screens: 3, stops: '0.6 1.65', beats: [
+    ['0.05 0.95', 'Two weeks in New York', 'I barely took the subway. February is my record, with 9,625 steps a day.'],
+    ['1.15 1.95', '2,302 kilometers on foot', '2,735,531 steps in the year. It is almost Paris to Kyiv.'],
+  ] },
+  { name: 'sleep', screens: 2.2, stops: '0.6', beats: [
+    ['0.05 1.2', '105 days asleep', 'Much less than the 129 of 2023. And 7 hours and 36 minutes a night is not enough.'],
+  ] },
+  { name: 'screens', screens: 2.9, stops: '0.6 1.6', beats: [
+    ['0.05 0.95', '7 hours a day on my phone', 'Two more than in 2023.'],
+    ['1.15 1.9', '198 days online', 'With the Mac, that makes 6.6 months. I live in the metaverse.'],
+  ] },
+  { name: 'crow', screens: 2.2, stops: '0.6', beats: [
+    ['0.05 1.2', 'I read one book', 'That is infinitely more than in 2023. It is about crows, and it is great.'],
+  ] },
+  { name: 'robot', screens: 2.9, stops: '0.6 1.6', beats: [
+    ['0.05 0.95', '28 movies', 'Ten more than in 2023.'],
+    ['1.15 1.9', 'The Wild Robot', 'A robot raises a bird. I love robots and I love birds: they made it for me. It is a tie with The Sweet East.'],
+  ] },
+  { name: 'music', screens: 3, stops: '0.6 1.65', beats: [
+    ['0.05 0.95', '85,717 minutes of music', 'Or 59 days and a half.'],
+    ['1.15 1.95', 'Paradise Circus', 'By Massive Attack, my top song. And my top artist is Lana Del Rey. Of course.'],
+  ] },
+  { name: 'safe', screens: 2.2, stops: '0.6', beats: [
+    ['0.05 1.2', 'One collectible, just one', 'A first iPhone, still sealed in its box.'],
+  ] },
+  { name: 'snowball', screens: 3, stops: '0.6 1.7', beats: [
+    ['0.05 0.95', '65,000 readers', 'Three people joined the Snowball team, and we sent 583 issues.'],
+    ['1.15 1.95', '1.5 million words', 'The whole Harry Potter saga has 1,084,170.'],
+  ] },
+  { name: 'budget', screens: 3.1, stops: '0.7 1.75', beats: [
+    ['0.05 1', '61,042 euros came in', 'The rent took 16,080. I invested almost as much: 15,830.'],
+    ['1.2 2.05', 'Then came the taxes', 'About 1,500 euros a month, for four months. That is why the bills are so big.'],
+  ] },
+  { name: 'worth', screens: 4.1, stops: '0.7 1.75 2.75', beats: [
+    ['0.05 1', '611,487 euros', 'It was 333,291 a year before. And that is without real estate.'],
+    ['1.2 2.05', 'Half of it is crypto', '320,000 euros. Then come stocks for 197,893, some art, and startups.'],
+    ['2.25 3.05', 'Not every bet pays', 'I had put 500 euros in Citymapper. I got around 200 back. Nice.'],
+  ] },
+  { name: 'aix', screens: 2.4, stops: '0.8', beats: [
+    ['0.05 1.4', 'A flat in Aix-en-Provence', 'About 120,000 euros, bought with the same friends, and 40,000 of work to come. Next year I will show you the result.'],
+  ] },
+];
+---
+
+<div data-backdrop class="backdrop">
+  <canvas data-road aria-hidden="true"></canvas>
+  <div class="hud" data-hud>
+    <p class="stage" aria-hidden="true">Stage <b data-stage-number>1</b></p>
+    <p class="speed" aria-hidden="true"><b data-speed>0</b> km/h <i data-gear>LO</i></p>
+    <button type="button" data-radio>Radio off</button>
+  </div>
+</div>
+
+<section data-scene="cover" data-screens="1.8" style="--screens: 1.8">
+  <div data-stage>
+    <div class="title" data-beat="-1 0.12">
+      <h2><span>YOLO</span> <em>Report</em> <b>2024</b></h2>
+      <div class="panel">
+        <p>My tenth report, already. I am now 37.591509 years old.</p>
+        <p class="hint">Move to steer. Hold for the turbo.</p>
+        <p class="actions">
+          <button type="button" data-next>Start the engine</button>
+          <button type="button" class="plain" data-zoom><span class="to-full">Full screen</span><span class="to-window">Back to the window</span></button>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{
+  scenes.map(({ name, screens, stops, beats }) => (
+    <section data-scene={name} data-screens={screens} data-stops={stops} style={`--screens: ${screens}`}>
+      <div data-stage>
+        {beats.map(([beat, title, text]) => (
+          <div class="copy panel" data-beat={beat}>
+            <h2>{title}</h2>
+            <p>{text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  ))
+}
+
+<section data-scene="end" data-screens="2" data-stops="1" style="--screens: 2">
+  <div data-stage>
+    <div class="copy panel" data-beat="0.3">
+      <h2>45.49% of my goals</h2>
+      <p>Almost half. It is way better this year! And what if we slowed down a little bit? Happy 2025.</p>
+      <p class="actions">
+        <button type="button" data-restart>Drive again</button>
+        <a class="plain" href="/my-life/yolo-report-2024/">Read the report</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startWrapped } from '../engine';
+  import { createLook } from './look';
+
+  const root = document.querySelector<HTMLElement>('[data-wrapped]')!;
+  startWrapped(root, (reduced) => createLook(root, reduced));
+</script>
+
+<style>
+  .backdrop {
+    overflow: hidden;
+    background: #1b0f4a;
+    font-family: Kanit, system-ui, sans-serif;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  [data-scene] {
+    pointer-events: none;
+  }
+
+  .hud {
+    color: #fff;
+    font: italic 500 clamp(17px, 3.2cqh, 30px) / 1 Kanit, system-ui, sans-serif;
+    text-shadow: 0 2px 0 #1a0f33, 0 0 12px rgb(26 15 51 / 0.8);
+  }
+
+  .hud p {
+    position: absolute;
+    margin: 0;
+  }
+
+  .hud b {
+    font-size: 2em;
+    font-weight: 800;
+  }
+
+  .stage {
+    right: 4cqw;
+    top: 4cqh;
+  }
+
+  .stage b {
+    color: #ffd84a;
+  }
+
+  .speed {
+    left: 4cqw;
+    bottom: 4cqh;
+  }
+
+  .speed b {
+    display: inline-block;
+    min-width: 1.75em;
+    color: #33e6ff;
+    text-align: right;
+  }
+
+  .speed i {
+    margin-left: 0.5em;
+    padding: 0.1em 0.4em;
+    border: 2px solid currentColor;
+    border-radius: 4px;
+    color: #ff5fc4;
+  }
+
+  .hud button {
+    position: absolute;
+    right: 86px;
+    bottom: 22px;
+    min-height: 42px;
+    padding: 0 16px;
+    border: 2px solid #33e6ff;
+    border-radius: 6px;
+    background: rgb(18 8 40 / 0.82);
+    color: #33e6ff;
+    font: italic 500 17px/1 Kanit, system-ui, sans-serif;
+    cursor: pointer;
+  }
+
+  .hud button:hover {
+    background: #33e6ff;
+    color: #12082a;
+  }
+
+  .panel {
+    padding: 2.4cqh 26px;
+    border: 2px solid #ff5fc4;
+    border-radius: 6px;
+    background: linear-gradient(rgb(34 12 78 / 0.88), rgb(16 6 42 / 0.9));
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25) inset, 0 0 26px rgb(255 63 164 / 0.45);
+    color: #fff;
+    font: italic 500 clamp(17px, 2.8cqh, 28px) / 1.4 Kanit, system-ui, sans-serif;
+  }
+
+  .panel p {
+    margin: 0;
+  }
+
+  .copy {
+    position: absolute;
+    left: 4cqw;
+    top: 7cqh;
+    width: min(46cqw, 640px);
+    opacity: calc(var(--in, 0) * 2 * (1 - var(--out, 0)));
+    /* Signs come from the end of the road, and go by. */
+    translate: calc((1 - var(--in, 0)) * 32cqw - var(--out, 0) * 46cqw) calc((1 - var(--in, 0)) * 26cqh - var(--out, 0) * 12cqh);
+    scale: calc(0.12 + var(--in, 0) * 0.88 + var(--out, 0) * 0.7);
+    transform: skewX(-4deg);
+  }
+
+  .copy h2 {
+    margin: 0 0 0.25em;
+    font: italic 800 clamp(27px, min(4.3cqw, 6.6cqh), 66px) / 1.04 Kanit, system-ui, sans-serif;
+    text-wrap: balance;
+    background: linear-gradient(#fff 18%, #ffd84a 46%, #ff3fa4 54%, #ffb0dc 92%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+
+  .title {
+    position: absolute;
+    left: 5cqw;
+    top: 6cqh;
+    width: min(54cqw, 720px);
+    opacity: calc(1 - var(--out, 0));
+    translate: calc(var(--out, 0) * -50cqw);
+  }
+
+  .title h2 {
+    position: relative;
+    width: max-content;
+    margin: 0 0 4cqh;
+    font: italic 800 min(17cqw, 25cqh) / 0.82 Kanit, system-ui, sans-serif;
+    letter-spacing: -0.03em;
+    filter: drop-shadow(0 0.02em 0 #1a0f33) drop-shadow(0 0 0.12em rgb(255 63 164 / 0.7));
+  }
+
+  .title h2 span,
+  .title h2 b {
+    display: block;
+    padding-right: 0.08em;
+    font-weight: 800;
+    background: linear-gradient(#f4fbff 20%, #5fb4ff 44%, #1a1a6a 51%, #ff7ad0 58%, #fff0c8 84%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    -webkit-text-stroke: 0.012em #fff;
+  }
+
+  .title h2 b {
+    font-size: 0.62em;
+    line-height: 1;
+  }
+
+  .title h2 em {
+    position: absolute;
+    z-index: 1;
+    left: 42%;
+    top: 43%;
+    color: #ff4fb4;
+    font: 400 0.62em/1 'Mr Dafoe', cursive;
+    letter-spacing: 0;
+    transform: rotate(-9deg);
+    text-shadow: 0.02em 0.03em 0 #3a0a3a, 0 0 0.18em #ff3fa4;
+  }
+
+  .title .panel {
+    width: min(42cqw, 520px);
+  }
+
+  .hint {
+    color: #33e6ff;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 0 4px;
+  }
+
+  .actions > * {
+    padding: 11px 20px;
+    border: 0;
+    border-radius: 5px;
+    background: linear-gradient(#ffe98a, #ffb02e 50%, #ff5f7a);
+    color: #22083a;
+    font: italic 800 18px/1.2 Kanit, system-ui, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .actions .plain {
+    background: linear-gradient(#fff, #a8c8ff);
+  }
+
+  .actions > *:hover {
+    filter: brightness(1.12);
+  }
+
+  .actions > *:active {
+    translate: 0 2px;
+  }
+
+  .actions > *:focus-visible,
+  .hud button:focus-visible {
+    outline: 3px solid #ffd84a;
+    outline-offset: 3px;
+  }
+
+  .to-window,
+  :global(.zoomed) .to-full {
+    display: none;
+  }
+
+  :global(.zoomed) .to-window {
+    display: inline;
+  }
+
+  @container (max-aspect-ratio: 1) {
+    .copy {
+      left: 14px;
+      right: 14px;
+      top: calc(4cqh + 62px);
+      width: auto;
+    }
+
+    .copy h2 {
+      font-size: clamp(27px, 7.8cqw, 56px);
+    }
+
+    .panel {
+      padding: 13px 17px;
+      font-size: clamp(17px, 4.4cqw, 26px);
+    }
+
+    .title {
+      left: 16px;
+      right: 16px;
+      top: 7cqh;
+      width: auto;
+    }
+
+    .title h2 {
+      margin-bottom: 2cqh;
+      font-size: min(31cqw, 18cqh);
+    }
+
+    .title .panel {
+      width: auto;
+    }
+
+    .stage {
+      top: 3cqh;
+    }
+
+    .speed {
+      left: 16px;
+      bottom: 26px;
+    }
+
+    .hud button {
+      right: auto;
+      left: 16px;
+      top: auto;
+      bottom: 86px;
+    }
+  }
+
+  :global(.window) {
+    --box-radius: 4px;
+    --box-border: #fff;
+    --box-close: #ff3fa4;
+    --box-zoom: #33e6ff;
+    --next: #ffd84a;
+    --bar: linear-gradient(90deg, #33e6ff, #ff3fa4, #ffd84a);
+  }
+
+  @media (max-width: 640px) {
+    .actions [data-zoom] {
+      display: none;
+    }
+  }
+</style>

@@ -402,7 +402,7 @@ Compared to 2021 :
 - I doubled my revenues (mainly because I went from being paid by “Pôle Emploi” to being paid by Snowball).
 - The rent budget did not move since I live in the same place.
 - I spent a bit more on groceries, but still very little (I eat outside too often…).
-- I spent way more money at restaurants. €3334 vs. €2100 last year. A 16 % increase.
+- I spent way more money at restaurants. €3334 vs. €2100 last year. A 59 % increase.
 - I spent about the same amount of money at bars: €887 vs. €812 last year. That’s €74 per month more or less.
 - I had to renew a part of my wardrobe so I spent quite some money on clothes. €1100 vs. only €100 last year. But here’s what I wear most of the time: 3 pairs of Levi’s jeans, 3 pullovers From Future during winter, 2 pairs of Levi’s shorts during summer, 3 linen shirts for summer, about 10 t-shirts, 1 Patagonia jacket, 1 From Future Scarf, and 1 Patagonia backpack.
 
@@ -417,7 +417,7 @@ In 2020, this passion of mine, investing & wealth management, actually became my
 - Cryptos
 - Art
 
-**In December 2021 my net worth (without real estate) was €245,000, a 306% increase since December 2020 mainly driven the crypto and stocks rally + my savings.**
+**In December 2021 my net worth (without real estate) was €245,000, a 205% increase since December 2020 mainly driven the crypto and stocks rally + my savings.**
 
 ![](./images/046.webp)
 
@@ -442,7 +442,7 @@ No new startup investments in 2022.
 - I still have €5,000 invested in [Comet](<http://www.comet.co/>).
 - €5,000 in [Lago](<https://www.getlago.com/>).
 - €5,000 in [Figures](<https://figures.hr/>).
-- €1,000 in Curve, and €1,500 in Citymapper through [Crowdcube](<https://www.crowdcube.com/>).
+- €1,000 in Curve, and €500 in Citymapper through [Crowdcube](<https://www.crowdcube.com/>).
 - $2,000 In the Neobank [Mercury](<https://mercury.com/>) in the US through Wefunder.
 - I lost my €400 invested in a previous small side project called TYPYC (previously 1984. More about that later).
 - I still have €1,000 invested in a beer company that I love: [Brewdog](<https://www.brewdog.com/uk/equityforpunks/tomorrow-raise/welcome>).
@@ -518,7 +518,7 @@ The long-term vision is to build a full-fledged product to help people manage an
 
 Here are some key figures about Snowball this year:
 
-- €400,000 of annual revenues vs €213,000 last year (+ 187%).
+- €400,000 of annual revenues vs €213,000 last year (+ 88%).
 - More than 45k readers including more than 4000 Premium members.
 
 ![](./images/058.webp)

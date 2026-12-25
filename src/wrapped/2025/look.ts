@@ -28,12 +28,12 @@ const LEVEL: Key[] = [
 ];
 /** From the surface (0) to the abyss (1) */
 const DEPTH: Key[] = [
-  ['walk', 2.6, 0], ['sleep', 0, 0.42], ['sleep', 1.6, 0.42], ['age', 0, 0.2], ['age', 2, 0.2], ['online', -0.2, 0],
+  ['walk', 2.6, 0], ['sleep', 0, 0.42], ['sleep', 1.6, 0.42], ['age', 0, 0.2], ['age', 2, 0.2], ['body', 1.3, 0.2], ['body', 2.2, 0.36], ['body', 5.8, 0.3], ['online', -0.2, 0],
   ['online', 4.7, 0], ['online', 5.6, 0.32], ['online', 7.4, 0.45], ['music', -0.8, 0.45], ['music', 0, 0],
-  ['money', -0.8, 0], ['money', 0.1, 1], ['money', 2.7, 1], ['beer', -0.2, 0],
+  ['money', -0.8, 0], ['money', 0.1, 1], ['money', 2.7, 1], ['wealth', 0.2, 0.62], ['wealth', 4.4, 0.5], ['beer', -0.2, 0],
 ];
 const SUNSET: Key[] = [['flow', -0.8, 0], ['flow', 0.1, 1], ['flow', 2.5, 1], ['snowball', -0.1, 0]];
-const ICE: Key[] = [['snowball', -0.5, 0], ['snowball', 0.1, 1], ['snowball', 3.5, 1], ['money', -0.5, 0]];
+const ICE: Key[] = [['snowball', -0.5, 0], ['snowball', 0.1, 1], ['snowball', 3.5, 1], ['budget', -0.4, 0]];
 const BEER: Key[] = [['beer', -0.6, 0], ['beer', -0.15, 1], ['beer', 3.4, 1], ['end', -0.2, 0]];
 
 /** The big numbers: when they show, what they say, and how high they sit */
@@ -53,11 +53,15 @@ const COUNTS: Count[] = [
   { scene: 'run', from: 1.8, to: 3.4, value: upTo(179, 1.9, 2.8), y: () => 0.47 },
   { scene: 'walk', from: 0.05, to: 2.9, value: upTo(2640056, 0.1, 1.1), y: () => 0.17 },
   { scene: 'age', from: 0, to: 2.1, value: () => 38, y: () => 0.36, size: 0.52 },
+  { scene: 'body', from: 0, to: 1.35, value: upTo(83, 0.05, 0.6), y: () => 0.52, size: 0.27 },
+  { scene: 'body', from: 4.95, to: 5.95, value: upTo(51, 4.95, 5.35), y: () => 0.47, size: 0.23 },
   { scene: 'online', from: 1, to: 6, value: (at) => track(at, [[1, 0], [2, MAC], [2.8, MAC], [3.8, ONLINE]]), y: (at) => 0.37 + 1.05 * track(at, [[4.7, 0], [5.6, 1]]) },
   { scene: 'music', from: 0, to: 1.6, value: upTo(112837, 0.1, 1.1) },
   { scene: 'music', from: 1.95, to: 3.5, value: upTo(604, 2, 2.8), y: () => 0.2, size: 0.34 },
   { scene: 'snowball', from: 1.9, to: 3.5, value: upTo(583, 1.9, 2.7), y: () => 0.24 },
+  { scene: 'budget', from: 0.05, to: 3.3, value: upTo(58395, 0.1, 0.9), y: () => 0.17 },
   { scene: 'money', from: 0, to: 2.6, value: (at) => track(at, [[0.5, 611487], [1.5, 588847]]), y: () => 0.2 },
+  { scene: 'wealth', from: 3.3, to: 4.5, value: upTo(300000, 3.3, 3.75), y: () => 0.42 },
   { scene: 'beer', from: 0.1, to: 1.9, value: upTo(325, 0.1, 1.3), y: () => 0.36 },
   { scene: 'end', from: 0, to: 1.25, value: upTo(27, 0.1, 0.9) },
   // 2026 comes up from the bottom and bursts through the surface.
@@ -70,6 +74,7 @@ export function createLook(root: HTMLElement, reduced: boolean): Look {
   const route = root.querySelector<HTMLElement>('[data-route]')!;
   const disc = root.querySelector<HTMLElement>('[data-disc]')!;
   const gauge = root.querySelector<HTMLElement>('[data-gauge]')!;
+  const tubes = root.querySelector<HTMLElement>('[data-tubes]')!;
   const updateBubbles = createBubbles(root.querySelector('[data-bubbles]')!, reduced);
   const props = createProps(root.querySelector('[data-props]')!, reduced);
 
@@ -227,6 +232,7 @@ export function createLook(root: HTMLElement, reduced: boolean): Look {
       updateBubbles(frame, online > 4.6 && online < 7.8);
       route.style.setProperty('--walked', track(at('walk'), [[1.1, 0], [2.3, 1]]).toFixed(3));
       gauge.style.setProperty('--worth', `${track(at('money'), [[-0.1, 550000], [0.5, 611487], [1.5, 588847]])}`);
+      tubes.style.setProperty('--fill', track(at('budget'), [[0.05, 0], [0.95, 1]]).toFixed(3));
       if (music > 1.5 && music < 4.5) {
         spin += delta * (reduced ? 0 : 60 + Math.abs(frame.speed) * 300);
         disc.style.rotate = `${(spin % 360).toFixed(1)}deg`;

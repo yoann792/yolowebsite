@@ -1,0 +1,302 @@
+---
+import '@fontsource/rubik/latin-500.css';
+import '@fontsource/rubik/latin-900.css';
+import Egg from './Egg.astro';
+import Watch from './Watch.astro';
+
+/** 2017 on two objects of the nineties: a virtual pet that grows up, and the watch that counts for it. */
+interface Scene {
+  name: string;
+  object: 'egg' | 'watch' | 'calculator';
+  screens: number;
+  stops: string;
+  buttons?: string[];
+  light?: boolean;
+  dark?: boolean;
+  beats: [beat: string, title: string, text: string, hint?: string][];
+}
+const scenes: Scene[] = [
+  { name: 'run', object: 'watch', screens: 4, stops: '1.3 2.6', beats: [
+    ['-0.1 1.5', '1,000 kilometers, on foot', '162 runs and 83 hours, as far as from Paris to Prague.'],
+    ['1.8 3', '5 kilometers in 21 minutes', 'My fastest run, on March 9. The longest was 32 kilometers, in September.'],
+  ] },
+  { name: 'steps', object: 'egg', screens: 3, stops: '1.6', beats: [
+    ['-0.1 2', 'It walked all the way to Moscow', '4,540,045 steps in a year, and 43,212 in a single day: Saturday, September 2.'],
+  ] },
+  { name: 'sleep', object: 'watch', light: true, dark: true, screens: 3.6, stops: '1.1 1.9', beats: [
+    ['-0.1 1.3', '95 days asleep', 'I slept better from August to January.', 'Press Light.'],
+    ['1.5 2.6', 'In summer, bed can wait', '12:25 was my average bedtime. I go out way later when it is warm.'],
+  ] },
+  { name: 'quality', object: 'egg', buttons: ['Do nothing', 'Go to work', 'Walk all day'], screens: 4, stops: '0.7 1.4 2.2', beats: [
+    ['-0.1 1', 'How do I sleep well?', 'I compared my nights with my steps. Less than 7,000 in the day: a good night.', 'Try the three buttons.'],
+    ['1.05 2.9', 'Move a lot, or not at all', 'Over 15,000 steps, I sleep well too. The bad nights come after the days in between.'],
+  ] },
+  { name: 'gym', object: 'egg', buttons: ['Jumping jacks', 'Squats', 'Push-ups'], screens: 3.4, stops: '0.8 1.4 2', beats: [
+    ['-0.1 2.4', '400 workouts, no complaining', '10,320 jumping jacks, 7,320 squats and 5,131 push-ups, in 40 hours.', 'Press the three buttons to train it.'],
+  ] },
+  { name: 'scale', object: 'watch', screens: 3.7, stops: '0.6 1.7', beats: [
+    ['-0.1 1', '1.5 kilos less in a year', 'My heaviest day was April 5, with 63.5 kilos. It is always in spring.'],
+    ['1.3 2.6', 'And my lightest, December 2', '58.8 kilos. The more I walk and run, the lighter I am.'],
+  ] },
+  { name: 'work', object: 'egg', screens: 3.4, stops: '0.4 1.6', beats: [
+    ['-0.1 0.75', 'Then, something happened at work', 'I was a freelance growth hacker for comet.'],
+    ['1.1 2.4', 'It evolved into a manager', 'Now I am the Chief Marketing Officer. It looks easy. It is way harder than you think.'],
+  ] },
+  { name: 'online', object: 'calculator', screens: 4.2, stops: '1.25 2.4', beats: [
+    ['-0.1 1.5', '1,884 hours online makes 78.5 days', 'Living in virtual reality is not as far as we think.', 'The calculator works. Try it.'],
+    ['1.85 3.2', 'Slack beat my email', '189 hours on Slack, 169 in my inbox, 133 in spreadsheets, and 42 on Facebook.'],
+  ] },
+  { name: 'movies', object: 'egg', screens: 3.4, stops: '0.95 1.8', beats: [
+    ['-0.1 1.2', '36 movies, twice as many as in 2016', '74 hours, or 3 entire days. Seven of them in October, none in May.'],
+    ['1.4 2.4', 'My favorite was a fox', 'Fantastic Mr. Fox: funny, beautiful, and full of wit.'],
+  ] },
+  { name: 'beer', object: 'calculator', screens: 4.6, stops: '0.1 1.35 2.85', beats: [
+    ['-0.1 0.6', '344 liters of beer', 'At 5 euros a pint, that is 3,440 euros. More than in 2016, again.'],
+    ['0.95 1.7', 'With that, in 2010, I could have bought 49,142 bitcoins', 'One was worth about 7 cents.'],
+    ['2 3.6', 'They would be worth 566,690,000 euros', 'The watch only has eight digits.'],
+  ] },
+  { name: 'gear', object: 'calculator', screens: 4, stops: '1.3 2.5', beats: [
+    ['-0.1 1.55', 'It costs 2,900 euros to be a pet', 'An iPhone X, an Apple Watch, a MacBook Air and a connected scale: that is what follows me all year.'],
+    ['1.9 3', 'So here is a plan for 2018', 'Every day I do not drink, I save 10 euros.', 'Press + 10 = for each day.'],
+  ] },
+  { name: 'parts', object: 'egg', screens: 3, stops: '1.3', beats: [
+    ['-0.1 2', 'I also open things to see their guts', 'With my friend Christophe, for our project Unmakr. This year: an iMac, a Walkman, and one of these.'],
+  ] },
+];
+---
+
+<div data-backdrop class="backdrop" aria-hidden="true">
+  <div class="strap" data-strap></div>
+</div>
+
+<section data-scene="cover" data-screens="2" data-stops="0 0.75" style="--screens: 2">
+  <div data-stage>
+    <div class="copy" data-beat="-1 0.4">
+      <h2>YOLO Report 2017</h2>
+      <p>My third one. I am now 30.57 years old, and I track so many things that I may as well be a pet.</p>
+      <p class="actions">
+        <button type="button" data-next>Hatch</button>
+        <button type="button" class="plain" data-zoom><span class="to-full">Full screen</span><span class="to-window">Back to the window</span></button>
+      </p>
+    </div>
+    <div class="copy" data-beat="0.4 1.1">
+      <h2>It’s a Yoann!</h2>
+      <p>Take good care of it for a year.</p>
+    </div>
+    <Egg scene="cover" />
+  </div>
+</section>
+
+{
+  scenes.map(({ name, object, screens, stops, buttons, light, dark, beats }) => (
+    <section data-scene={name} data-screens={screens} data-stops={stops} style={`--screens: ${screens}`}>
+      <div data-stage>
+        {object === 'egg' ? <Egg scene={name} buttons={buttons} parts={name === 'parts'} /> : <Watch scene={name} keys={object === 'calculator'} light={light} />}
+        {beats.map(([beat, title, text, hint]) => (
+          <div class:list={['copy', { dark }]} data-beat={beat}>
+            <h2>{title}</h2>
+            <p>{text}</p>
+            {hint && <p class="hint">{hint}</p>}
+          </div>
+        ))}
+      </div>
+    </section>
+  ))
+}
+
+<section data-scene="end" data-screens="1.6" data-stops="0.6" style="--screens: 1.6">
+  <div data-stage>
+    <Egg scene="end" buttons={['Give it water', 'Hug it', 'Put it to bed']} />
+    <div class="copy" data-beat="-0.1">
+      <h2>It made it to 2018</h2>
+      <p>For next year: see old friends and family more, sleep before 11 pm, and drink less beer. You can help.</p>
+      <p class="hint">Water, hug, bed: one button each.</p>
+      <p class="actions">
+        <button type="button" data-restart>New egg</button>
+        <a class="plain" href="/my-life/yolo-report-2017/">Read the report</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startWrapped } from '../engine';
+  import { createLook } from './look';
+
+  const root = document.querySelector<HTMLElement>('[data-wrapped]')!;
+  startWrapped(root, (reduced) => createLook(root, reduced));
+</script>
+
+<style>
+  .backdrop {
+    overflow: hidden;
+    background:
+      radial-gradient(circle, rgb(255 255 255 / 0.32) 0 13%, transparent 13.5%) 0 0 / 12cqh 12cqh,
+      radial-gradient(circle, rgb(255 255 255 / 0.32) 0 13%, transparent 13.5%) 6cqh 6cqh / 12cqh 12cqh,
+      var(--ground, #ffe14d);
+  }
+
+  /* One long strap runs behind every object. */
+  .strap {
+    position: absolute;
+    left: 69%;
+    top: -30cqh;
+    width: min(38cqh, 30cqw);
+    height: 160cqh;
+    background:
+      radial-gradient(ellipse 9% 12% at 50% 50%, rgb(0 0 0 / 0.5) 98%, transparent) 0 0 / 100% 12.5cqh,
+      linear-gradient(90deg, rgb(0 0 0 / 0.35), transparent 12% 20%, rgb(255 255 255 / 0.22) 24%, transparent 30% 84%, rgb(0 0 0 / 0.4)),
+      repeating-linear-gradient(rgb(0 0 0 / 0.16) 0 3px, transparent 3px 6.25cqh),
+      var(--strap, #ff5fa2);
+    box-shadow: 0 0 26px rgb(0 0 0 / 0.3);
+    opacity: 0.94;
+  }
+
+  [data-stage] {
+    --x: 69cqw;
+    --y: 51cqh;
+    --egg: calc(min(118cqh, 74cqw) / 720px);
+    --watch: calc(min(104cqh, 62cqw) / 700px);
+  }
+
+  .copy {
+    --text: #17181f;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 5cqw;
+    width: 33cqw;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    color: var(--text);
+    font: 500 clamp(16px, 2.5cqh, 24px) / 1.45 'Rubik', system-ui, sans-serif;
+    opacity: calc(var(--in, 0) * (1 - var(--out, 0)));
+    scale: calc(0.9 + 0.1 * var(--in, 0));
+    transform-origin: 0 50%;
+    pointer-events: none;
+  }
+
+  .copy.dark {
+    --text: #fff;
+  }
+
+  .copy > * {
+    margin: 0 0 14px;
+  }
+
+  .copy h2 {
+    font: 900 clamp(28px, min(4.8cqw, 7.6cqh), 76px) / 1 'Rubik', system-ui, sans-serif;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  [data-scene='cover'] .copy:first-child h2 {
+    font-size: clamp(44px, min(8cqw, 14cqh), 130px);
+    line-height: 0.9;
+  }
+
+  .hint {
+    font-weight: 900;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .actions > * {
+    padding: 12px 20px;
+    border: 0;
+    border-radius: 99px;
+    background: #17181f;
+    box-shadow: 0 5px 0 rgb(0 0 0 / 0.3);
+    color: #fff;
+    font: 900 16px/1.2 'Rubik', system-ui, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .actions .plain {
+    background: #fff;
+    color: #17181f;
+  }
+
+  .actions > *:active {
+    translate: 0 4px;
+    box-shadow: 0 1px 0 rgb(0 0 0 / 0.3);
+  }
+
+  .actions > *:focus-visible {
+    outline: 3px solid #17181f;
+    outline-offset: 3px;
+  }
+
+  .to-window,
+  :global(.zoomed) .to-full {
+    display: none;
+  }
+
+  :global(.zoomed) .to-window {
+    display: inline;
+  }
+
+  @container (max-aspect-ratio: 1) {
+    [data-stage] {
+      --x: 50cqw;
+      --y: 32cqh;
+      --egg: calc(min(56cqh, 108cqw) / 720px);
+      --watch: calc(min(58cqh, 100cqw) / 700px);
+    }
+
+    .strap {
+      left: 50%;
+      width: 46cqw;
+    }
+
+    .copy {
+      --text: #17181f;
+      top: 61cqh;
+      bottom: auto;
+      left: 14px;
+      right: 14px;
+      width: auto;
+      padding: 18px 18px 6px;
+      border-radius: 24px;
+      background: #fff;
+      box-shadow: 0 8px 0 rgb(0 0 0 / 0.16);
+      font-size: 16px;
+    }
+
+    .copy.dark {
+      --text: #17181f;
+    }
+
+    .copy > * {
+      margin-bottom: 11px;
+    }
+
+    .copy h2,
+    [data-scene='cover'] .copy:first-child h2 {
+      font-size: clamp(27px, 7.6cqw, 60px);
+      line-height: 1;
+    }
+  }
+
+  :global(.window) {
+    --box-radius: 50%;
+    --box-border: #17181f;
+    --box-close: #ff5a5f;
+    --box-zoom: #37c8f0;
+    --next: #fff;
+    --bar: repeating-linear-gradient(90deg, #17181f 0 12px, transparent 12px 15px);
+  }
+
+  @media (max-width: 640px) {
+    .actions [data-zoom] {
+      display: none;
+    }
+  }
+</style>

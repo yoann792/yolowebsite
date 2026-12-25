@@ -119,7 +119,7 @@ Today I’m less extreme, and I stopped tracking all the things I’m eating, I 
 2022 was a disaster when it came to running, but 2023 was a bit better! My injury got better and better, and it seems that it’s finally over at the moment.
 
 - I ran 52 times this year. 44 % more than in 2022 (36 times).
-- I ran a total of about 160 kilometers or 19.5% more than in 2022 (234 km).
+- I ran a total of about 160 kilometers or 19.5% more than in 2022 (134 km).
 - I ran a total of 15 hours or the same amount as last year. how is that possible? Because last year I had to walk during my runs to heal my injury?
 - I burnt about 9925 (23% more than last year). That’s the equivalent of 19 Big Macs (only…).
 
@@ -250,7 +250,7 @@ Thanks to 23andme, I learned that I have 250 variants which is a smaller number 
 
 *Children participating in a light therapy activity during Hanukkah celebrations at Halom, a Jewish community center. Brendan Hoffman for The New York Times*
 
-My Rescue Time app tracked 2,058 hours of work/leisure on my MacBook :
+My Rescue Time app tracked 2,195 hours of work/leisure on my MacBook :
 
 ![](./images/029.webp)
 
@@ -444,8 +444,8 @@ Compared to 2022:
 
 - The rent budget did not move since I live in the same place.
 - I spent a bit more on groceries, but still very little (I eat outside or order food too often).
-- I spent way more money at restaurants. €5162 vs €3334 last year. A 35% increase.
-- I spent too much money at bars: €1554 vs. €887 last year. A 43% increase.
+- I spent way more money at restaurants. €5162 vs €3334 last year. A 55% increase.
+- I spent too much money at bars: €1554 vs. €887 last year. A 75% increase.
 - I spent 0€ on clothes.
 
 ### Investments
@@ -487,7 +487,7 @@ Old investments:
 
 - €5,000 invested in [Comet](<http://www.comet.co/>).
 - €5,000 in [Figures](<https://figures.hr/>).
-- €1,000 in Curve, and €1,500 in Citymapper through [Crowdcube](<https://www.crowdcube.com/>). Citymapper has been acquired so I’ll get some money back, but probably way less than €1,500.
+- €1,000 in Curve, and €500 in Citymapper through [Crowdcube](<https://www.crowdcube.com/>). Citymapper has been acquired so I’ll get some money back, but probably way less than €500.
 - $2,000 In the Neobank [Mercury](<https://mercury.com/>) in the US through Wefunder.
 - €1,000 invested in a beer company that I love: [Brewdog](<https://www.brewdog.com/uk/equityforpunks/tomorrow-raise/welcome>).
 
@@ -600,7 +600,7 @@ And this is what it looks like today:
 
 ![](./images/061.webp)
 
-- Just like we sold aflat for about €70k in 2022, we sold another flat for around €110,000. As a reminder, we paid for the entire building + all the refurbishing €320,000 more or less. We still own 3 flats that we’re renting long term (we’re cash flow positive).
+- Just like we sold aflat for about €70k in 2022, we sold another flat for around €110,000. As a reminder, we paid for the entire building + all the refurbishing €320,000 more or less. We still own 4 flats that we’re renting long term (we’re cash flow positive).
 
 ## Podcasts & TV🎙
 

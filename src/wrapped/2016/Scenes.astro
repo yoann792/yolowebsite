@@ -1,0 +1,270 @@
+---
+import '@fontsource/vt323/latin-400.css';
+
+/** 2016, the year of the coding bootcamp, on a green terminal: everything is drawn with characters. */
+const scenes = [
+  { name: 'code', screens: 3.1, stops: '1.6', beats: [
+    ['0.1 2', 'I learned to code', '450 hours at Le Wagon, or 18.75 full days. I had always wanted to. Done.'],
+  ] },
+  { name: 'marathon', screens: 5, stops: '0.7 1.95 2.95 3.4', beats: [
+    ['0.05 1.2', 'My first marathon, along Loch Ness', 'The first 20 kilometers were wonderful. The scenery was just breathtaking.'],
+    ['1.5 2.3', 'After that, it got a bit more complicated', 'Did the water just move?'],
+    ['2.55 3.9', 'I wanted less than 4 hours: 3 h 53', '2,916 calories. That is only 6 Big Macs.'],
+  ] },
+  { name: 'map', screens: 4.4, stops: '1.4 3.1', beats: [
+    ['0.1 1.55', 'I ran all the way to Budapest', '149 runs, 1,334 kilometers. That is 63% more than in 2015.'],
+    ['1.9 3.3', 'And with the walks, to Yerevan', '4,000 kilometers. April was my slowest month: I was learning to code.'],
+  ] },
+  { name: 'body', screens: 5.2, stops: '1.3 2.5 3.8', beats: [
+    ['0.1 1.45', '64 kilos in April', 'I gained weight at the coding bootcamp. What a surprise.'],
+    ['1.8 2.65', '60.1 in December', 'Training for the marathon took it all away during the summer.'],
+    ['3 4.1', '303 workouts, too', 'About 50 hours of Freeletics, 12% more than in 2015.'],
+  ] },
+  { name: 'books', screens: 3.5, stops: '2', beats: [
+    ['0.1 2.4', '5,733 pages, 16 books', 'The longest was The Snowball, about Warren Buffett: 929 pages. The shortest had 76.'],
+  ] },
+  { name: 'mirror', screens: 3.8, stops: '0.7 2.2', beats: [
+    ['0.05 1.15', '17 movies, and one winter', 'My favorite was The Revenant. Perfect music, perfect photography, a very heavy atmosphere.'],
+    ['1.6 2.7', 'Then I watched Black Mirror', '57 hours of shows, 30% more than last year. A good reason to talk about where technology leads us.'],
+  ] },
+  { name: 'music', screens: 3.9, stops: '1.2 2.4', beats: [
+    ['0.1 1.45', '25.5 days of music', 'More than 37,000 minutes: twice as much as in 2015.'],
+    ['1.8 2.8', '2,625 songs by 1,590 artists', 'Keaton Henson was the one I played the most. The Beatles are still my favorite.'],
+  ] },
+  { name: 'beer', screens: 4.7, stops: '1.2 3.2', beats: [
+    ['0.1 1.45', '279 liters of beer', 'Last year I said I was going to quit drinking. That is 87% more.'],
+    ['1.8 3.6', 'It cost me 2,790 euros. Or 2,313,000.', 'That is what the same money, put in Warren Buffett’s company in 1980, would be worth.'],
+  ] },
+];
+---
+
+<div data-backdrop class="backdrop">
+  <canvas data-tube aria-hidden="true"></canvas>
+  <form class="prompt">
+    <p data-answer role="status"></p>
+    <label><span>yoann@2016:~$</span><input data-command type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="24" placeholder="help" aria-label="Type a command. Help lists them." /></label>
+  </form>
+</div>
+
+<section data-scene="cover" data-screens="1.6" style="--screens: 1.6">
+  <div data-stage>
+    <div class="copy" data-beat="-1 0.35">
+      <h2>YOLO Report 2016</h2>
+      <p>My second one. Ups and downs, but definitely a great year.</p>
+      <p class="actions">
+        <button type="button" data-next>[ Run ]</button>
+        <button type="button" data-zoom><span class="to-full">[ Full screen ]</span><span class="to-window">[ Back to the window ]</span></button>
+      </p>
+    </div>
+  </div>
+</section>
+
+{
+  scenes.map(({ name, screens, stops, beats }) => (
+    <section data-scene={name} data-screens={screens} data-stops={stops} style={`--screens: ${screens}`}>
+      <div data-stage>
+        {beats.map(([beat, title, text]) => (
+          <div class="copy" data-beat={beat}>
+            <h2>{title}</h2>
+            <p>{text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  ))
+}
+
+<section data-scene="end" data-screens="2.1" data-stops="0.4 1.1" style="--screens: 2.1">
+  <div data-stage>
+    <div class="copy" data-beat="0">
+      <h2>My rocket took off, a bit crooked</h2>
+      <p>I put a camera on board. Not bad, but it was not that stable. See you next year.</p>
+      <p class="actions">
+        <button type="button" data-restart>[ Run again ]</button>
+        <a href="/my-life/yolo-report-2016/">[ Read the report ]</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startWrapped } from '../engine';
+  import { createLook } from './look';
+
+  const root = document.querySelector<HTMLElement>('[data-wrapped]')!;
+  startWrapped(root, (reduced) => createLook(root, reduced));
+</script>
+
+<style>
+  .backdrop {
+    overflow: hidden;
+    background: #020a05;
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* The scenes scroll above the prompt, which has to stay within reach. */
+  [data-scene] {
+    pointer-events: none;
+  }
+
+  .copy {
+    position: absolute;
+    left: max(28px, 5cqw);
+    right: max(28px, 5cqw);
+    top: 68cqh;
+    color: var(--phosphor);
+    font: clamp(20px, 3.3cqh, 34px) / 1.15 'VT323', monospace;
+    text-shadow: 0 0 12px color-mix(in srgb, var(--phosphor) 60%, transparent);
+    opacity: calc(1 - var(--out, 0) * 3);
+  }
+
+  /* Typed line after line, as fast as the scroll */
+  .copy h2,
+  .copy p {
+    margin: 0;
+    clip-path: inset(-20px calc((1 - clamp(0, var(--in, 0) * 1.6 - var(--late, 0), 1)) * 100%) -20px -20px);
+  }
+
+  .copy p {
+    --late: 0.6;
+    max-width: 38em;
+    margin-top: 0.3em;
+    opacity: 0.88;
+  }
+
+  .copy h2 {
+    font: 400 clamp(34px, min(7cqw, 7.6cqh), 86px) / 0.92 'VT323', monospace;
+    text-wrap: balance;
+  }
+
+  .copy .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    opacity: 1;
+  }
+
+  .actions > * {
+    padding: 4px 2px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
+    text-shadow: inherit;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .actions > *:hover,
+  .actions > *:focus-visible {
+    background: var(--phosphor);
+    color: #020a05;
+    outline: none;
+    text-shadow: none;
+  }
+
+  .prompt {
+    position: absolute;
+    left: max(28px, 5cqw);
+    right: 90px;
+    bottom: 22px;
+    color: var(--phosphor);
+    font: 20px/1.1 'VT323', monospace;
+  }
+
+  .prompt p {
+    margin: 0 0 4px;
+  }
+
+  .prompt label {
+    display: flex;
+    gap: 0.5em;
+  }
+
+  .prompt input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: none;
+    color: inherit;
+    caret-color: var(--phosphor);
+    caret-shape: block;
+    font: inherit;
+  }
+
+  .prompt input::placeholder {
+    color: inherit;
+    opacity: 0.6;
+  }
+
+  .prompt label:focus-within span {
+    background: var(--phosphor);
+    color: #020a05;
+  }
+
+  .to-window,
+  :global(.zoomed) .to-full {
+    display: none;
+  }
+
+  :global(.zoomed) .to-window {
+    display: inline;
+  }
+
+  @container (max-aspect-ratio: 1) {
+    .copy {
+      top: 57cqh;
+      left: 24px;
+      right: 24px;
+      font-size: 22px;
+    }
+
+    .copy h2 {
+      font-size: clamp(36px, 10.6cqw, 80px);
+    }
+
+    .prompt {
+      left: 24px;
+      bottom: 30px;
+    }
+  }
+
+  :global(.window) {
+    --box-radius: 0;
+    --box-border: #5dff80;
+    --box-close: #020a05;
+    --box-zoom: #020a05;
+    --next: #020a05;
+    --bar: #5dff80;
+  }
+
+  :global(.window .next) {
+    color: #5dff80;
+  }
+
+  @media (max-width: 640px) {
+    .actions [data-zoom] {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .copy {
+      opacity: calc(var(--in, 0) * (1 - var(--out, 0)));
+    }
+
+    .copy h2,
+    .copy p {
+      clip-path: none;
+    }
+  }
+</style>

@@ -13,6 +13,30 @@ const apps = [
   { name: 'Discord', hours: 44, note: 'With the Snowball community.' },
   { name: 'LinkedIn', hours: 16.5, note: 'Only 16.5 hours.' },
 ];
+/** Points out of 100, from the health check */
+const scores = [
+  { name: 'Blood and iron', points: 96 },
+  { name: 'Immunity', points: 89 },
+  { name: 'Liver, digestion', points: 87 },
+  { name: 'Metabolism', points: 84 },
+  { name: 'Heart', points: 72 },
+];
+/** Euros of the year, and the color of their tube */
+const spent = [
+  { name: 'Rent', euros: 16608, color: '#2f8cf0' },
+  { name: 'Invested', euros: 14060, color: '#35b86b' },
+  { name: 'Bills', euros: 6355, color: '#f26a10' },
+  { name: 'Groceries', euros: 2806, color: '#e0489c' },
+  { name: 'Restaurants', euros: 2381, color: '#8b5fe0' },
+  { name: 'Bars', euros: 1863, color: '#f0b414' },
+];
+/** Euros in each kind of investment: the surface of the bubbles follows them */
+const owned = [
+  { name: 'Crypto', euros: 276430, x: -21, y: 4 },
+  { name: 'Stocks', euros: 218823, x: 19, y: -6 },
+  { name: 'Art', euros: 69525, x: 2, y: 27 },
+  { name: 'Startups', euros: 24069, x: 25, y: 22 },
+];
 const marks = [0, 100, 200, 300];
 ---
 
@@ -104,6 +128,72 @@ const marks = [0, 100, 200, 300];
   </div>
 </section>
 
+<section data-scene="body" data-screens="7" data-stops="0.75 2.4 4 5.4" style="--screens: 7">
+  <div data-stage>
+    <div class="copy light" data-beat="0 1.35">
+      <h2>Points out of 100</h2>
+      <p>My score on the same health check. And the five grades behind it.</p>
+    </div>
+    <ul class="scores" data-beat="0.15 1.35">
+      {scores.map(({ name, points }, i) => (
+        <li class:list={{ low: points < 80 }} style={`--i: ${i}; --points: ${points}`}><b>{points}</b><span>{name}</span></li>
+      ))}
+    </ul>
+
+    <div class="copy light" data-beat="1.75 3">
+      <h2>My heart needs attention</h2>
+      <p>I found out that my Lp(a) is really high. It is genetic.</p>
+    </div>
+    <svg class="heart" viewBox="-60 -58 120 116" data-beat="1.75 3" aria-hidden="true">
+      <defs>
+        <radialGradient id="jelly" cx="0.36" cy="0.28" r="0.85">
+          <stop stop-color="#ffb3c4" />
+          <stop offset="0.45" stop-color="#f23a62" />
+          <stop offset="1" stop-color="#8f0a30" />
+        </radialGradient>
+      </defs>
+      <g>
+        <path d="M0 48C-78-2-46-52-14-42Q-3-38 0-26 3-38 14-42C46-52 78-2 0 48Z" fill="url(#jelly)" stroke="#6d0624" stroke-width="1.5" />
+        <path d="M-42-12C-42-34-24-40-13-34-27-32-35-24-36-10-37-4-42-5-42-12Z" fill="#fff" opacity="0.75" />
+        <text y="8">72</text>
+      </g>
+    </svg>
+
+    <div class="copy light" data-beat="3.4 4.6">
+      <h2>Between 60 and 64 kilos</h2>
+      <p>As usual. Late in the year I bought dumbbells, great for a small space.</p>
+    </div>
+    <svg class="weights" viewBox="-110 -60 220 120" data-beat="3.4 4.6" aria-hidden="true">
+      <defs>
+        <linearGradient id="steel" x2="0" y2="1">
+          <stop stop-color="#fff" />
+          <stop offset="0.45" stop-color="#9fb4c8" />
+          <stop offset="0.55" stop-color="#6f879e" />
+          <stop offset="1" stop-color="#dcebf7" />
+        </linearGradient>
+        <linearGradient id="gel-plate" x2="0" y2="1">
+          <stop stop-color="#b9e6ff" />
+          <stop offset="0.48" stop-color="#3f9bf0" />
+          <stop offset="0.52" stop-color="#1f6fd0" />
+          <stop offset="1" stop-color="#8fe0ff" />
+        </linearGradient>
+      </defs>
+      <rect x="-60" y="-7" width="120" height="14" rx="6" fill="url(#steel)" />
+      {[-1, 1].map((side) => [0, 1, 2, 3].map((k) => (
+        <rect x={side * (42 + k * 14) - 6} y={-46 + k * 7} width="12" height={92 - k * 14} rx="5" fill="url(#gel-plate)" stroke="#0c4a9e" />
+      )))}
+    </svg>
+
+    <div class="copy light" data-beat="4.95 5.95">
+      <h2>Percent from Western Asia and North Africa</h2>
+      <p>And 48.9% European, says my DNA test. It had not been updated since 2020.</p>
+    </div>
+    <div class="helix" data-beat="4.95 5.95" aria-hidden="true">
+      {Array.from({ length: 18 }, (_, i) => <i style={`--i: ${i}`}></i>)}
+    </div>
+  </div>
+</section>
+
 <section data-scene="online" data-screens="8.8" data-stops="0.45 2.3 4.2 6.2 7.6" style="--screens: 8.8">
   <div data-stage class="online">
     <ol class="ruler" data-ruler data-beat="0.6 4.5" aria-hidden="true">
@@ -188,6 +278,28 @@ const marks = [0, 100, 200, 300];
   </div>
 </section>
 
+<section data-scene="budget" data-screens="4.4" data-stops="1.1 2.6" style="--screens: 4.4">
+  <div data-stage>
+    <div class="copy" data-beat="0.05 1.6">
+      <h2>Euros that came in</h2>
+      <p>The rent took the most. Then came my investments, 14% less than in 2024.</p>
+    </div>
+    <div class="copy" data-beat="1.95 3.3">
+      <h2>I bought some clothes</h2>
+      <p>A few nice ones, for the first time in a while. And I spent way less in restaurants.</p>
+    </div>
+    <ul class="tubes" data-tubes data-beat="0.05 3.3">
+      {spent.map(({ name, euros, color }) => (
+        <li style={`--share: ${euros / 16608}; --color: ${color}`}>
+          <b>{euros.toLocaleString('en')}</b>
+          <i></i>
+          <span>{name}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
 <section data-scene="money" data-screens="3.8" data-stops="1.6 2.6" style="--screens: 3.8">
   <div data-stage>
     <div class="copy light" data-beat="0 1.7">
@@ -220,6 +332,37 @@ const marks = [0, 100, 200, 300];
       <circle r="9" fill="#06264d" />
       <path d="M-84-8A86 86 0 0 1 84-8Q0-58-84-8Z" fill="#fff" opacity="0.35" />
     </svg>
+  </div>
+</section>
+
+<section data-scene="wealth" data-screens="5.6" data-stops="0.8 2.4 3.8" style="--screens: 5.6">
+  <div data-stage>
+    <div class="copy light" data-beat="0.05 1.45">
+      <h2>What it is made of</h2>
+      <p>Almost half is crypto. You see why it moves so much.</p>
+    </div>
+    <ul class="owned" data-beat="0.05 1.45">
+      {owned.map(({ name, euros, x, y }, i) => (
+        <li class="ball" style={`--share: ${Math.sqrt(euros / 276430).toFixed(3)}; --x: ${x}; --y: ${y}; --i: ${i}`}>
+          <span><b>{name}</b>{euros.toLocaleString('en')}</span>
+        </li>
+      ))}
+    </ul>
+
+    <div class="copy light" data-beat="1.85 2.95">
+      <h2>And one of them burst</h2>
+      <p>I had put 1,000 euros in Curve. I got 0 back. Nice.</p>
+    </div>
+    <div class="burst" data-beat="1.85 2.95" aria-hidden="true">
+      <div class="ball"><span>1,000</span></div>
+      {Array.from({ length: 12 }, (_, i) => <i style={`--i: ${i}`}></i>)}
+      <strong>0</strong>
+    </div>
+
+    <div class="copy light" data-beat="3.3 4.5">
+      <h2>Euros of real estate</h2>
+      <p>More or less, before the mortgages. They come on top, and I did not buy any flat this year.</p>
+    </div>
   </div>
 </section>
 
@@ -539,6 +682,252 @@ const marks = [0, 100, 200, 300];
     45%, 55% { scale: 1; }
   }
 
+  /* What the health check says: five drops of glass, the weak one in red */
+  .scores {
+    position: absolute;
+    inset: auto 0 9cqh;
+    display: flex;
+    justify-content: center;
+    gap: clamp(8px, 2cqw, 26px);
+    margin: 0;
+    padding: 0 16px;
+    list-style: none;
+    color: #fff;
+    text-align: center;
+    text-shadow: 0 1px 6px rgb(0 30 80 / 0.7);
+    font: clamp(12.5px, 2.1cqw, 18px) / 1.2 var(--lucida);
+  }
+
+  .scores li {
+    --size: min(15cqw, 18cqh, 130px);
+    width: var(--size);
+    animation: bob 3.4s ease-in-out calc(var(--i) * -0.7s) infinite;
+  }
+
+  .scores b {
+    display: grid;
+    place-items: center;
+    height: var(--size);
+    margin-bottom: 8px;
+    border-radius: 50%;
+    /* The water in the drop is as high as the score. */
+    background:
+      radial-gradient(ellipse 34% 20% at 38% 20%, rgb(255 255 255 / 0.95), transparent),
+      linear-gradient(to top, #35c9ff calc(var(--points) * 1% - 1%), rgb(255 255 255 / 0.85) calc(var(--points) * 1%), rgb(255 255 255 / 0.12) calc(var(--points) * 1% + 2%));
+    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.7), inset 0 -8px 18px rgb(0 40 120 / 0.55), 0 8px 18px rgb(0 20 70 / 0.35);
+    font: 900 calc(var(--size) * 0.4) / 1 var(--round);
+  }
+
+  .scores .low b {
+    background:
+      radial-gradient(ellipse 34% 20% at 38% 20%, rgb(255 255 255 / 0.95), transparent),
+      linear-gradient(to top, #f23a62 calc(var(--points) * 1% - 1%), rgb(255 255 255 / 0.85) calc(var(--points) * 1%), rgb(255 255 255 / 0.12) calc(var(--points) * 1% + 2%));
+  }
+
+  @keyframes bob {
+    50% { transform: translateY(-9px); }
+  }
+
+  .heart,
+  .weights {
+    position: absolute;
+    inset: 34cqh 0 auto;
+    width: 100%;
+    height: 48cqh;
+    overflow: visible;
+    filter: drop-shadow(0 14px 20px rgb(0 20 70 / 0.45));
+  }
+
+  .heart g {
+    animation: beat 1.1s ease-out infinite;
+  }
+
+  .heart text {
+    fill: #fff;
+    font: 900 32px var(--round);
+    text-anchor: middle;
+  }
+
+  @keyframes beat {
+    0%, 60%, 100% { transform: scale(0.94); }
+    12% { transform: scale(1.07); }
+    26% { transform: scale(0.97); }
+    38% { transform: scale(1.03); }
+  }
+
+  /* They are heavy: they come from above, and leave through the bottom. */
+  .weights {
+    height: 38cqh;
+    translate: 0 calc((var(--in, 0) - 1) * 70cqh + var(--out, 0) * 70cqh);
+    rotate: calc((1 - var(--in, 0)) * -40deg - 9deg + var(--out, 0) * 30deg);
+    opacity: calc(min(1, var(--in, 0) * 4) * (1 - var(--out, 0)));
+  }
+
+  .helix {
+    position: absolute;
+    inset: auto 0 9cqh;
+    display: flex;
+    justify-content: center;
+    gap: clamp(3px, 0.8cqw, 12px);
+    height: 24cqh;
+  }
+
+  .helix i {
+    position: relative;
+    width: clamp(12px, 2.6cqw, 30px);
+    background: linear-gradient(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.5)) center / 2px 100% no-repeat;
+    animation: rung 4s linear calc(var(--i) * -0.22s) infinite;
+  }
+
+  .helix i::before,
+  .helix i::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 36% 28%, #fff, #7fd4ff 38%, #1f6fd0);
+  }
+
+  .helix i::before {
+    top: 0;
+    translate: 0 -50%;
+  }
+
+  .helix i::after {
+    bottom: 0;
+    translate: 0 50%;
+    background: radial-gradient(circle at 36% 28%, #fff, #ffd48a 38%, #f26a10);
+  }
+
+  @keyframes rung {
+    from { transform: rotateX(0); }
+    to { transform: rotateX(360deg); }
+  }
+
+  /* Test tubes: the highest one is the rent. */
+  .tubes {
+    position: absolute;
+    inset: 31cqh 0 auto;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: clamp(5px, 2cqw, 26px);
+    margin: 0;
+    padding: 0 10px;
+    list-style: none;
+    color: var(--deep);
+    text-align: center;
+    font: clamp(10.5px, 1.65cqw, 16px) / 1.2 var(--lucida);
+  }
+
+  .tubes li {
+    width: min(13.5cqw, 100px);
+  }
+
+  .tubes b {
+    display: block;
+    margin-bottom: 7px;
+    font: 900 clamp(13px, 2.3cqw, 23px) / 1 var(--round);
+  }
+
+  .tubes i {
+    --high: calc(var(--share) * var(--fill, 0) * 94%);
+    display: block;
+    width: 62%;
+    height: 30cqh;
+    margin: 0 auto 8px;
+    border-radius: 7px 7px 40px 40px;
+    background:
+      linear-gradient(90deg, transparent 14%, rgb(255 255 255 / 0.85) 20% 30%, transparent 38%),
+      linear-gradient(to top, var(--color) var(--high), rgb(255 255 255 / 0.95) var(--high), rgb(255 255 255 / 0.3) calc(var(--high) + 5px));
+    box-shadow: inset 0 0 0 1.5px rgb(20 80 150 / 0.45), inset -5px 0 9px rgb(0 40 110 / 0.28), 0 7px 11px rgb(10 60 130 / 0.25);
+  }
+
+  .owned {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .owned .ball {
+    --d: calc(var(--share) * min(42cqh, 48cqw));
+    --up: 1;
+    left: calc(50% + var(--x) * min(1cqh, 1.15cqw) - var(--d) / 2);
+    top: calc(56% + var(--y) * min(1cqh, 1.15cqw) - var(--d) / 2);
+    animation: bob 4.6s ease-in-out calc(var(--i) * -1.3s) infinite;
+  }
+
+  .owned span,
+  .burst span {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    width: 100%;
+    height: 100%;
+    color: #fff;
+    font: clamp(11px, calc(var(--d) * 0.1), 24px) / 1.2 var(--lucida);
+    text-shadow: 0 1px 6px rgb(0 20 70 / 0.8);
+  }
+
+  .owned b {
+    font: 900 1.45em / 1.1 var(--round);
+  }
+
+  .burst {
+    position: absolute;
+    inset: 56cqh auto auto 50%;
+  }
+
+  .burst .ball {
+    --d: min(38cqh, 56cqw);
+    --up: 1;
+    left: calc(var(--d) / -2);
+    top: calc(var(--d) / -2);
+    animation: swell 3.6s ease-in infinite;
+  }
+
+  .burst span {
+    font: 900 calc(var(--d) * 0.24) / 1 var(--round);
+  }
+
+  .burst i {
+    position: absolute;
+    width: 13px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 36% 28%, #fff, #7fd4ff 60%);
+    animation: spray 3.6s ease-out infinite;
+  }
+
+  .burst strong {
+    position: absolute;
+    translate: -50% -50%;
+    color: #fff;
+    font: 900 min(26cqh, 40cqw) / 1 var(--round);
+    animation: nothing 3.6s ease-out infinite;
+  }
+
+  @keyframes swell {
+    from { transform: scale(0.3); opacity: 1; }
+    54% { transform: scale(1.04); opacity: 1; }
+    57%, to { transform: scale(1.4); opacity: 0; }
+  }
+
+  @keyframes spray {
+    0%, 54% { transform: rotate(calc(var(--i) * 30deg)) translateX(min(15cqh, 22cqw)); opacity: 0; }
+    56% { opacity: 1; }
+    80%, to { transform: rotate(calc(var(--i) * 30deg)) translateX(min(31cqh, 46cqw)) scale(0.3); opacity: 0; }
+  }
+
+  @keyframes nothing {
+    0%, 57% { transform: scale(0.4); opacity: 0; }
+    66%, 92% { transform: none; opacity: 1; }
+    to { opacity: 0; }
+  }
+
   .disc {
     position: absolute;
     inset: 36cqh 0 auto;
@@ -755,7 +1144,17 @@ const marks = [0, 100, 200, 300];
       --up: 1;
     }
 
+    .burst .ball,
+    .burst i {
+      display: none;
+    }
+
     .breath .ball,
+    .scores li,
+    .heart g,
+    .helix i,
+    .owned .ball,
+    .burst strong,
     .ripple {
       animation: none;
     }

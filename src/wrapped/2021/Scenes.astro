@@ -1,0 +1,360 @@
+---
+import '@fontsource/russo-one/latin-400.css';
+
+/** 2021 as a snowboard game of 1998: the year is a slope, and all the time went to a snowball. */
+const scenes = [
+  { name: 'leap', screens: 2.6, stops: '0.55 1.5', beats: [
+    ['0 0.95', 'Goodbye, last client', 'In January 2021 I stopped working as a freelancer. From now on, I only push Snowball.'],
+    ['1.1 2', 'It keeps rolling', 'From 7,000 readers to more than 21,000 in a year.'],
+  ] },
+  { name: 'words', screens: 3, stops: '1.5', beats: [
+    ['0.7 2.2', '433,505 words', '84 issues in a year. That is 40% of the whole Harry Potter saga.'],
+  ] },
+  { name: 'crash', screens: 3.2, stops: '1.45 2.4', beats: [
+    ['0.95 1.8', 'Two marathons planned, none run', 'My heel said no, and it took its time.'],
+    ['2.1 2.7', '90 runs, 463 kilometers', 'A bit less than in 2020, which was already a disaster.'],
+  ] },
+  { name: 'steps', screens: 3.4, stops: '0.7 1.55', beats: [
+    ['0.1 1.15', 'Shorter every year', '2,919,279 steps: I get to Vilnius. It was Tallinn in 2020, and Moscow in 2019.'],
+    ['1.4 2.4', '7,985 steps a day', 'But 103.6 days asleep, 5.5% more. Bedtime is back to midnight.'],
+  ] },
+  { name: 'body', screens: 3.4, stops: '0.6 1.75', beats: [
+    ['0.05 1.1', 'Almost a kilo lighter', 'That was not the plan: I would like to reach 62 or 63 kilos. I should stop skipping lunch.'],
+    ['1.35 2.3', '240 runs and workouts', '20 fewer than planned. I added some yoga, for a back that sits all day.'],
+  ] },
+  { name: 'book', screens: 3.2, stops: '0.6 1.5', beats: [
+    ['0.1 1', 'One book', 'In a year. A catastrophe.'],
+    ['1.1 2.2', 'I started fifteen, though', 'I will try to do better next year.'],
+  ] },
+  { name: 'travel', screens: 3.6, stops: '0.5 1.85', beats: [
+    ['0 1.2', 'Italy by land', 'No plane, for the second year. Naples, Rome, Sorrento, Positano and Milan.'],
+    ['1.5 2.6', 'Then the island of Texel', 'Six new places and two countries. The pandemic decided for me.'],
+  ] },
+  { name: 'night', screens: 3.4, stops: '0.6 1.85', beats: [
+    ['0.05 1.2', '26 movies', 'My favorite was Spider-Man: No Way Home. Yes, I am a fanboy.'],
+    ['1.5 2.4', 'Midnight Mass', 'My show of the year: vampires, without saying the word once.'],
+  ] },
+  { name: 'podcasts', screens: 3.2, stops: '0.6 1.7', beats: [
+    ['0.05 1.15', '19 podcasts invited me', 'To talk about Snowball and investing. In French, sorry.'],
+    ['1.4 2.2', 'I listened, too', '40,053 minutes of music, a third less than in 2020. I am in the top 1% of the fans of Lana Del Rey.'],
+  ] },
+  { name: 'money', screens: 5.4, stops: '0.6 1.8 3 4.15', beats: [
+    ['0.05 1.05', '37,000 euros saved', 'With my company included. The rent still took 15,500 euros, 58% more than in 2020.'],
+    ['1.35 2.3', 'Close to 245,000 euros', 'It was 80,325 a year before. Crypto makes 59% of it, then come stocks, startups and art.'],
+    ['2.55 3.5', '200 dollars became 10,000', 'I got 5,000 RIDE tokens through a lottery. My biggest gain in crypto.'],
+    ['3.75 4.65', 'And a car that never drives', 'A small DeLorean, all eroded, by the artist Daniel Arsham.'],
+  ] },
+  { name: 'house', screens: 2.9, stops: '0.35 1.3', beats: [
+    ['-0.05 0.8', 'Remember the rubble?', 'The building we bought with two friends in the south of France.'],
+    ['0.9 1.9', 'It is a home now', 'Six flats, and guests since the summer.'],
+  ] },
+];
+---
+
+<div data-backdrop class="backdrop">
+  <canvas data-game aria-hidden="true"></canvas>
+  <div class="hud" data-hud aria-hidden="true">
+    <span class="flakes"><i></i><b data-flakes>000</b></span>
+    <span class="speed"><b data-speed>0</b> km/h</span>
+    <strong data-cheer></strong>
+  </div>
+</div>
+
+<section data-scene="cover" data-screens="2" style="--screens: 2">
+  <div data-stage>
+    <div class="title" data-beat="-1 0.2">
+      <h2><span>YOLO</span> <span>Report</span> <em>2021</em></h2>
+      <div class="box">
+        <p>My seventh run. I am now 34.571083 years old, and I have a snowball to push.</p>
+        <p class="hint">Move to steer. Tap to jump.</p>
+        <p class="actions">
+          <button type="button" data-next>Start</button>
+          <button type="button" class="plain" data-zoom><span class="to-full">Full screen</span><span class="to-window">Back to the window</span></button>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{
+  scenes.map(({ name, screens, stops, beats }) => (
+    <section data-scene={name} data-screens={screens} data-stops={stops} style={`--screens: ${screens}`}>
+      <div data-stage>
+        {beats.map(([beat, title, text]) => (
+          <div class="copy box" data-beat={beat}>
+            <h2>{title}</h2>
+            <p>{text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  ))
+}
+
+<section data-scene="end" data-screens="1.7" data-stops="0.7" style="--screens: 1.7">
+  <div data-stage>
+    <div class="copy last box" data-beat="0.2">
+      <h2>32.12% of my goals</h2>
+      <p>A disaster. But I gave most of my time to Snowball, and it is fine to change plans on the way. Happy 2022!</p>
+      <p class="actions">
+        <button type="button" data-restart>Ride again</button>
+        <a class="plain" href="/my-life/yolo-report-2021/">Read the report</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startWrapped } from '../engine';
+  import { createLook } from './look';
+
+  const root = document.querySelector<HTMLElement>('[data-wrapped]')!;
+  startWrapped(root, (reduced) => createLook(root, reduced));
+</script>
+
+<style>
+  .backdrop {
+    background: linear-gradient(#8fc4ff, #eaf4ff);
+    font-family: 'Russo One', system-ui, sans-serif;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+  }
+
+  .hud {
+    --ink: #10205c;
+    color: #fff;
+    font-size: clamp(17px, 3.4cqh, 32px);
+    font-style: italic;
+    text-shadow: 2px 2px 0 var(--ink), -1px -1px 0 var(--ink), 1px -1px 0 var(--ink), -1px 1px 0 var(--ink);
+  }
+
+  .hud span,
+  .hud strong {
+    position: absolute;
+  }
+
+  .hud b {
+    font-weight: 400;
+    font-size: 1.7em;
+    color: #ffe34d;
+  }
+
+  .flakes {
+    right: 4cqw;
+    top: 3cqh;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .flakes i {
+    width: 1.3em;
+    height: 1.3em;
+    background: conic-gradient(from 45deg, #fff 25%, #7fe8ff 0 50%, #fff 0 75%, #7fe8ff 0);
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  }
+
+  .speed {
+    left: 4cqw;
+    bottom: 4cqh;
+  }
+
+  .hud strong {
+    left: 50%;
+    top: 46%;
+    translate: -50%;
+    color: #ffe34d;
+    font-size: 3em;
+    font-weight: 400;
+    opacity: 0;
+  }
+
+  [data-scene] {
+    pointer-events: none;
+  }
+
+  /* The blue windows of the games of that time */
+  .box {
+    padding: 18px 22px 6px;
+    border: 3px solid #f4f7ff;
+    border-radius: 9px;
+    outline: 2px solid #1b2560;
+    background: linear-gradient(160deg, rgb(48 84 214 / 0.93), rgb(18 24 104 / 0.95));
+    box-shadow: inset 0 0 0 2px #7f94dc, 6px 6px 0 rgb(10 16 60 / 0.35);
+    color: #fff;
+    font: 400 clamp(16px, 2.5cqh, 23px) / 1.45 'Russo One', system-ui, sans-serif;
+    text-shadow: 2px 2px 0 rgb(8 12 60 / 0.9);
+  }
+
+  .box > * {
+    margin: 0 0 12px;
+  }
+
+  .copy {
+    position: absolute;
+    left: 4cqw;
+    top: 5cqh;
+    width: min(54cqw, 700px);
+    opacity: calc(var(--in, 0) * (1 - var(--out, 0)));
+    /* Windows open from a line. */
+    clip-path: inset(calc((1 - var(--in, 0)) * 50%) -14px calc((1 - var(--in, 0)) * 50%) -14px);
+    translate: 0 calc(var(--out, 0) * -30cqh);
+  }
+
+
+  .copy h2 {
+    color: #ffe34d;
+    font: 400 clamp(25px, min(4.4cqw, 6cqh), 62px) / 1.06 'Russo One', system-ui, sans-serif;
+  }
+
+  .title {
+    position: absolute;
+    left: 5cqw;
+    top: 7cqh;
+    width: min(46cqw, 640px);
+    opacity: calc(1 - var(--out, 0));
+    translate: calc(var(--out, 0) * -60cqw);
+  }
+
+  .title h2 {
+    margin: 0 0 3cqh;
+    font: 400 min(13cqw, 19cqh) / 0.82 'Russo One', system-ui, sans-serif;
+    letter-spacing: -0.03em;
+    transform: rotate(-5deg) skewX(-9deg);
+    transform-origin: 0 50%;
+    filter: drop-shadow(5px 6px 0 #10205c);
+  }
+
+  .title h2 span,
+  .title h2 em {
+    display: block;
+    width: max-content;
+    padding-right: 0.1em;
+    background: linear-gradient(#fff 25%, #6fd3ff 48%, #1d58d8 52%, #9fe6ff 88%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    -webkit-text-stroke: 2px #10205c;
+  }
+
+  .title h2 span:nth-child(2) {
+    font-size: 0.62em;
+    line-height: 1;
+  }
+
+  .title h2 em {
+    font-style: normal;
+    background-image: linear-gradient(#fff6a8 20%, #ffc22e 48%, #ff4d2e 53%, #ffd23f 90%);
+  }
+
+  .hint {
+    color: #9fe6ff;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .actions > * {
+    padding: 11px 20px;
+    border: 3px solid #fff;
+    border-radius: 7px;
+    background: linear-gradient(#ffe34d, #ff8a1f);
+    color: #10205c;
+    font: 400 18px/1.2 'Russo One', system-ui, sans-serif;
+    text-shadow: none;
+    text-decoration: none;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .actions .plain {
+    background: linear-gradient(#dfe8ff, #9ab2f0);
+  }
+
+  .actions > *:hover {
+    filter: brightness(1.1);
+  }
+
+  .actions > *:active {
+    translate: 0 3px;
+  }
+
+  .actions > *:focus-visible {
+    outline: 3px solid #ffe34d;
+    outline-offset: 3px;
+  }
+
+  .to-window,
+  :global(.zoomed) .to-full {
+    display: none;
+  }
+
+  :global(.zoomed) .to-window {
+    display: inline;
+  }
+
+  @container (max-aspect-ratio: 1) {
+    .copy,
+    .title {
+      left: 14px;
+      right: 14px;
+      width: auto;
+      top: calc(5cqh + 66px);
+    }
+
+    .title {
+      top: calc(4cqh + 24px);
+    }
+
+    .title h2 {
+      font-size: min(24cqw, 14cqh);
+    }
+
+    .last {
+      top: auto;
+      bottom: 11cqh;
+    }
+
+    .title .box {
+      position: absolute;
+      top: calc(88cqh - 262px);
+      left: 0;
+      right: 0;
+    }
+
+    .box {
+      padding: 14px 16px 3px;
+    }
+
+    .copy h2 {
+      font-size: clamp(24px, 7cqw, 54px);
+    }
+
+    .flakes {
+      top: 4cqh;
+    }
+  }
+
+  :global(.window) {
+    --box-radius: 5px;
+    --box-border: #fff;
+    --box-close: #e8443a;
+    --box-zoom: #2fae6b;
+    --next: #ffe34d;
+    --bar: linear-gradient(90deg, #6fd3ff, #ffe34d, #ff4d2e);
+  }
+
+  @media (max-width: 640px) {
+    .actions [data-zoom] {
+      display: none;
+    }
+  }
+</style>

@@ -423,7 +423,7 @@ In this article, Tim Urban explains how Neuralink, the new venture of Elon Musk 
 
 ![](./images/045.webp)
 
-- In 2017 I drank 344 liters of beer (+23% compared to last year) → let’s assume that a pint is 5€ then I spent €3,440 on beers 😕 that’s quite a lot. Let’s make it more painful. Imagine that I invested this amount in Bitcoin in July 2010 when the price of 1 bitcoin was $0.08 dollars or €0.07 (today’s exchange rate). It means I could have bought 49,142 bitcoins. Today one bitcoin is worth $13,913 (01/02/2018). It means I would be worth €683,712,646 at the end of 2017. 😱
+- In 2017 I drank 344 liters of beer (+23% compared to last year) → let’s assume that a pint is 5€ then I spent €3,440 on beers 😕 that’s quite a lot. Let’s make it more painful. Imagine that I invested this amount in Bitcoin in July 2010 when the price of 1 bitcoin was $0.08 dollars or €0.07 (today’s exchange rate). It means I could have bought 49,142 bitcoins. Today one bitcoin is worth $13,913, so about €11,532 (01/02/2018). It means I would be worth around €566,690,000 at the end of 2017. 😱
 - Month I drank the most beers: July with 38 liters. Went to Calvi on the Rocks.
 - Month I drank the least beers: October with 16.5 liters. A lot of work as we were announcing our first [fundraising with comet.](<https://newsroom.hellocomet.co/shaping-the-future-of-freelancing-with-2m-seed-funding-30bd3736714>)
 

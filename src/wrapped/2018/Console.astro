@@ -1,0 +1,252 @@
+---
+/**
+ * A pocket console seen through its shell. Each layer sits at its own depth, so that
+ * it shows from an angle, and comes apart when `--open` goes from 0 to 1.
+ */
+const apps = [
+  { name: 'Slack', hours: 291, box: [40, 40, 330, 400], note: '291 hours, 12 days of messages with my team at comet. Up 54%.' },
+  { name: 'Gmail', hours: 238, box: [390, 40, 270, 400], note: '238 hours, almost 10 days. Up 41%: that is what managing people does.' },
+  { name: 'Sheets', hours: 206, box: [40, 460, 270, 345], note: '206 hours in spreadsheets. Up 55%.' },
+  { name: 'Docs', hours: 134, box: [330, 460, 330, 184], note: '134 hours writing in Google Docs.' },
+  { name: 'GitLab', hours: 57, box: [330, 664, 158, 141], note: '57 hours.' },
+  { name: 'Notes', hours: 46, box: [508, 664, 152, 141], note: '46 hours in Apple Notes. Down 10%.' },
+  { name: 'Messages', hours: 30, box: [40, 830, 190, 100], note: '30 hours in Messages.' },
+  { name: 'Facebook', hours: 5, box: [250, 830, 190, 70], note: '5 hours. Down 88%.' },
+  { name: 'Amazon', hours: 4, box: [460, 830, 170, 70], note: '4 hours. Almost as much as Facebook.' },
+];
+const pins = (count: number) => Array.from({ length: count }, (_, i) => i);
+const traces = [
+  'M205 440V470', 'M520 440V520', 'M310 600H330', 'M310 720H330', 'M488 730H508', 'M130 805V830', 'M340 805V830', 'M560 805V830',
+  'M370 200H390', 'M20 500V1010L60 1050H200', 'M680 300V980L640 1020H560', 'M135 930V1000L175 1040H300V1100', 'M345 900V1000H440L480 1040V1150',
+  'M545 900V960L590 1005V1070', 'M20 120V460', 'M680 60V280', 'M400 1100H560', 'M80 1130H260',
+];
+---
+
+<div class="console" data-console aria-hidden="true">
+  <svg class="layer back" viewBox="0 0 780 1330">
+    <path class="tint" d="M60 0H720Q780 0 780 60V1190Q780 1330 620 1330H160Q0 1330 0 1190V60Q0 0 60 0Z" />
+    <path class="rib" d="M40 700H740M40 740H740M40 780H740M120 820V1240M660 820V1240" />
+    <rect class="well" x="120" y="850" width="540" height="350" rx="30" />
+  </svg>
+
+  <svg class="layer cells" viewBox="0 0 780 1330">
+    <defs>
+      <linearGradient id="cell" x2="0" y2="1">
+        <stop stop-color="#7a4a10" /><stop offset=".2" stop-color="#ffcf6b" /><stop offset=".45" stop-color="#e59a1f" /><stop offset="1" stop-color="#5a3206" />
+      </linearGradient>
+      <linearGradient id="jacket" x2="0" y2="1">
+        <stop stop-color="#0c0c10" /><stop offset=".25" stop-color="#6a6a78" /><stop offset=".5" stop-color="#23232b" /><stop offset="1" stop-color="#050507" />
+      </linearGradient>
+    </defs>
+    {[890, 1040].map((y, i) => (
+      <g transform={i ? `rotate(180 390 ${y + 60})` : undefined}>
+        <rect x="150" y={y} width="140" height="120" rx="14" fill="url(#cell)" />
+        <rect x="280" y={y} width="340" height="120" rx="10" fill="url(#jacket)" />
+        <rect x="620" y={y + 36} width="18" height="48" rx="6" fill="#c9ccd4" />
+      </g>
+    ))}
+  </svg>
+
+  <div class="layer cartridge" data-cartridge>
+    <svg viewBox="0 0 520 560">
+      <path class="case" d="M30 0H490Q520 0 520 30V530Q520 560 490 560H30Q0 560 0 530V30Q0 0 30 0Z" />
+      <path class="grip" d="M40 26H480M40 44H480M40 62H480" />
+      <rect class="chip" x="180" y="380" width="160" height="90" rx="6" />
+      <path class="gold" d={pins(17).map((i) => `M${60 + i * 25} 500V556`).join('')} />
+    </svg>
+    <p data-label></p>
+  </div>
+
+  <div class="layer board">
+    <svg viewBox="0 0 700 1230">
+      <rect width="700" height="1230" rx="34" fill="#0d7a4f" />
+      <rect x="8" y="8" width="684" height="1214" rx="28" fill="none" stroke="#2fb57f" stroke-width="3" />
+      <path class="trace" d={traces.join('')} />
+      <path class="pulse" d={traces.join('')} pathLength="100" />
+      {[[34, 34], [666, 34], [34, 1196], [666, 1196]].map(([x, y]) => <><circle cx={x} cy={y} r="17" fill="#e6c25a" /><circle cx={x} cy={y} r="8" fill="#063a26" /></>)}
+      <g fill="#1b1b22" stroke="#e6c25a" stroke-width="4">
+        <circle cx="160" cy="1050" r="62" /><circle cx="455" cy="1100" r="38" /><circle cx="570" cy="1040" r="38" />
+      </g>
+      {pins(9).map((i) => <rect x={250 + i * 17} y={960 + (i % 3) * 24} width="12" height="18" rx="2" fill={i % 2 ? '#d8b98a' : '#30343d'} />)}
+      <g class="speaker">
+        <circle cx="560" cy="1150" r="66" fill="#c9ccd4" /><circle cx="560" cy="1150" r="54" fill="#17181d" />
+        <circle class="cone" cx="560" cy="1150" r="42" fill="#34363f" /><circle class="cone" cx="560" cy="1150" r="16" fill="#8b8f9b" />
+      </g>
+    </svg>
+    <div class="chips" data-chips>
+      {
+        apps.map(({ name, hours, note, box: [x, y, width, height] }) => (
+          <button type="button" data-note={`${name}: ${note}`} tabindex="-1" style={`left: ${x}px; top: ${y}px; width: ${width}px; height: ${height}px; --size: ${Math.min(74, Math.max(30, Math.sqrt(hours) * 4.4))}px`}>
+            <b>{name}</b>
+            <span>{hours} h</span>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="layer module">
+    <svg viewBox="0 0 780 1330">
+      <rect x="120" y="150" width="540" height="520" rx="12" fill="#2a2c35" />
+      <rect x="128" y="158" width="524" height="504" rx="8" fill="#9ea4ae" />
+      <rect x="140" y="180" width="500" height="452" rx="4" fill="#15171c" />
+      <path d="M300 670H480V760H300Z" fill="#d9822b" opacity=".85" />
+      <path d={pins(12).map((i) => `M${312 + i * 14} 670V760`).join('')} stroke="#ffd08a" stroke-width="3" />
+    </svg>
+    <canvas data-lcd></canvas>
+  </div>
+
+  <svg class="layer keys" viewBox="0 0 780 1330">
+    <defs>
+      <radialGradient id="key" cx=".35" cy=".25" r=".9"><stop stop-color="#6d6f7d" /><stop offset=".5" stop-color="#2d2f39" /><stop offset="1" stop-color="#101117" /></radialGradient>
+    </defs>
+    <path class="pad" data-pad d="M163 780Q163 768 175 768H225Q237 768 237 780V843H300Q312 843 312 855V905Q312 917 300 917H237V980Q237 992 225 992H175Q163 992 163 980V917H100Q88 917 88 905V855Q88 843 100 843H163Z" fill="url(#key)" stroke="#07080b" stroke-width="4" />
+    <circle cx="200" cy="880" r="22" fill="#1a1b22" />
+    <g data-b><circle cx="500" cy="925" r="54" fill="url(#key)" stroke="#07080b" stroke-width="4" /><text x="500" y="942">B</text></g>
+    <g data-a><circle cx="640" cy="855" r="54" fill="url(#key)" stroke="#07080b" stroke-width="4" /><text x="640" y="872">A</text></g>
+    <g fill="#23252e" stroke="#07080b" stroke-width="3"><rect x="270" y="1080" width="92" height="28" rx="14" /><rect x="402" y="1080" width="92" height="28" rx="14" /></g>
+  </svg>
+
+  <svg class="layer front" viewBox="0 0 780 1330">
+    <defs>
+      <linearGradient id="gloss" x2="1" y2="1">
+        <stop stop-color="#fff" stop-opacity=".75" /><stop offset=".16" stop-color="#fff" stop-opacity=".14" /><stop offset=".5" stop-color="#fff" stop-opacity="0" /><stop offset=".85" stop-color="#fff" stop-opacity=".05" /><stop offset="1" stop-color="#fff" stop-opacity=".35" />
+      </linearGradient>
+    </defs>
+    <path class="tint" fill-rule="evenodd" d="M60 0H720Q780 0 780 60V1190Q780 1330 620 1330H160Q0 1330 0 1190V60Q0 0 60 0ZM150 190V622H630V190Z" />
+    <path fill="url(#gloss)" fill-rule="evenodd" d="M60 0H720Q780 0 780 60V1190Q780 1330 620 1330H160Q0 1330 0 1190V60Q0 0 60 0ZM92 126V660Q92 706 140 706H640Q688 706 688 660V126Q688 100 660 100H120Q92 100 92 126Z" />
+    <path class="bezel" fill-rule="evenodd" d="M120 100H660Q688 100 688 126V660Q688 706 640 706H140Q92 706 92 660V126Q92 100 120 100ZM150 190V622H630V190Z" />
+    <path class="edge" d="M60 6H720Q774 6 774 60V1190Q774 1324 620 1324H160Q6 1324 6 1190V60Q6 6 60 6Z" />
+    <path class="light" d="M26 1180V66Q26 26 66 26H700" />
+    <text class="brand" x="390" y="677">YOLO POCKET</text>
+    <text class="small" x="150" y="160">31.57 YEARS OLD, BATTERIES INCLUDED</text>
+    <circle class="led" cx="122" cy="330" r="10" />
+    <g class="ring"><circle cx="200" cy="880" r="136" /><rect x="425" y="776" width="294" height="230" rx="110" transform="rotate(-26 572 890)" /></g>
+    <g class="holes">{pins(6).map((i) => <path d={`M${520 + i * 34} ${1236 - i * 6}L${570 + i * 34} ${1120 - i * 6}`} />)}</g>
+    <text class="small" x="316" y="1142" text-anchor="middle">SELECT</text><text class="small" x="448" y="1142" text-anchor="middle">START</text>
+  </svg>
+</div>
+
+<style>
+  .console {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 780px;
+    height: 1330px;
+    margin: -665px 0 0 -390px;
+    transform-style: preserve-3d;
+    font-family: 'Press Start 2P', monospace;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .layer {
+    --gap: calc(26px + var(--open, 0) * 250px);
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    opacity: var(--seen, 1);
+  }
+
+  .back { transform: translateZ(calc(var(--gap) * -2.2)); }
+  .cells { transform: translateZ(calc(var(--gap) * -1.5)); }
+  .board { transform: translate3d(40px, 50px, 0); width: 700px; height: 1230px; inset: 0 auto auto 0; }
+  .module { transform: translateZ(calc(var(--gap) * 0.7)); --seen: calc(1 - var(--bare, 0)); }
+  .keys { transform: translateZ(calc(var(--gap) * 1.35)); --seen: calc(1 - var(--bare, 0)); }
+  .front { transform: translateZ(calc(var(--gap) * 1.9)) translateX(calc(var(--bare, 0) * -400px)); --seen: calc(1 - var(--bare, 0)); }
+
+  .tint {
+    fill: var(--shell, #6a3bd1);
+    fill-opacity: 0.44;
+  }
+
+  .back .tint { fill-opacity: 0.85; }
+  .rib { fill: none; stroke: #fff; stroke-opacity: 0.28; stroke-width: 6; }
+  .well { fill: #000; fill-opacity: 0.18; stroke: #fff; stroke-opacity: 0.3; stroke-width: 4; }
+
+  .bezel { fill: #1b1c24; fill-opacity: 0.93; }
+  .edge { fill: none; stroke: var(--shell, #6a3bd1); stroke-width: 12; stroke-opacity: 0.9; }
+  .light { fill: none; stroke: #fff; stroke-width: 9; stroke-linecap: round; stroke-opacity: 0.75; }
+  .brand { fill: #cfd2dc; font-size: 24px; text-anchor: middle; }
+  .small { fill: #cfd2dc; font-size: 11px; }
+  .front .small:not(:first-of-type) { fill: #fff; font-size: 13px; }
+  .led { fill: #ff3b30; opacity: var(--led, 1); filter: drop-shadow(0 0 9px #ff3b30); }
+  .ring { fill: none; stroke: #fff; stroke-opacity: 0.35; stroke-width: 5; }
+  .holes { stroke: #000; stroke-opacity: 0.55; stroke-width: 13; stroke-linecap: round; }
+  .keys text { fill: #a7abb9; font-size: 34px; text-anchor: middle; }
+  .keys :global(.down) { transform: translateY(7px); filter: brightness(0.7); }
+
+  .cartridge {
+    inset: -14px auto auto 130px;
+    width: 520px;
+    height: 560px;
+    transform: translate3d(0, calc(var(--lift, 0) * -640px), calc(var(--gap) * -0.8));
+  }
+
+  .case { fill: var(--cart, #ff4d8d); fill-opacity: 0.86; stroke: #fff; stroke-opacity: 0.5; stroke-width: 6; }
+  .grip { stroke: #000; stroke-opacity: 0.25; stroke-width: 7; }
+  .chip { fill: #14151a; opacity: 0.6; }
+  .gold { stroke: #ffd65a; stroke-width: 14; }
+
+  .cartridge p {
+    position: absolute;
+    inset: 96px 50px auto;
+    height: 270px;
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    padding: 20px;
+    border-radius: 20px;
+    background: repeating-linear-gradient(-45deg, #fff 0 28px, #f1efe6 28px 56px);
+    color: #14151a;
+    font-size: 42px;
+    line-height: 1.5;
+    text-align: center;
+    white-space: pre-line;
+  }
+
+  .board svg { position: absolute; inset: 0; overflow: visible; }
+  .trace, .pulse { fill: none; stroke: #39c48b; stroke-width: 7; stroke-linejoin: round; }
+  .pulse { stroke: #eaffb0; stroke-dasharray: 1.2 8; animation: pulse 1.2s linear infinite; opacity: var(--open, 0); }
+  @keyframes pulse { to { stroke-dashoffset: -9.2; } }
+  .cone { transform-origin: 560px 1150px; scale: var(--boom, 1); }
+
+  .chips button {
+    position: absolute;
+    display: grid;
+    place-content: center;
+    gap: 0.6em;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #3b3e4a, #17181e 40%);
+    box-shadow:
+      inset 0 0 0 4px #4a4e5c,
+      0 0 0 5px #0d7a4f,
+      0 0 0 13px #d7dae2;
+    color: #fff;
+    font: calc(var(--size) * 0.5) / 1 'Press Start 2P', monospace;
+    cursor: pointer;
+  }
+
+  .chips b { font-weight: 400; }
+  .chips span { color: #ffd65a; font-size: 1.1em; }
+  .chips button:hover, .chips button[aria-pressed='true'] { background: linear-gradient(135deg, #ff9b3d, #e2451c 60%); }
+  .chips button[aria-pressed='true'] span { color: #fff; }
+  .chips button:focus-visible { outline: 8px solid #fff; outline-offset: 12px; }
+
+  .module canvas {
+    position: absolute;
+    left: 150px;
+    top: 190px;
+    width: 480px;
+    height: 432px;
+    filter: brightness(var(--glow, 1));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pulse { animation: none; }
+  }
+</style>

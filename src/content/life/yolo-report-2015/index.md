@@ -92,7 +92,7 @@ In total I’ve spent 43 hours or about 2 days in front of TV Shows (Thanks [TVS
 [![](./images/014.webp)](<http://www.freeletics.com>)
 
 - I did a total of 161 freeletics workouts during the last 6 months.
-- A total of 2,226 minutes of workouts =44.5 hours =1.85 days.
+- A total of 2,226 minutes of workouts =37.1 hours =1.55 days.
 - I walked 3,273,300 steps since January 1st 2015.
 - An average of 9,220 steps/day = 8.2 kilometers per day.
 - I walked 2,921 kilometers the equivalent of a Paris-Moscow in 2015.

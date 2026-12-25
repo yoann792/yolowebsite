@@ -1,0 +1,397 @@
+---
+import '@fontsource/press-start-2p/latin-400.css';
+import '@fontsource/jersey-10/latin-400.css';
+import Console from './Console.astro';
+
+/** 2018 as a translucent pocket console: each chapter is a cartridge, and the shell shows what is inside. */
+---
+
+<div data-backdrop class="backdrop">
+  <canvas data-ground aria-hidden="true"></canvas>
+  <div class="space"><Console /></div>
+  <div class="space friend"><div data-friend aria-hidden="true"></div></div>
+  <canvas data-helix aria-hidden="true"></canvas>
+</div>
+
+<section data-scene="cover" data-screens="1.7" style="--screens: 1.7">
+  <div data-stage>
+    <div class="copy" data-beat="-1 0.4">
+      <h2 class="title">YOLO Report 2018</h2>
+      <p>My fourth one. I am now 31.57 years old, and you can see right through me.</p>
+      <p class="actions">
+        <button class="key" type="button" data-next>Press start</button>
+        <button class="key plain" type="button" data-zoom><span class="to-full">Full screen</span><span class="to-window">Back to the window</span></button>
+      </p>
+    </div>
+  </div>
+</section>
+
+<section data-scene="run" data-screens="4.6" data-stops="1.6 3.1" style="--screens: 4.6">
+  <div data-stage>
+    <div class="copy" data-beat="0.2 1.75">
+      <h2>I ran 629 kilometers</h2>
+      <p>101 runs, about the distance from Paris to Avignon. The longest was the Paris half marathon, in 1:52:03.</p>
+      <p class="hint">Tap the game to jump.</p>
+    </div>
+    <div class="copy" data-beat="2.1 3.5">
+      <h2>That burned 219 donuts</h2>
+      <p>43,882 calories in 55 hours of running.</p>
+    </div>
+  </div>
+</section>
+
+<section data-scene="world" data-screens="6" data-stops="1.7 3.6 4.7" style="--screens: 6">
+  <div data-stage>
+    <div class="copy" data-beat="0.2 1.85">
+      <h2>4,245,807 steps, all the way to Istanbul</h2>
+      <p>2,634 kilometers on foot. My biggest day was Monday, July 9: 30,953 steps.</p>
+    </div>
+    <div class="copy" data-beat="2.2 4.9">
+      <h2>12 cities, 7 of them new</h2>
+      <p>And one new country: Canada.</p>
+    </div>
+  </div>
+</section>
+
+<section data-scene="sleep" data-screens="3.5" data-stops="1.2" style="--screens: 3.5">
+  <div data-stage>
+    <div class="copy light" data-beat="0.2 2.4">
+      <h2>92 days asleep</h2>
+      <p>Badly from March to July, when work was intense. Much better in August, like every year.</p>
+    </div>
+  </div>
+</section>
+
+<section data-scene="gym" data-screens="3.6" data-stops="2.1" style="--screens: 3.6">
+  <div data-stage>
+    <div class="copy" data-beat="0.2 2.4">
+      <h2>100 of each, three times a week</h2>
+      <p>I quit Freeletics for something simpler. By December, it made 15,600 abs, 15,600 sit-ups and 15,600 pull-ups.</p>
+    </div>
+  </div>
+</section>
+
+<section data-scene="dna" data-screens="5.2" data-stops="1 2.3 3.7" style="--screens: 5.2">
+  <div data-stage>
+    <div class="copy" data-beat="0.1 1.35">
+      <h2>This year, a cartridge that is me</h2>
+      <p>I bought a DNA test in New York. This is what was on it.</p>
+    </div>
+    <div class="copy" data-beat="1.7 2.8">
+      <h2><mark class="europe">59% European</mark> <mark class="asia">36% Western Asian</mark></h2>
+      <p>Each step of the ladder is 1% of me. The second part probably comes from ancestors in Turkey and Iran, who then moved to Armenia.</p>
+    </div>
+    <div class="copy" data-beat="3.1 4.1">
+      <h2>More <mark class="italy">Italian</mark> than <mark class="france">French</mark></h2>
+      <p>9% against 1.5%, and that one is shared with Germany.</p>
+    </div>
+  </div>
+</section>
+
+<section data-scene="battle" data-screens="4.1" data-stops="0.75 2.15 2.8" style="--screens: 4.1">
+  <div data-stage>
+    <div class="copy" data-beat="0.2 1.35">
+      <h2>Someone else was in there</h2>
+      <p>Homo sapiens and Neanderthals lived side by side.</p>
+    </div>
+    <div class="copy" data-beat="1.65 3">
+      <h2>Some of them chose love</h2>
+      <p>I carry 250 Neanderthal variants. That is fewer than 81% of the people who took the test.</p>
+    </div>
+  </div>
+</section>
+
+<section data-scene="status" data-screens="4.8" data-stops="1.1 2.9" style="--screens: 4.8">
+  <div data-stage>
+    <div class="copy" data-beat="0.2 1.6">
+      <h2>62 kilos in May, 59.7 in December</h2>
+      <p>I gain weight before summer, as usual. And I hurt my back right before the Paris half marathon.</p>
+    </div>
+    <div class="copy" data-beat="1.95 3.7">
+      <h2>My genes gave me the muscles of a sprinter</h2>
+      <p>And no gift for milk, or for deep sleep. The health report checked 9 conditions: one variant found, and no higher risk.</p>
+    </div>
+  </div>
+</section>
+
+<section data-scene="online" data-screens="5.6" data-stops="1.1 3" style="--screens: 5.6">
+  <div data-stage>
+    <div class="copy" data-beat="0.2 1.6">
+      <h2>1,840 hours inside a machine</h2>
+      <p>76.7 days online. Let’s open it and see where they went.</p>
+    </div>
+    <div class="copy" data-beat="2.2 4.5">
+      <h2>Mostly at work</h2>
+      <p data-reading>The bigger the chip, the longer I stayed. Tap one.</p>
+    </div>
+  </div>
+</section>
+
+<section data-scene="books" data-screens="3.8" data-stops="2.3" style="--screens: 3.8">
+  <div data-stage>
+    <div class="copy" data-beat="0.2 2.6">
+      <h2>11 books. The goal was 20.</h2>
+      <p>2,783 pages, 47% fewer than in 2017. I also promised to drop the books I don’t like, then finished <i>Norwegian Wood</i> anyway.</p>
+    </div>
+  </div>
+</section>
+
+<section data-scene="movies" data-screens="3.6" data-stops="1.5" style="--screens: 3.6">
+  <div data-stage>
+    <div class="copy light" data-beat="0.2 2.4">
+      <h2><i>Grave of the Fireflies</i></h2>
+      <p>My favorite of the 25 movies I watched. Probably the saddest and most touching one ever made.</p>
+    </div>
+  </div>
+</section>
+
+<section data-scene="music" data-screens="3.8" data-stops="1.5" style="--screens: 3.8">
+  <div data-stage>
+    <div class="copy" data-beat="0.2 2.6">
+      <h2>22,174 minutes of music</h2>
+      <p>15.4 days, 40% of it asked out loud to the speaker at home. My favorite artist is still the Beatles.</p>
+      <p><button class="key" type="button" data-tune aria-pressed="false">Play a tune</button></p>
+    </div>
+  </div>
+</section>
+
+<section data-scene="road" data-screens="4.6" data-stops="0.75 2.7" style="--screens: 4.6">
+  <div data-stage>
+    <div class="copy" data-beat="0.2 1.2">
+      <h2>The road to financial independence</h2>
+      <p>This is goal number one of my list for 2019: save 40% of what I earn.</p>
+    </div>
+    <div class="copy" data-beat="1.55 3.4">
+      <h2>1,200 euros a month, in four pipes</h2>
+      <p>Funds with an average risk, stocks with a high one, some cash just in case, and a pot to replace what will break.</p>
+      <p class="hint">Tap the game for a coin.</p>
+    </div>
+  </div>
+</section>
+
+<section data-scene="link" data-screens="4.2" data-stops="1.2 2.5" style="--screens: 4.2">
+  <div data-stage>
+    <div class="copy light low" data-beat="0.2 1.5">
+      <h2>One thing was missing</h2>
+      <p>I saw my parents 3 times, and my best friends in the south 4 times.</p>
+    </div>
+    <div class="copy light low" data-beat="1.85 3.1">
+      <h2>It takes two to play</h2>
+      <p>Some friends in Paris live a few minutes away, and I barely saw them. It is easy to put off, and it matters most.</p>
+    </div>
+  </div>
+</section>
+
+<section data-scene="end" data-screens="2.4" data-stops="1.4" style="--screens: 2.4">
+  <div data-stage>
+    <div class="copy" data-beat="0.7">
+      <h2>Continue in 2019</h2>
+      <p>Same player, new objectives. My parents and my friends are on the list.</p>
+      <p class="actions">
+        <button class="key" type="button" data-restart>Play again</button>
+        <a class="key plain" href="/my-life/yolo-report-2018/">Read the report</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startWrapped } from '../engine';
+  import { createLook } from './look';
+
+  const root = document.querySelector<HTMLElement>('[data-wrapped]')!;
+  startWrapped(root, (reduced) => createLook(root, reduced));
+</script>
+
+<style>
+  .backdrop {
+    overflow: hidden;
+    background: #ffd21f;
+  }
+
+  .backdrop > canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  [data-ground] {
+    image-rendering: pixelated;
+  }
+
+  .space {
+    position: absolute;
+    inset: 0;
+    perspective: 1500px;
+    pointer-events: none;
+  }
+
+  /* The scenes scroll above the console: what can be touched on it must stay reachable. */
+  [data-scene] {
+    pointer-events: none;
+  }
+
+  .copy {
+    --text: #17131f;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 5cqw;
+    width: 30cqw;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    color: var(--text);
+    font: 17px/1.5 var(--geneva);
+    opacity: calc(var(--in, 0) * (1 - var(--out, 0)));
+    translate: calc((1 - var(--in, 0)) * -40px + var(--out, 0) * -40px) 0;
+  }
+
+  .copy.light {
+    --text: #fff;
+  }
+
+  .copy > * {
+    margin: 0 0 18px;
+  }
+
+  .copy h2 {
+    font: 400 clamp(34px, min(6.6cqw, 11cqh), 104px) / 0.9 'Jersey 10', var(--chicago);
+    
+    text-wrap: balance;
+  }
+
+  .copy .title {
+    font-size: clamp(56px, min(11.5cqw, 20cqh), 190px);
+    line-height: 0.8;
+  }
+
+  .copy h2 i {
+    font-style: normal;
+  }
+
+  .hint {
+    font-size: 15px;
+    opacity: 0.8;
+  }
+
+  mark {
+    display: inline-block;
+    padding: 0 0.16em 0.06em;
+    background: var(--mark);
+    color: #fff;
+  }
+
+  .europe { --mark: #2456ff; }
+  .asia { --mark: #d81e6a; }
+  .italy { --mark: #0a7d3c; }
+  .france { --mark: #17131f; }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  /* Hard plastic keys: they sink when pressed. */
+  .key {
+    padding: 9px 18px 11px;
+    border: 0;
+    border-radius: 12px;
+    background: #17131f;
+    box-shadow: 0 5px 0 rgb(0 0 0 / 0.35), inset 0 2px 0 rgb(255 255 255 / 0.3);
+    color: #fff;
+    font: 400 25px/1 'Jersey 10', var(--chicago);
+    text-decoration: none;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .key.plain {
+    background: #fff;
+    color: #17131f;
+  }
+
+  .key:active {
+    translate: 0 4px;
+    box-shadow: 0 1px 0 rgb(0 0 0 / 0.35);
+  }
+
+  .key:focus-visible {
+    outline: 3px solid #17131f;
+    outline-offset: 4px;
+  }
+
+  .to-window,
+  :global(.zoomed) .to-full {
+    display: none;
+  }
+
+  :global(.zoomed) .to-window {
+    display: inline;
+  }
+
+  @container (max-aspect-ratio: 1) {
+    .copy {
+      top: 58cqh;
+      bottom: 0;
+      left: 24px;
+      right: 24px;
+      width: auto;
+      justify-content: flex-start;
+      font-size: 16px;
+    }
+
+    .copy > * {
+      margin-bottom: 12px;
+    }
+
+    /* The console fills the frame here: what is said goes in a box, as in the games. */
+    .copy:not(:has(.title)) {
+      bottom: auto;
+      left: 14px;
+      right: 14px;
+      padding: 18px 18px 8px;
+      border: 3px solid #17131f;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px #17131f;
+    }
+
+    .copy.light {
+      --text: #17131f;
+    }
+
+    .copy h2 {
+      font-size: clamp(34px, 11cqw, 80px);
+    }
+
+    .copy .title {
+      font-size: clamp(60px, 20cqw, 130px);
+    }
+  }
+
+  :global(.window) {
+    --box-radius: 5px;
+    --box-border: #17131f;
+    --box-close: #ff4d4d;
+    --box-zoom: #fff;
+    --next: #fff;
+    --bar: repeating-linear-gradient(90deg, #17131f 0 10px, transparent 10px 13px);
+  }
+
+  @media (max-width: 640px) {
+    .copy [data-zoom] {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .copy {
+      translate: none;
+    }
+  }
+</style>

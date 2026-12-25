@@ -504,13 +504,13 @@ Last year, this passion of mine, investing & wealth management, actually became 
 - Cryptos
 - Art
 
-**In December 2020 my net worth was €80,325, a 231% increase since December 2019 mainly driven by my stocks and cryptocurrencies portfolios + my savings.**
+**In December 2020 my net worth was €80,325, a 132% increase since December 2019 mainly driven by my stocks and cryptocurrencies portfolios + my savings.**
 
 ![](./images/068.webp)
 
 If you want to read more about my investment strategy you can read this [free Snowball edition](<https://www.snowball.xyz/p/-repartir-de-0-pour-investir-son>) or that one if you’re a [Premium member](<https://www.snowball.xyz/p/-ma-stratgie-dinvestissement-en-dtail>).
 
-**At the moment, the total value of my portfolio is close to €245,000 euros or + 306 % compared to last year**. It includes the new investments so if you substract the new investments, my portfolio would be up by 259 %. not bad when you compare to the S&P 500 (+ 29 %) or the Nasdaq (+23 %). These unrealized gains do not include the unrealized gains of my startup investments, which could actually add many more % to my gains. Indeed I just used the purchase price of my startup stock, and not their current value (not easy to find it).
+**At the moment, the total value of my portfolio is close to €245,000 euros or + 205 % compared to last year**. It includes the new investments so if you substract the new investments, my portfolio would be up by 159 %. not bad when you compare to the S&P 500 (+ 29 %) or the Nasdaq (+23 %). These unrealized gains do not include the unrealized gains of my startup investments, which could actually add many more % to my gains. Indeed I just used the purchase price of my startup stock, and not their current value (not easy to find it).
 
 ![](./images/069.webp)
 
@@ -555,7 +555,7 @@ Most of my bitcoins and ethereums are stored on Nexo, a platform I love allowing
 - I still have €5,000 invested in [Comet](<http://www.comet.co/>).
 - I invested directly €5,000 in [Lago](<https://www.getlago.com/>).
 - I invested directly €5,000 in [Figures](<https://figures.hr/>).
-- I invested €1,000 in Curve, and 1,500 in Citymapper through [Crowdcube](<https://www.crowdcube.com/>).
+- I invested €1,000 in Curve, and €500 in Citymapper through [Crowdcube](<https://www.crowdcube.com/>).
 
 ![](./images/073.webp)
 
@@ -590,7 +590,7 @@ The long term vision is to build a full-fledged product to help people manage an
 
 Here are some key figures about Snowball this year:
 
-- €213,000 of annual revenues vs €84,000 last year (+ 253 %).
+- €213,000 of annual revenues vs €84,000 last year (+ 154 %).
 - More than 21k readers including more than 3000 Premium members.
 
 ![](./images/077.webp)

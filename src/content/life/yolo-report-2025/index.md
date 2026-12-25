@@ -533,7 +533,7 @@ In 2020, this passion of mine, investing & wealth management, became my full-tim
 - Cryptos
 - Art
 
-**In December 2024, my net worth (without real estate) was €611,847.**
+**In December 2024, my net worth (without real estate) was €611,487.**
 
 ![](./images/064.webp)
 
@@ -541,7 +541,7 @@ In 2020, this passion of mine, investing & wealth management, became my full-tim
 
 ![](./images/065.webp)
 
-**That’s a 4.6% decrease compared to last year. The increase from 2023 to 2024 was more than 80%.**
+**That’s a 3.7% decrease compared to last year. The increase from 2023 to 2024 was more than 80%.**
 
 2025 was a bad year for investors like me, overexposed to crypto. Doesn’t matter. I’m here for the long term. Hiccups like that are totally normal.
 
@@ -555,7 +555,7 @@ Since 2019, the first time I talked about my personal finances here, my portfoli
 
 In 2025, I invested in 0 new startup + 1 exit:
 
-- Exit: Curve. I invested around €1,500 and got €0 after their sale. Nice. 😅
+- Exit: Curve. I invested around €1,000 and got €0 after their sale. Nice. 😅
 
 Old investments:
 
@@ -627,7 +627,7 @@ And this is what it looks like today:
 
 ![](./images/070.webp)
 
-- As a reminder, we sold a flat for about €70k in 2022, and we sold another flat for around €110,000 in 2023. As a reminder, we paid for the entire building + all the refurbishing €320,000 more or less. We still own 4 flats that we’re renting long term (we’re cash flow positive).
+- As a reminder, we sold a flat for about €70k in 2022, and we sold another flat for around €110,000 in 2023. As a reminder, we paid for the entire building + all the refurbishing €320,000 more or less. We still own 5 flats: 4 in Fréjus that we’re renting long term (we’re cash flow positive), and 1 in Aix-en-Provence.
 
 In 2024, we bought a new flat in Aix-en-Provence with the same group of friends. We bought it for about €120,000, and we should spend about €40,000 on refurbishment. Here’s what it looked like at the end of 2024:
 

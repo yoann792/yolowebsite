@@ -1,0 +1,153 @@
+---
+interface Props {
+  scene: string;
+  /** With the keys of a calculator */
+  keys?: boolean;
+  /** Its light can be turned on */
+  light?: boolean;
+}
+const { keys = false, light = false } = Astro.props;
+const KEYS = ['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '-', 'C', '0', '.', '=', '+'];
+const NAMES: Record<string, string> = { '÷': 'Divide', '×': 'Multiply', '-': 'Minus', '+': 'Plus', C: 'Clear', '.': 'Point', '=': 'Equals' };
+---
+
+<div class:list={['watch', { keys }]} data-device={keys ? 'calculator' : 'watch'}>
+  <svg viewBox="0 0 640 700" aria-hidden="true">
+    <path d="M150 -4L490 -4L560 90V610L490 704H150L80 610V90Z" fill="var(--body)" />
+    <g fill="#c4c9d1" stroke="#6b707b" stroke-width="4">{[[24, 190], [24, 470], [584, 190], [584, 470]].map(([x, y]) => <rect x={x} y={y} width="36" height="66" rx="10" />)}</g>
+    <path d="M120 60H520L596 136V564L520 640H120L44 564V136Z" fill="var(--body)" stroke="#000" stroke-opacity=".35" stroke-width="5" />
+    <path d="M120 60H520L596 136V564L520 640H120L44 564V136Z" fill="url(#resin)" />
+    <defs><linearGradient id="resin" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".42" /><stop offset=".3" stop-color="#fff" stop-opacity=".04" /><stop offset="1" stop-color="#000" stop-opacity=".35" /></linearGradient></defs>
+    <path d="M134 88H506L568 150V550L506 612H134L72 550V150Z" fill="#14161c" stroke="var(--trim)" stroke-width="5" />
+    <g fill="#8d93a0">{[[96, 112], [544, 112], [96, 588], [544, 588]].map(([x, y]) => <circle cx={x} cy={y} r="11" />)}</g>
+    <text class="brand" x="320" y="136">YOLO</text>
+    {!keys && <><text class="small" x="320" y="166">QUARTZ, SINCE 1987</text><text class="small" x="150" y="560">LIGHT</text><text class="trim" x="320" y="548">WATER RESIST</text><text class="small" x="320" y="578">BEER TOO</text><text class="small" x="494" y="560">START</text></>}
+  </svg>
+  <div class="screen"><canvas aria-hidden="true"></canvas></div>
+  {light && <button class="lamp" type="button" data-button="0">Light</button>}
+  {keys && <div class="pad">{KEYS.map((key) => <button type="button" data-key={key} aria-label={NAMES[key]}>{key}</button>)}</div>}
+</div>
+
+<style>
+  .watch {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 640px;
+    height: 700px;
+    margin: -350px 0 0 -320px;
+    transform: translate(var(--x), var(--y)) scale(var(--watch)) rotate(calc(var(--swing, 0deg) * 0.4));
+  }
+
+  svg {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    filter: drop-shadow(0 20px 20px rgb(0 0 0 / 0.35));
+  }
+
+  text {
+    text-anchor: middle;
+    font-family: 'Rubik', system-ui, sans-serif;
+    font-weight: 900;
+  }
+
+  .brand { fill: #fff; font-size: 33px; letter-spacing: 0.12em; }
+  .small { fill: #a9afbb; font-size: 14px; letter-spacing: 0.1em; }
+  .trim { fill: var(--trim); font-size: 21px; letter-spacing: 0.08em; }
+
+  .screen {
+    position: absolute;
+    left: 80px;
+    top: 190px;
+    width: 480px;
+    height: 270px;
+    margin: 35px 0;
+    border-radius: 12px;
+    background: color-mix(in srgb, #57f5df calc(var(--light, 0) * 100%), #bcc8a4);
+    box-shadow: inset 0 8px 14px rgb(0 0 0 / 0.42), 0 0 calc(var(--light, 0) * 90px) rgb(80 255 230 / 0.75);
+    overflow: hidden;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .screen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, rgb(255 255 255 / 0.26) 20%, transparent 20.4% 27%, rgb(255 255 255 / 0.1) 27.4% 31%, transparent 31.4%);
+  }
+
+  .lamp {
+    position: absolute;
+    left: 4px;
+    top: 462px;
+    width: 92px;
+    height: 84px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--trim);
+    box-shadow: 0 6px 0 rgb(0 0 0 / 0.4);
+    color: #14161c;
+    font: 900 21px/1 'Rubik', system-ui, sans-serif;
+    cursor: pointer;
+  }
+
+  .lamp:active {
+    translate: 6px 4px;
+    box-shadow: 0 1px 0 rgb(0 0 0 / 0.4);
+  }
+
+  .keys .screen {
+    top: 154px;
+    height: 150px;
+    margin: 0;
+  }
+
+  .pad {
+    position: absolute;
+    left: 84px;
+    top: 322px;
+    width: 472px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 9px;
+  }
+
+  .pad button {
+    height: 56px;
+    padding: 0;
+    border: 0;
+    border-radius: 11px;
+    background: #e7e9ee;
+    box-shadow: 0 5px 0 #7e8492;
+    color: #14161c;
+    font: 900 29px/1 'Rubik', system-ui, sans-serif;
+    cursor: pointer;
+  }
+
+  .pad button:nth-child(4n) {
+    background: var(--trim);
+    color: #fff;
+  }
+
+  .pad button:nth-child(17) {
+    display: none;
+  }
+
+  .pad button:active,
+  .pad :global(.down) {
+    translate: 0 4px;
+    box-shadow: 0 1px 0 #7e8492;
+    filter: brightness(0.86);
+  }
+
+  button:focus-visible {
+    outline: 5px solid var(--trim);
+    outline-offset: 4px;
+  }
+</style>
