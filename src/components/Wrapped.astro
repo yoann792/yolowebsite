@@ -22,10 +22,10 @@ const { title, lang, report } = Astro.props;
     <slot />
   </div>
   <div class="controls">
-    <a href={report} aria-label="Fermer"></a>
-    <button type="button" data-zoom aria-label="Quitter le plein écran"></button>
+    <a href={report} aria-label="Close"></a>
+    <button type="button" data-zoom aria-label="Leave full screen"></button>
   </div>
-  <button class="next" type="button" data-next aria-label="Suite">
+  <button class="next" type="button" data-next aria-label="Next">
     <svg width="14" height="9" viewBox="0 0 14 9" aria-hidden="true"><path d="m1.5 1.5 5.5 5 5.5-5" fill="none" stroke="currentColor" stroke-width="2.4" /></svg>
   </button>
   <div class="progress" aria-hidden="true"><i></i></div>

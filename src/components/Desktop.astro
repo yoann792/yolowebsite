@@ -17,7 +17,7 @@ const { open } = Astro.props;
   <main>
     <slot />
   </main>
-  <nav class:list={{ covered: open }} aria-label="Bureau">
+  <nav class:list={{ covered: open }} aria-label="Desktop">
     {
       SECTIONS.map(({ slug, name, icon }) => (
         <a href={`/${slug}/`} data-icon={slug} draggable="false" aria-current={slug === open ? 'page' : undefined}>
@@ -172,7 +172,7 @@ const { open } = Astro.props;
 
   /* Balloon help, for a visitor who clicks once and waits */
   a.hint::after {
-    content: 'Double-clique pour ouvrir';
+    content: 'Double-click to open';
     position: absolute;
     top: 14px;
     right: calc(100% - 8px);

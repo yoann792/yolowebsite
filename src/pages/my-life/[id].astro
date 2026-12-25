@@ -54,7 +54,7 @@ const day = new Intl.DateTimeFormat(text.locale, { dateStyle: 'long', timeZone: 
   </article>
 
   <dialog aria-label="Image">
-    <form method="dialog"><button aria-label="Fermer l’image"></button></form>
+    <form method="dialog"><button aria-label="Close the image"></button></form>
     <div><img alt="" /></div>
   </dialog>
 </Section>
@@ -67,7 +67,7 @@ const day = new Intl.DateTimeFormat(text.locale, { dateStyle: 'long', timeZone: 
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'zoom';
-    button.setAttribute('aria-label', 'Agrandir l’image');
+    button.setAttribute('aria-label', 'Enlarge the image');
     img.replaceWith(button);
     button.append(img);
     button.addEventListener('click', () => {

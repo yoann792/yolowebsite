@@ -76,7 +76,7 @@ export function createWinamp(
       });
       if (closed) player.close();
     },
-    () => (element.querySelector('[data-hint]')!.textContent = 'Winamp n’a pas pu démarrer. Recharge la page.'),
+    () => (element.querySelector('[data-hint]')!.textContent = 'Winamp could not start. Reload the page.'),
   );
 
   /** Keeps a move from taking the whole player where it cannot be caught again. */

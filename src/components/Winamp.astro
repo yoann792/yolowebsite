@@ -8,20 +8,20 @@ import { skins } from '../winamp/skins';
   <div class="sheet">
     <div class="card" data-card>
       <Window title="My music" compact>
-        <p class="about" lang="en">
+        <p class="about">
           My monthly playlists, saved over the years. I find that music helps us remember the moments of our lives. Pick a
           month and travel back in time with me.
         </p>
         <div class="spotify"><div data-spotify></div></div>
-        <p data-hint role="status">Winamp démarre…</p>
+        <p data-hint role="status">Winamp is starting…</p>
         <div class="controls">
           <select data-skins aria-label="Skin">
-            <option value="">Skin : Winamp classique</option>
+            <option value="">Skin: classic Winamp</option>
             {skins.map(({ name }) => <option value={name}>{name}</option>)}
-            <option value="file">Ouvrir un skin (.wsz)…</option>
+            <option value="file">Open a skin (.wsz)…</option>
           </select>
           <input data-skin-file type="file" accept=".wsz,.zip" hidden />
-          <button type="button" data-fullscreen>Plein écran</button>
+          <button type="button" data-fullscreen>Full screen</button>
         </div>
       </Window>
     </div>

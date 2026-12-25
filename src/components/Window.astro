@@ -18,9 +18,9 @@ const { title, status, back = '/', zoom, compact, frame } = Astro.props;
 
 <section class:list={['window', { compact }]}>
   <div class="title-bar">
-    <a class="close" href={back} aria-label="Fermer la fenêtre"></a>
+    <a class="close" href={back} aria-label="Close the window"></a>
     <h1>{title}</h1>
-    {zoom && <button class="zoom" type="button" data-zoom aria-label="Plein écran" />}
+    {zoom && <button class="zoom" type="button" data-zoom aria-label="Full screen" />}
   </div>
   {status && <p class="status">{status}</p>}
   {

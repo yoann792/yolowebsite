@@ -5,23 +5,23 @@ import me from '../assets/icons/me.png';
 
 <header>
   <details name="menu">
-    <summary aria-label="Menu principal"><img src={me.src} width="16" height="16" alt="" /></summary>
+    <summary aria-label="Main menu"><img src={me.src} width="16" height="16" alt="" /></summary>
     <ul>
-      <li><a href="/?jouer">Rejouer à YOLO-MAN</a></li>
+      <li><a href="/?play">Play YOLO-MAN again</a></li>
     </ul>
   </details>
   <details name="menu">
-    <summary>Aller</summary>
+    <summary>Go</summary>
     <ul>
-      <li><a href="/">Bureau</a></li>
+      <li><a href="/">Desktop</a></li>
       <li class="separator" role="separator"></li>
       {SECTIONS.map(({ slug, name }) => <li><a href={`/${slug}/`}>{name}</a></li>)}
     </ul>
   </details>
   <details name="menu">
-    <summary>Présentation</summary>
+    <summary>View</summary>
     <ul>
-      <li><button type="button" data-tidy>Ranger les icônes</button></li>
+      <li><button type="button" data-tidy>Clean up icons</button></li>
     </ul>
   </details>
   <time data-clock></time>
@@ -143,7 +143,7 @@ import me from '../assets/icons/me.png';
 <script>
   const clock = document.querySelector<HTMLTimeElement>('[data-clock]')!;
   const tick = () => {
-    clock.textContent = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    clock.textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   };
   tick();
   setInterval(tick, 1000);

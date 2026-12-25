@@ -8,7 +8,7 @@ import Base from '../layouts/Base.astro';
   <!-- Decided before the first paint. Without JavaScript, the desktop simply shows. -->
   <script is:inline slot="head">
     try {
-      const replay = location.search === '?jouer';
+      const replay = location.search === '?play';
       if (replay) history.replaceState(null, '', '/');
       if (replay || !sessionStorage.getItem('entered')) document.documentElement.classList.add('playing');
     } catch {}
