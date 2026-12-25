@@ -86,7 +86,7 @@ This is actually where it all started. I mean my passion for tracking things. As
 
 ![](./images/005.webp)
 
-- It’s funny how I lost weight during lockdowns while most people gained weight. Probably because I lost my appetite since I wasn’t moving a lot. I also have a tendency to lose weight around the end of the year and gain weight during summers. 🤷‍♀️
+- It’s funny how I lost weight during some of the lockdowns while most people gained weight. Probably because I lost my appetite since I wasn’t moving a lot. I also have a tendency to lose weight around the end of the year and gain weight during summers. 🤷‍♀️
 - At the beginning of the year I was around 58 kilograms: 👇
 
 ![](./images/006.webp)
