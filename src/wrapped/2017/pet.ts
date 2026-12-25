@@ -30,6 +30,8 @@ function pet(dots: Dots, x: number, y: number, step: number, mood: Mood = 'awake
 }
 const TIE = ['##', '##', ' #', '##', '##'];
 
+const SOFA = [' ##                          ## ', '####                        ####', '####                        ####', '################################', '#..............................#', '################################', ' ##                          ## ', ' ##                          ## ', ' ##                          ## ', ' ##                          ## ', ' ##                          ## '];
+const HOUSE = ['    #    ', '   ###   ', '  #####  ', ' ####### ', '#########', ' #.#.#.# ', ' ####### ', ' ###.### ', ' ###.### '];
 const EIFFEL = ['   #   ', '   #   ', '   #   ', '  ###  ', '  # #  ', '  # #  ', '  ###  ', ' #   # ', ' ##### ', ' #   # ', '#     #', '#     #'];
 const BASIL = ['     #     ', '    ###    ', ' #  ###  # ', '### ### ###', '### ### ###', ' #  # #  # ', '### ### ###', '# # # # # #', '# ### ### #', '#  #   #  #', '#  #   #  #', '###########'];
 const TREE = ['  #  ', ' ### ', ' ### ', '#####', '#####', '  #  '];
@@ -63,6 +65,38 @@ export const LIVES: Record<string, (dots: Dots, moment: Moment) => void> = {
     for (let i = 0; i < 4; i++) dots.sprite(TREE, 52 + i * 21 - share * 110, 22);
     dots.sprite(BASIL, 28 + (1 - share) * 90, 16);
     pet(dots, 4, 14 + (step & 1 ? 0 : 1), step, share === 1 ? 'happy' : 'awake');
+  },
+
+  quality(dots, { at, time, button, since }) {
+    // A day, then its night. The buttons choose the day; without them, the scroll does.
+    const day = since < 6 && button >= 0 ? button : at < 0.95 ? 0 : at < 1.7 ? 1 : 2;
+    const share = since < 6 && button >= 0 ? clamp(since / 3) : ramp(at, [0, 0.95, 1.7][day], [0.65, 1.35, 2.1][day]);
+    const beat = Math.floor(time * [1.5, 3, 6][day]);
+    if (share < 0.55) {
+      dots.center(['5,000', '11,000', '20,000'][day], 1);
+      if (day === 0) {
+        // On the sofa
+        dots.sprite(SOFA, 4, 17);
+        pet(dots, 13, 12, 0);
+      } else {
+        const way = time * [0, 9, 22][day];
+        for (let i = 0; i < 3; i++) dots.sprite(day === 1 ? HOUSE : TREE, ((i * 17 - way) % 51 + 51) % 51 - 9, day === 1 ? 19 : 22);
+        pet(dots, 13, 14 + (beat & 1), beat);
+      }
+      dots.rect(0, 28, 40, 1);
+      return;
+    }
+    const bad = day === 1;
+    dots.center(bad ? 'BAD NIGHT' : 'GOOD NIGHT', 1);
+    dots.sprite(bad ? BODY : ASLEEP, 12 + (bad ? (Math.floor(time * 4) & 1) * 2 - 1 : 0), 12);
+    dots.rect(2, 20, 36, 7, 0);
+    dots.rect(2, 20, 36, 1);
+    dots.rect(2, 14, 1, 14);
+    dots.rect(37, 17, 1, 11);
+    for (let i = 0; i < 36; i++) if (i % 4 < 2) dots.rect(2 + i, 22 + (i % 8 < 4 ? 0 : 2), 1, 2);
+    dots.rect(2, 26, 36, 1);
+    if (bad) dots.text('!', 32, 8);
+    else for (let i = 0; i < 3; i++) dots.text('Z', 27 + i * 4, 11 - i * 2 - (Math.floor(time * 2) & 1));
   },
 
   gym(dots, { at, time, button, since }) {

@@ -93,7 +93,7 @@ function props(track: Track) {
   const spot = (scene: string, stop: number, ahead = 11) => starts[scene] + stop * PACE + ahead;
 
   // The forest, away from the places where something is shown
-  const busy = (z: number) => (z > starts.travel - 6 && z < starts.night + 10) || (z > starts.podcasts && z < starts.podcasts + 46);
+  const busy = (z: number) => (z > starts.travel - 6 && z < starts.night + 10) || (z > starts.podcasts && z < starts.podcasts + 46) || (z > starts.money && z < starts.house - 4);
   for (let z = -8, i = 0; z < track.length + 80; z += 1.9, i++) {
     if (busy(z)) continue;
     const side = i % 2 ? 1 : -1;
@@ -147,6 +147,94 @@ function props(track: Track) {
   sign(mesh, track, 6.3, roads, ['VILNIUS', '2021'], '#1f9c62', 1.35);
   sign(mesh, track, -6.8, roads + 13, ['TALLINN', '2020'], '#2f7de0', 1.35);
   sign(mesh, track, 6.5, roads + 26, ['MOSCOW', '2019'], '#e8443a', 1.35);
+
+  // A scale, the lunch that was missed, and a yoga mat
+  const scale = spot('body', 0.65);
+  mesh.at(5.9, height(track, 5.9, scale) + 0.2, scale, 1.5, 0.35, -0.5);
+  mesh.box(0, 0, 0, 3.2, 0.4, 3.2, '#ff7ab0', 0.96, '#ff9cc4');
+  mesh.lathe(0, 0.4, 0.75, [[0.95, 0], [0.85, 0.12], [0, 0.13]], '#ffffff', 12);
+  mesh.glow = 1;
+  mesh.box(0.12, 0.54, 0.85, 0.1, 0.03, 0.75, '#e8443a');
+  mesh.glow = 0;
+  for (let k = 0; k < 4; k++) mesh.box(0, 0.4, -0.35 - k * 0.3, 2.6, 0.05, 0.12, '#d8588e');
+  const lunch = scale + 8;
+  mesh.at(-6.9, height(track, -6.9, lunch) + 0.4, lunch, 1.35, 0.5);
+  for (const [y, tall, wide, color] of [[0, 0.55, 3.2, '#e3a857'], [0.55, 0.18, 3.5, '#5cb85c'], [0.73, 0.2, 3.1, '#ffd23f'], [0.93, 0.26, 3.2, '#ff8a7a'], [1.19, 0.16, 3.4, '#e8443a'], [1.35, 0.7, 3.2, '#e3a857']] as const) mesh.box(0, y, 0, wide, tall, wide * 0.6, color, y > 1.3 ? 0.82 : 1);
+  mesh.box(0.7, 2, 0, 0.07, 1.1, 0.07, '#7b4d2c');
+  mesh.ball(0.7, 2.6, 0, 0.26, '#2fae6b');
+  sign(mesh, track, -7.2, lunch + 4, ['LUNCH'], '#e8443a', 1.25);
+  const mat = spot('body', 1.85);
+  mesh.at(6.4, height(track, 6.4, mat) + 0.15, mat, 1.35, 0.45);
+  mesh.box(0, 0, 0, 2.6, 0.12, 5, '#9a55d6');
+  mesh.at(6.4, height(track, 6.4, mat) + 0.32, mat, 1.45, 0.75);
+  // The tree: one leg up, hands together
+  mesh.box(0.1, 0, 0, 0.32, 1.35, 0.34, '#2f55c4');
+  mesh.box(-0.42, 0.75, 0, 0.9, 0.3, 0.32, '#2f55c4');
+  mesh.box(0, 1.35, 0, 0.8, 1, 0.45, '#ff7a1f', 1.1);
+  for (const side of [-1, 1]) {
+    mesh.box(side * 0.52, 2.1, 0, 0.22, 0.8, 0.22, '#ff7a1f');
+    mesh.box(side * 0.3, 2.85, 0, 0.5, 0.2, 0.2, '#f0b890');
+  }
+  mesh.box(0, 2.95, 0, 0.22, 0.45, 0.2, '#f0b890');
+  mesh.box(0, 2.38, 0, 0.44, 0.5, 0.44, '#f0b890');
+  mesh.box(0, 2.72, 0, 0.5, 0.18, 0.5, '#23283a');
+
+  // The money: a pig, four towers of coins, a rocket and a car in ruins
+  const bank = spot('money', 0.65);
+  mesh.at(6.6, height(track, 6.6, bank) + 1, bank, 1.5, -0.7);
+  mesh.ball(0, 1, 0, 1.35, '#ff9cc4', 10, 7);
+  mesh.lathe(0, 0.95, -1.5, [[0.5, -0.4], [0.5, 0.4]], '#ff7ab0', 8);
+  mesh.box(0, 0.75, -1.45, 0.75, 0.55, 0.6, '#ff7ab0');
+  for (const side of [-1, 1]) {
+    mesh.box(side * 0.18, 0.92, -1.78, 0.14, 0.2, 0.06, '#8a2f55');
+    mesh.box(side * 0.5, 1.35, -1.12, 0.17, 0.22, 0.14, '#23283a');
+    mesh.tri([side * 0.35, 2, -0.7], [side * 0.8, 2.7, -0.75], [side * 0.95, 1.8, -0.6], '#ff7ab0');
+    mesh.tri([side * 0.95, 1.8, -0.6], [side * 0.8, 2.7, -0.75], [side * 0.35, 2, -0.7], '#ff7ab0');
+    for (const deep of [-0.7, 0.7]) mesh.box(side * 0.65, -0.75, deep, 0.45, 0.8, 0.45, '#ff7ab0');
+  }
+  mesh.box(0, 2.28, 0, 0.18, 0.1, 0.8, '#8a2f55');
+  mesh.lathe(0, 3.2, 0, [[0, -0.06], [0.62, -0.05], [0.62, 0.05], [0, 0.06]], '#ffc22e', 10);
+  sign(mesh, track, -7, bank + 7, ['RENT', '15500'], '#4a5268', 1.35);
+
+  const vault = spot('money', 1.75);
+  const towers = [['CRYPTO', 143983, '#ffb02e'], ['STOCKS', 72979, '#ffc84d'], ['STARTUP', 20969, '#ffb02e'], ['ART', 6995, '#ffc84d']] as const;
+  towers.forEach(([name, value, color], i) => {
+    const [x, z] = [i % 2 ? -7.2 : 6.9, vault + i * 4.5];
+    const coins = Math.max(1, Math.round(value / 5000));
+    const base = height(track, x, z) - 0.2;
+    for (let k = 0; k < coins; k++) {
+      mesh.at(x + (hash(k + i * 9) - 0.5) * 0.24, base + k * 0.36, z + (hash(k + 50) - 0.5) * 0.24, 1);
+      mesh.lathe(0, 0, 0, [[1.55, 0], [1.55, 0.29], [0, 0.3, '#ffe27a']], k % 2 ? color : '#e8951f', 11);
+    }
+    mesh.at(x - Math.sign(x) * 0.6, base, z - 2, 1.05, x > 0 ? 0.25 : -0.25);
+    mesh.box(0, 0.35, 0, name.length * 0.5 + 0.3, 1, 0.14, '#1b2560');
+    mesh.glow = 1;
+    mesh.text(name, 0, 0.55, -0.1, 0.12, '#ffffff', 0);
+    mesh.glow = 0;
+  });
+
+  const pad = spot('money', 3.05);
+  mesh.at(6.6, height(track, 6.6, pad) - 0.2, pad, 1.3);
+  mesh.lathe(0, 0, 0, [[2.2, 0], [2, 0.5], [0, 0.52]], '#8c95a8', 8);
+  sign(mesh, track, -7, pad + 5, ['200', 'TO 10000'], '#9a55d6', 1.25);
+
+  const wreck = spot('money', 4.2);
+  mesh.at(6.5, height(track, 6.5, wreck) - 0.1, wreck, 1.5, 0.2);
+  mesh.lathe(0, 0, 0, [[3.4, 0], [3.2, 0.9], [0, 0.92]], '#ffffff', 10);
+  mesh.at(6.5, height(track, 6.5, wreck) + 1.75, wreck, 1.5, -0.95);
+  mesh.box(0, 0.1, 0, 2, 0.6, 4.6, '#a3adba', 0.94);
+  mesh.box(0, 0.7, 0.35, 1.8, 0.62, 2.1, '#4b5666', 0.72);
+  for (const side of [-1, 1]) {
+    // The doors open like wings.
+    mesh.quad([side * 0.62, 1.32, -0.5], [side * 1.9, 2.15, -0.6], [side * 1.9, 2.15, 0.9], [side * 0.62, 1.32, 1], '#dfe4ea');
+    mesh.quad([side * 0.62, 1.32, 1], [side * 1.9, 2.15, 0.9], [side * 1.9, 2.15, -0.6], [side * 0.62, 1.32, -0.5], '#dfe4ea');
+    for (const deep of [-1.45, 1.45]) mesh.box(side * 0.92, -0.25, deep, 0.35, 0.8, 0.8, '#23283a', 0.8);
+  }
+  // Crystals grow where the metal is gone.
+  for (let k = 0; k < 16; k++) {
+    const [x, z] = [(hash(k + 3) - 0.5) * 1.9, (hash(k + 33) - 0.5) * 4.3];
+    mesh.lathe(x, Math.abs(z - 0.35) < 1 ? 1.2 : 0.62, z, [[0.17, 0], [0.13, 0.25], [0, 0.45 + hash(k) * 0.35]], k % 3 ? '#bfe9ff' : '#f0dcff', 4);
+  }
 
   // One book, and those that wait
   const shelf = spot('book', 0.7);

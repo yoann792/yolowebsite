@@ -688,7 +688,239 @@ const guests: Draw = (stage) => {
   }
 };
 
+const body: Draw = (stage) => {
+  const { at: here, time, beat, colors, c } = stage;
+  const { round, tube, shape, box, at, word } = tools(stage);
+  const second = smooth(clamp((here - 1) / 0.35));
+  if (second < 1) {
+    // A dial that stops where it should
+    c.globalAlpha = 1 - second;
+    const settle = smooth(clamp((here + 0.2) / 0.75));
+    const kilos = mix(56, 62.5, settle) + Math.sin(time * 9) * (1 - settle) * 1.2;
+    const angle = (kg: number) => -Math.PI / 2 + ((kg - 60) / 10) * 2.1;
+    round(0, 0, 41);
+    tube(colors[2], veil(colors[0], '22'), 1.6);
+    round(0, 0, 33, angle(62), angle(63));
+    tube(colors[0], undefined, 5 + beat * 2);
+    for (let kg = 52; kg <= 68; kg++) {
+      const a = angle(kg);
+      const long = kg % 4 ? 3 : 6;
+      shape([[Math.cos(a) * 38, Math.sin(a) * 38], [Math.cos(a) * (38 - long), Math.sin(a) * (38 - long)]], false);
+      tube(colors[2], undefined, kg % 4 ? 0.7 : 1.3);
+      if (kg % 4 === 0) word(String(kg), Math.cos(a) * 26, Math.sin(a) * 26, 5.4);
+    }
+    const a = angle(kilos);
+    shape([[Math.cos(a + 1.57) * 2.4, Math.sin(a + 1.57) * 2.4], [Math.cos(a) * 34, Math.sin(a) * 34], [Math.cos(a - 1.57) * 2.4, Math.sin(a - 1.57) * 2.4]]);
+    tube(colors[1], colors[1], 1);
+    round(0, 0, 3.4);
+    tube(colors[2], '#0b1622', 1);
+    box(0, 22, 30, 12, 3);
+    tube(colors[2], '#0b1622', 1);
+    word(kilos.toFixed(1), 0, 22.6, 9, colors[0]);
+  }
+  if (second > 0) {
+    // Pull-ups, until the elbow hurts
+    c.globalAlpha = second;
+    const hurt = smooth(clamp((here - 1.7) / 0.3));
+    const up = (0.5 - 0.5 * Math.cos(time * 2.6)) * (1 - hurt * 0.85);
+    const y = mix(6, -17, up);
+    shape([[-46, -36], [46, -36]], false);
+    tube(colors[2], undefined, 3);
+    for (const side of [-1, 1]) {
+      const elbow: Spot = [side * mix(19, 27, up), mix(-19, -13, up)];
+      shape([[side * 18, -36], elbow, [side * 9, y + 6]], false);
+      tube(colors[2], undefined, 5.6);
+      shape([[side * 18, -36], elbow, [side * 9, y + 6]], false);
+      tube('#ffcfa6', undefined, 3.8);
+      shape([[side * 4, y + 28], [side * 6, y + 39], [side * 4 - 3, y + 48]], false);
+      tube(colors[2], undefined, 6);
+      shape([[side * 4, y + 28], [side * 6, y + 39], [side * 4 - 3, y + 48]], false);
+      tube('#1f49b8', undefined, 4.2);
+      if (side > 0) {
+        for (let i = 0; i < 3; i++) {
+          round(elbow[0], elbow[1], 4 + i * 5 + beat * 3);
+          c.globalAlpha = second * hurt * (1 - i * 0.3);
+          tube(colors[1], undefined, 1.8);
+        }
+        c.globalAlpha = second;
+      }
+    }
+    box(0, y + 17, 20, 25, 6);
+    tube(colors[2], colors[0], 1.2);
+    round(0, y - 5, 8.4);
+    tube(colors[2], '#ffcfa6', 1.2);
+    shape([[-8.6, y - 6], [-6, y - 13], [6, y - 13], [8.6, y - 6]]);
+    tube(colors[2], '#e8352b', 1);
+    round(0, y - 15, 2.2);
+    tube(colors[2], '#fff', 0.7);
+    at(0, 0, 1, 0, () => {
+      for (const side of [-1, 1]) {
+        round(side * 3, y - 3.6, hurt > 0.5 ? 0.6 : 0.9);
+        tube('#14081c', '#14081c', 0.5);
+      }
+      round(0, hurt > 0.5 ? y + 2.6 : y - 1.4, 2.4, hurt > 0.5 ? Math.PI * 1.15 : Math.PI * 0.15, hurt > 0.5 ? Math.PI * 1.85 : Math.PI * 0.85);
+      tube('#14081c', undefined, 0.8);
+    });
+  }
+  c.globalAlpha = 1;
+};
+
+const SPENT: [string, number][] = [['RENT', 15950], ['BILLS', 6744], ['FOOD OUT', 3334], ['CLOTHES', 1100], ['GROCERY', 1050], ['BARS', 888]];
+const budget: Draw = (stage) => {
+  const { at: here, time, beat, bands, colors, c } = stage;
+  const { round, tube, shape, box, at, word } = tools(stage);
+  const second = smooth(clamp((here - 1) / 0.35));
+  if (second < 1) {
+    // An equalizer: one light for 600 euros
+    c.globalAlpha = 1 - second;
+    box(0, 0, 100, 92, 4);
+    tube(colors[2], '#0a141fcc', 1.2);
+    SPENT.forEach(([name, value], i) => {
+      const x = -41 + i * 16.4;
+      const grown = smooth(clamp((here + 0.25 - i * 0.05) / 0.5));
+      const lights = (value / 600) * grown;
+      for (let k = 0; k < 27; k++) {
+        const on = clamp(lights - k);
+        const top = k >= Math.floor(lights) - 1;
+        box(x, 33 - k * 2.45, 12, 1.7, 0.3);
+        c.fillStyle = on > 0 ? (k > 17 ? '#ff4b3e' : k > 9 ? '#ffd93d' : colors[0]) : '#ffffff12';
+        c.globalAlpha = (1 - second) * (on > 0 ? (top ? 0.55 + 0.45 * (bands[i * 2] ?? 0) + beat * 0.2 : 1) * Math.max(0.35, on) : 1);
+        c.fill();
+      }
+      c.globalAlpha = 1 - second;
+      word(name, x, 40, name.length > 6 ? 2.7 : 3.3);
+      word(Math.round(value * grown).toLocaleString('en-US'), x, 33 - Math.max(1, lights) * 2.45 - 2.4, 3.9, '#fff');
+    });
+  }
+  if (second > 0) {
+    // The building, and the flat that leaves it
+    c.globalAlpha = second;
+    const gone = smooth(clamp((here - 1.45) / 0.45));
+    shape([[-34, -18], [0, -40], [34, -18]]);
+    tube(colors[2], '#d8593a', 1.4);
+    box(0, 13, 60, 62, 0);
+    tube(colors[2], '#5b2c1e', 1.4);
+    for (let i = 0; i < 6; i++) {
+      const [x, y] = [i % 2 ? 14 : -14, -6 + Math.floor(i / 2) * 20];
+      const sold = i === 1;
+      if (sold) {
+        box(x, y, 21, 15, 0);
+        tube(colors[1], '#0a141f', 1);
+      }
+      at(x + (sold ? gone * 17 : 0), y - (sold ? gone * 13 : 0), sold ? 1 + gone * 0.35 : 1, sold ? gone * 0.16 : 0, () => {
+        box(0, 0, 21, 15, 0.6);
+        tube(colors[2], sold ? colors[0] : '#ffd98a', sold ? 1.4 : 0.9);
+        shape([[0, -7.5], [0, 7.5]], false);
+        tube('#5b2c1e', undefined, 1);
+        shape([[-10.5, 0], [10.5, 0]], false);
+        tube('#5b2c1e', undefined, 1);
+        if (sold && gone > 0.4) {
+          box(0, 0, 20, 7.6, 1);
+          tube('#fff', '#e8352b', 0.9);
+          word('SOLD', 0, 0.4, 5.6, '#fff');
+        }
+      });
+    }
+    for (let i = 0; i < 9; i++) {
+      const t = (time * 0.35 + noise(i)) % 1;
+      c.globalAlpha = second * gone * (1 - t);
+      at(26 + (noise(i + 4) - 0.5) * 34, -20 - t * 28, 1, 0, () => {
+        c.scale(Math.cos(time * 4 + i), 1);
+        round(0, 0, 3.6);
+        tube(colors[2], '#ffd93d', 0.7);
+      });
+    }
+  }
+  c.globalAlpha = 1;
+};
+
+const drop: Draw = (stage) => {
+  const { at: here, time, beat, colors, c } = stage;
+  const { round, tube, shape, box, at, word } = tools(stage);
+  const second = smooth(clamp((here - 1) / 0.35));
+  if (second < 1) {
+    // The level falls with the scroll, to the scale.
+    c.globalAlpha = 1 - second;
+    const fall = smooth(clamp((here + 0.1) / 0.7));
+    const value = mix(245000, 197775, fall);
+    const high = (euros: number) => 40 - (euros / 245000) * 76;
+    for (let i = 0; i < 5; i++) {
+      shape([[-48, high(i * 61250)], [48, high(i * 61250)]], false);
+      tube(veil(colors[2], '44'), undefined, 0.5);
+    }
+    box(-27, (high(245000) + 40) / 2, 26, 40 - high(245000), 1);
+    c.setLineDash([2.4, 2]);
+    tube(colors[2], veil(colors[1], '30'), 1);
+    c.setLineDash([]);
+    word('2021', -27, 45, 5);
+    word('245,000', -27, high(245000) - 4, 5.4);
+    const top = high(value) + (fall > 0.95 ? beat * 0.8 : 0);
+    box(20, (top + 40) / 2, 34, 40 - top, 1);
+    tube(colors[2], veil(colors[0], 'cc'), 1.4);
+    word('2022', 20, 45, 5);
+    word(Math.round(value).toLocaleString('en-US'), 20, top + 9, 7.4, '#fff');
+    word(`-${Math.round((1 - value / 245000) * 100)}%`, 20, (top + 50) / 2, 11, '#fff');
+    for (let i = 0; i < 12; i++) {
+      const t = (time * 0.9 + noise(i)) % 1;
+      const x = 5 + noise(i + 8) * 30;
+      c.globalAlpha = (1 - second) * (1 - t) * 0.8;
+      shape([[x, top - 26 + t * 24], [x, top - 20 + t * 24]], false);
+      tube(colors[0], undefined, 1.1);
+    }
+  }
+  if (second > 0) {
+    // A door of steel, and the coins behind it
+    c.globalAlpha = second;
+    const shut = smooth(clamp((here - 1.25) / 0.55));
+    box(0, 0, 88, 84, 6);
+    tube(colors[2], '#141a33', 1.6);
+    round(0, 0, 34);
+    tube(colors[2], '#05070f', 1.4);
+    c.save();
+    round(0, 0, 33);
+    c.clip();
+    for (let i = 0; i < 26; i++) {
+      const row = Math.floor(i / 7);
+      const [x, y] = [-26 + (i % 7) * 8.7 + (row % 2) * 4, 27 - row * 8.4 + Math.sin(time * 2 + i) * 0.4];
+      round(x, y, 5);
+      tube('#fff3c0', i % 3 ? '#ffb02e' : '#8f9bff', 0.8);
+      word(i % 3 ? 'B' : 'E', x, y + 0.4, 5, '#2a1800');
+    }
+    c.restore();
+    // It turns on its hinge.
+    at(-34, 0, 1, 0, () => {
+      c.scale(Math.max(0.05, mix(0.16, 1, shut)), 1);
+      round(34, 0, 33);
+      tube(colors[2], '#3b4470', 1.6);
+      round(34, 0, 26);
+      tube(colors[1], undefined, 1.2);
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * TAU;
+        round(34 + Math.cos(a) * 29.5, Math.sin(a) * 29.5, 1.5);
+        tube(colors[2], '#141a33', 0.6);
+      }
+      at(34, 0, 1, shut * 5 + time * 0.1, () => {
+        for (let i = 0; i < 5; i++) {
+          const a = (i / 5) * TAU;
+          shape([[0, 0], [Math.cos(a) * 17, Math.sin(a) * 17]], false);
+          tube(colors[2], undefined, 2.6);
+          round(Math.cos(a) * 18, Math.sin(a) * 18, 2.6);
+          tube(colors[2], colors[0], 0.8);
+        }
+        round(0, 0, 6);
+        tube(colors[2], '#141a33', 1.2);
+      });
+    });
+    if (shut > 0.97) {
+      round(0, 0, 37 + beat * 4);
+      c.globalAlpha = second * (0.2 + beat * 0.8);
+      tube(colors[0], undefined, 1.6);
+    }
+  }
+  c.globalAlpha = 1;
+};
+
 const cover: Draw = (stage) => ring(stage, 41, 10);
 const end: Draw = (stage) => ring(stage, 41, 10);
 
-export const drawings: Record<string, Draw> = { cover, back, salary, crowd, heel, kyiv, sleep, inbox, silence, screen, lana, toys, guests, end };
+export const drawings: Record<string, Draw> = { cover, back, salary, crowd, heel, kyiv, sleep, inbox, silence, screen, lana, toys, guests, body, budget, drop, end };

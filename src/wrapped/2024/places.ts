@@ -23,6 +23,7 @@ export const places: Record<string, Place> = {
   years: { ...SUNSET, sun: 0.36 },
   godfather: { sky: ['#3a5ad8', '#ff9ac8', '#ffe0b0'], ground: ['#2f8a6a', '#a8d88a'], line: '#ffffff', sun: 0.6, star: '#fff3b8', night: 0, plants: ['palm', 'cypress'], horizon: 'hills' },
   run: { sky: ['#ff5a2e', '#ff9a3d', '#ffe08a'], ground: ['#8a3a4a', '#ffb06a'], line: '#ffe14a', sun: 0.5, star: '#fff6c8', night: 0.1, plants: ['cactus', 'arrow'], horizon: 'hills' },
+  body: { sky: ['#1f6ad8', '#6ad0e8', '#fff3b0'], ground: ['#c88a5a', '#ffdf9a'], line: '#ffffff', sun: 0.66, star: '#fffbd0', night: 0, plants: ['palm', 'arrow'], horizon: 'sea' },
   york: { sky: ['#1a1a5a', '#6a3fb0', '#ff8a8a'], ground: ['#1a1440', '#4a3078'], line: '#ffd84a', sun: 0.16, star: '#ffb04a', night: 0.7, plants: ['lamp', 'tower'], horizon: 'york' },
   sleep: { ...NIGHT, plants: ['pine'], horizon: 'hills', line: '#8f7bff' },
   screens: NIGHT,
@@ -31,6 +32,8 @@ export const places: Record<string, Place> = {
   music: { ...NIGHT, sky: ['#12042a', '#5a0f70', '#ff2f8f'], line: '#ff3fa4', plants: ['palm', 'lamp'], sun: 0.5, star: '#ff5fc4' },
   safe: { sky: ['#0a1440', '#2a3a90', '#8a7ae0'], ground: ['#101436', '#3a3a80'], line: '#ffd84a', sun: 0.8, star: '#fff3c0', night: 0.8, plants: ['lamp', 'arrow'], horizon: 'city' },
   snowball: { sky: ['#4a8ae0', '#a8d8ff', '#ffffff'], ground: ['#c8dcf6', '#ffffff'], line: '#4a8ae0', sun: 0.6, star: '#ffffff', night: 0, plants: ['pine'], horizon: 'peaks' },
+  budget: { sky: ['#5a2a8a', '#ff6a5a', '#ffd98a'], ground: ['#7a3a4a', '#e8905a'], line: '#ffd84a', sun: 0.34, star: '#fff0a8', night: 0.15, plants: ['cactus', 'arrow'], horizon: 'hills' },
+  worth: { sky: ['#1a0a2e', '#8a3a1f', '#ffc23d'], ground: ['#2a1420', '#8a5020'], line: '#ffd84a', sun: 0.3, star: '#fff0a0', night: 0.55, plants: ['palm', 'tower'], horizon: 'city' },
   aix: { sky: ['#2a7ae0', '#8ad0ff', '#fff0c8'], ground: ['#7a5ab8', '#c8a0e8'], line: '#ffffff', sun: 0.72, star: '#fff6b0', night: 0, plants: ['cypress'], horizon: 'aix' },
   end: { ...SUNSET, sky: ['#2a1a6a', '#ff5a8a', '#ffd06a'], sun: 0.2 },
 };

@@ -6,6 +6,9 @@ import { Page, Tube } from './videotex';
 /** The services of the menu, by their number */
 const NUMBERS = ['money', 'friends', 'marathon', 'weather', 'sleep', 'muscles', 'bill', 'tv', 'top', 'curtain'];
 
+/** Pages that follow another one, in the same service */
+const FOLLOWS: Record<string, string> = { scale: 'muscles', dna: 'muscles', budget: 'money', stocks: 'money' };
+
 export function createLook(root: HTMLElement, reduced: boolean): Look {
   const machine = root.querySelector<HTMLElement>('[data-machine]')!;
   const canvas = root.querySelector<HTMLCanvasElement>('[data-tube]')!;
@@ -79,7 +82,7 @@ export function createLook(root: HTMLElement, reduced: boolean): Look {
       const name = names.findLast((scene) => at(scene) >= -0.42) ?? names[0];
       if (name !== current) {
         current = name;
-        for (const button of root.querySelectorAll<HTMLElement>('[data-key]')) button.classList.toggle('lit', NUMBERS[Number(button.dataset.key)] === name);
+        for (const button of root.querySelectorAll<HTMLElement>('[data-key]')) button.classList.toggle('lit', NUMBERS[Number(button.dataset.key)] === (FOLLOWS[name] ?? name));
       }
       SERVICES[name](page, { at: Math.max(0, at(name)), time: reduced ? 0.2 : time });
       const received = tube.receive(page, reduced ? Infinity : Math.max(4, Math.round(1500 * delta)));

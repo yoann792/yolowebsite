@@ -6,7 +6,7 @@ import { buildWorld, FLIGHT, hash, height, line, PACE, RAMP, type Track } from '
 /** The hour of each scene: the sky, the light, and where the slope turns */
 const HOURS: Record<string, [sky: string, light: string, bend: number]> = {
   cover: ['#8fc4ff', '#ffffff', 0], leap: ['#8fc4ff', '#ffffff', 0.0016], words: ['#a9d3ff', '#ffffff', -0.0022], crash: ['#c6cfe0', '#d3dbee', 0.0012],
-  steps: ['#8fd0ff', '#ffffff', 0.0026], book: ['#ffd6a0', '#fff0dc', -0.0018], travel: ['#ffb36b', '#ffe7c4', 0.0016], night: ['#241a4d', '#8f8fd6', -0.0014],
+  steps: ['#8fd0ff', '#ffffff', 0.0026], body: ['#ffe9a8', '#fffaf0', 0.0014], money: ['#ffd98a', '#fff4d8', 0.0018], book: ['#ffd6a0', '#fff0dc', -0.0018], travel: ['#ffb36b', '#ffe7c4', 0.0016], night: ['#241a4d', '#8f8fd6', -0.0014],
   podcasts: ['#ff9ec4', '#ffe4f0', 0.002], house: ['#8fdcf0', '#ffffff', -0.0016], end: ['#ffcf5c', '#fff3d2', 0],
 };
 const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as Point;
@@ -217,6 +217,27 @@ export function createLook(root: HTMLElement, reduced: boolean): Look {
         live.glow = 2;
         live.at(-13, 17, z + 50, 1);
         live.ball(0, 0, 0, 4.2, '#fff3b8', 10, 7);
+        live.glow = 0;
+      }
+      // The rocket of the token takes off when the rider passes.
+      if (at('money') > 1.2 && at('money') < 4.6) {
+        const pad = starts.money + 3.05 * PACE + 11;
+        const up = clamp((at('money') - 3.15) / 0.9);
+        const base = height(track, 6.6, pad) + 0.6 + up * up * 40;
+        const shake = up > 0 && up < 0.3 ? Math.sin(now * 50) * 0.06 : 0;
+        live.at(6.6 + shake, base, pad, 1.35, now * 0.5);
+        live.lathe(0, 0.7, 0, [[0.55, 0], [0.95, 1.1], [0.95, 2.6], [0.62, 3.7, '#e8443a'], [0, 4.8, '#e8443a']], '#ffffff', 9);
+        for (let k = 0; k < 4; k++) {
+          const a = (k * Math.PI) / 2;
+          live.box(Math.cos(a) * 1.05, 0.1, Math.sin(a) * 1.05, k % 2 ? 0.16 : 0.8, 1.7, k % 2 ? 0.8 : 0.16, '#e8443a', 0.5);
+        }
+        live.glow = 1;
+        live.ball(0, 2.8, 0, 1.02, '#7fe8ff', 8, 3);
+        for (let k = 0; k < 9; k++) {
+          const t = (now * 2.2 + k / 9) % 1;
+          live.at(6.6 + (hash(k) - 0.5) * (0.6 + t * 1.6), base + 0.5 - t * (1.6 + up * 5), pad + (hash(k + 9) - 0.5) * (0.6 + t * 1.6), (1 - t) * (0.5 + up), now * 5 + k);
+          live.box(0, -0.5, 0, 1, 1, 1, ['#ffffff', '#ffe27a', '#ff8a3a'][k % 3]);
+        }
         live.glow = 0;
       }
       // Snow in the air, thrown by the board too

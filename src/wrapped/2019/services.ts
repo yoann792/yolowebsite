@@ -59,6 +59,15 @@ const SAD = ['..333333..', '.33333333.', '3330330333', '3330330333', '3333333333
 
 const ROCKET = ['....7....', '....7....', '...777...', '...777...', '...000...', '...777...', '...777...', '...777...', '..77777..', '..70707..', '..77777..', '..77777..', '..77777..', '..77777..', '..00000..', '..77777..', '.7777777.', '.7771777.', '777717777', '7.70707.7'];
 
+/** Kilos, month after month, read on the curve of the scale */
+const WEIGHT = [60.1, 60.2, 60.1, 59.6, 59.8, 60, 60.3, 60.5, 60.4, 59.9, 58.9, 58];
+const CHECKS = ['Macular degeneration', 'Alpha-1 antitrypsin', 'BRCA1 and BRCA2', 'Celiac disease', 'High cholesterol', 'G6PD deficiency', 'Amyloidosis', 'Hemochromatosis', 'Thrombophilia', 'Alzheimer', 'Polyposis', 'Parkinson', 'Type 2 diabetes'];
+const SPENT: [name: string, sum: number, ink: number][] = [
+  ['Rent', 11802, RED], ['Bills', 7116, PINK], ['Restaurants', 3194, YELLOW], ['Groceries', 2396, GREEN], ['Travels', 1981, CYAN], ['Bars', 1592, YELLOW],
+  ['Uber, trains', 1053, CYAN], ['Going out', 681, PINK], ['Clothes', 257, WHITE], ['Haircuts', 144, WHITE], ['Books', 104, GREEN], ['Doctors', 100, RED],
+];
+const PIG = ['.....................', '....55.........55....', '....5555555555555....', '..55555555000555555..', '.5555555555555555555.', '555505555555555555555', '555555555555555555555', '555555555555555555555', '555555555555555555555', '.5555555555555555555.', '..55555555555555555..', '...555.........555...', '...555.........555...'];
+
 export const SERVICES: Record<string, (page: Page, call: Call) => void> = {
   cover(page, { time }) {
     page.clear(BLUE);
@@ -78,7 +87,7 @@ export const SERVICES: Record<string, (page: Page, call: Call) => void> = {
     page.fill(0, 0, 40, 5, YELLOW);
     page.text('MENU', 2, 1, { ink: BLACK, paper: YELLOW, tall: true, wide: true });
     page.text('A year of my life, by phone', 12, 2, { ink: BLUE, paper: YELLOW });
-    const rows = ['Friends and family', 'My second marathon', 'Weather of my walks', 'What time I go to bed', 'Muscles', 'Your phone bill', 'Tonight on TV, and books', 'The Top 5', 'Behind the Curtain', 'Money, and two trucks'];
+    const rows = ['Friends and family', 'My second marathon', 'Weather of my walks', 'What time I go to bed', 'Muscles and health', 'Your phone bill', 'Tonight on TV, and books', 'The Top 5', 'Behind the Curtain', 'My money, all of it'];
     const lit = Math.floor(time * 1.5) % rows.length;
     rows.forEach((title, i) => {
       const ink = [CYAN, YELLOW, GREEN, PINK, WHITE][i >> 1];
@@ -262,6 +271,69 @@ export const SERVICES: Record<string, (page: Page, call: Call) => void> = {
     footer(page, 'I quit Freeletics for this.', YELLOW);
   },
 
+  scale(page, { at, time }) {
+    page.clear();
+    header(page, 'THE SCALE', CYAN);
+    const share = ramp(at, 0, 0.9);
+    const x = (month: number) => 9 + (month / 11.6) * 68;
+    const y = (kilos: number) => 54 - (kilos - 57.5) * 8.5;
+    for (let kilos = 58; kilos <= 60; kilos++) {
+      page.text(String(kilos), 1, Math.floor(y(kilos) / 3), { ink: CYAN });
+      for (let i = 9; i < 78; i += 3) page.dot(i, y(kilos), BLUE);
+    }
+    const month = share * (WEIGHT.length - 1);
+    for (let i = 0; i <= month * 8; i++) {
+      const at = Math.min(WEIGHT.length - 2, Math.floor(i / 8));
+      const kilos = mix(WEIGHT[at], WEIGHT[at + 1], i / 8 - at);
+      page.block(x(i / 8), y(kilos), 1, 2, YELLOW);
+    }
+    const here = Math.min(WEIGHT.length - 2, Math.floor(month));
+    const now = mix(WEIGHT[here], WEIGHT[here + 1], month - here);
+    if (share < 1 || time % 1 < 0.6) page.disc(x(month), y(now), 2, RED, 1);
+    page.text(`${now.toFixed(1)} kg`, 1, 4, { ink: YELLOW, wide: true, tall: true });
+    page.text(share < 0.75 ? 'January to' : 'December. It is always', 18, 4, { ink: WHITE });
+    page.text(share < 0.75 ? 'December' : 'like this in winter.', 18, 5, { ink: WHITE });
+    page.fill(0, 19, 40, 4, BLUE);
+    page.lines(at < 1.2 ? 'My guess: the days are shorter, so I skip more dinners.' : 'I would like 62 or 63. The plan: the same running, and more muscle.', 1, 20, 38, { ink: YELLOW, paper: BLUE });
+    footer(page, 'Please step off the scale.', CYAN);
+  },
+
+  dna(page, { at, time }) {
+    if (at < 1.35) {
+      page.clear(BLACK);
+      header(page, '3615 ANCESTORS', PINK);
+      for (let i = 0; i < 46; i++) {
+        const turn = i * 0.24 + time * 1.4;
+        const [a, b] = [Math.sin(turn) * 11, Math.sin(turn + Math.PI) * 11];
+        if (i % 4 === 0) page.line(16 + a, 11 + i, 16 + b, 11 + i, i < 46 * ramp(at, 0, 0.8) ? (i < 23 ? BLUE : PINK) : WHITE);
+        page.block(15 + a, 11 + i, 2, 1, i < 23 ? CYAN : YELLOW);
+        page.block(15 + b, 11 + i, 2, 1, i < 23 ? CYAN : YELLOW);
+      }
+      page.text('50%', 18, 5, { ink: CYAN, wide: true, tall: true });
+      page.text('European', 18, 7, { ink: WHITE });
+      page.text('10% less than', 18, 8, { ink: WHITE });
+      page.text('in 2018', 18, 9, { ink: WHITE });
+      page.text('50%', 18, 12, { ink: YELLOW, wide: true, tall: true });
+      page.text('Western Asian and', 18, 14, { ink: WHITE });
+      page.text('North African', 18, 15, { ink: WHITE });
+      page.fill(0, 20, 40, 3, BLUE);
+      page.lines('They adjusted my results. I find that amazing.', 1, 20, 38, { ink: YELLOW, paper: BLUE });
+      footer(page, 'Same me, new numbers.', PINK);
+      return;
+    }
+    page.clear();
+    header(page, 'THE LAB', GREEN);
+    const share = ramp(at, 1.4, 2.1);
+    CHECKS.forEach((name, i) => {
+      if (i > share * CHECKS.length) return;
+      page.text(name, 1, 4 + i, { ink: i ? WHITE : YELLOW });
+      if (i < share * CHECKS.length - 0.5 || share === 1) page.text(i ? 'OK' : 'found, same risk', i ? 37 : 23, 4 + i, { ink: i ? GREEN : YELLOW });
+    });
+    page.fill(0, 18, 40, 5, BLUE);
+    page.lines(share === 1 ? '13 checks, one variant, no higher risk. But no luck with milk: probably intolerant.' : 'Reading the report...', 1, 19, 38, { ink: WHITE, paper: BLUE });
+    footer(page, 'Source: a DNA test from New York', GREEN);
+  },
+
   bill(page, { at, time }) {
     page.clear();
     header(page, 'YOUR PHONE BILL', GREEN);
@@ -406,6 +478,92 @@ export const SERVICES: Record<string, (page: Page, call: Call) => void> = {
     const text = at < 1.25 ? 'I bought them with a small bank loan and rented them to strangers. Then they got too old, and I sold them.' : 'I saved more than half of my salary. I spent more on restaurants than on groceries, and more on books than on doctors.';
     page.lines(text, 1, 18, 38, { ink: at < 1.25 ? YELLOW : GREEN });
     footer(page, 'First year I open my accounts', YELLOW, BLUE);
+  },
+
+  budget(page, { at, time }) {
+    page.clear();
+    header(page, 'MY ACCOUNT', GREEN);
+    if (at < 1.45) {
+      const share = ramp(at, 0, 0.7);
+      page.text(`${number(38943 * share)}`, 1, 4, { ink: GREEN, wide: true, tall: true });
+      page.text('euros earned,', 16, 4, { ink: WHITE });
+      page.text('after taxes', 16, 5, { ink: WHITE });
+      page.text('Salary', 1, 7, { ink: CYAN });
+      page.block(24, 21, 40 * share, 2, CYAN);
+      page.text('34,000', 34, 7);
+      page.text('Trucks', 1, 8, { ink: YELLOW });
+      page.block(24, 24, 6 * share, 2, YELLOW);
+      page.text('5,000', 34, 8);
+      // The pig fills up with what is saved.
+      const saved = ramp(at, 0.45, 1.15);
+      const bounce = saved > 0 && saved < 1 ? Math.round(Math.abs(Math.sin(time * 9)) * 2) : 0;
+      page.sprite(PIG, 6, 35 - bounce);
+      if (saved > 0 && saved < 1) for (let k = 0; k < 3; k++) page.disc(17, 27 + ((time * 26 + k * 4) % 9), 1, YELLOW);
+      page.text(number(21235 * saved), 20, 12, { ink: PINK, wide: true, tall: true });
+      page.text('euros saved', 20, 14, { ink: WHITE });
+      page.lines('More than half of my salary. That was the goal, and I made it.', 20, 16, 19, { ink: YELLOW });
+      footer(page, 'First year I open my accounts', GREEN);
+      return;
+    }
+    page.text('Where the rest went', 1, 4, { ink: YELLOW });
+    SPENT.forEach(([name, sum, ink], i) => {
+      const share = ramp(at, 1.45 + i * 0.05, 1.75 + i * 0.05);
+      page.text(name, 1, 6 + i, { ink: WHITE });
+      page.block(28, (6 + i) * 3, Math.max(1, (sum / 11802) * 36 * share), 2, ink);
+      page.text(number(sum * share).padStart(6), 33, 6 + i, { ink });
+    });
+    page.fill(0, 19, 40, 4, BLUE);
+    page.lines('More restaurants than groceries: quite normal in Paris. And more books than doctors: thank you, France.', 1, 19, 38, { ink: YELLOW, paper: BLUE });
+    footer(page, 'All amounts in euros', GREEN);
+  },
+
+  stocks(page, { at, time }) {
+    page.clear();
+    header(page, 'THE STOCK MARKET', BLUE, WHITE);
+    // The quotes run at the bottom of every page.
+    const tape = 'APPLE +390%   TESLA +165%   ALIBABA +182%   GOPRO -93%   ';
+    const shift = Math.floor(time * 7) % tape.length;
+    page.fill(0, 22, 40, 1, YELLOW);
+    page.text((tape + tape).slice(shift, shift + 40), 0, 22, { ink: BLACK, paper: YELLOW });
+    footer(page, 'I only put what I am ready to lose.', BLUE, WHITE);
+    if (at < 1.45) {
+      const share = ramp(at, 0, 0.9);
+      page.text(number(mix(15652, 26410, share)), 1, 4, { ink: GREEN, wide: true, tall: true });
+      page.text('euros of stocks', 16, 5, { ink: WHITE });
+      for (let i = 0; i < 74 * share; i++) {
+        const height = 8 + (i / 74) ** 1.3 * 26 + Math.sin(i * 0.55) * 2 + Math.sin(i * 0.21) * 3;
+        page.block(3 + i, 63 - height, 1, height, GREEN);
+        page.block(3 + i, 62 - height, 1, 2, WHITE);
+      }
+      if (share === 1) page.text(' +136% since I started ', 2, 8, { ink: BLACK, paper: time % 1 < 0.65 ? YELLOW : WHITE });
+    } else if (at < 2.6) {
+      const drop = ramp(at, 1.5, 1.95);
+      page.text('GoPro', 1, 4, { ink: WHITE, wide: true, tall: true });
+      page.text(`-${Math.round(93 * drop)}%`, 14, 4, { ink: RED, wide: true, tall: true });
+      for (let i = 0; i < 40 * drop; i++) {
+        const y = 24 + (1 - Math.exp(-i / 9)) * 32 + Math.sin(i * 1.3) * 1.4;
+        page.block(2 + i, y, 1, 65 - y, RED);
+      }
+      page.lines('Not a smart investment.', 23, 8, 16, { ink: YELLOW });
+      page.lines('My managed fund did better:', 23, 12, 16, { ink: WHITE });
+      page.text(`+${(18.75 * ramp(at, 1.8, 2)).toFixed(2)}%`, 23, 15, { ink: GREEN, wide: true, tall: true });
+      page.lines('without picking anything.', 23, 18, 16, { ink: WHITE });
+    } else {
+      page.text('And also...', 1, 4, { ink: YELLOW, wide: true });
+      const rows: [string, string, number][] = [['5,000 euros', 'in comet, where I work', CYAN], ['20,000 euros', 'made on a flat in Paris', GREEN], ['5 rockets', 'by Lego: 1 to build,', PINK], ['', '4 to sell one day', PINK]];
+      rows.forEach(([sum, note, ink], i) => {
+        if (at < 2.65 + i * 0.12) return;
+        page.text(sum, 1, 7 + i * 2 - (i > 2 ? 1 : 0), { ink });
+        page.text(note, 15, 7 + i * 2 - (i > 2 ? 1 : 0), { ink: WHITE });
+      });
+      for (let k = 0; k < 5; k++) {
+        const up = ramp(at, 2.9 + k * 0.05, 3.15 + k * 0.05);
+        page.sprite(ROCKET, 6 + k * 14, 66 - 21 * up - (k ? 0 : Math.round(Math.abs(Math.sin(time * 2)) * 2)));
+      }
+      page.fill(0, 22, 40, 1, YELLOW);
+      page.text((tape + tape).slice(shift, shift + 40), 0, 22, { ink: BLACK, paper: YELLOW });
+      footer(page, 'I only put what I am ready to lose.', BLUE, WHITE);
+    }
   },
 
   end(page, { time }) {

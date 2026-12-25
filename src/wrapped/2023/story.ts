@@ -397,6 +397,66 @@ const week: Draw = (cell) => {
   });
 };
 
+const scale: Draw = (cell) => {
+  const { pen, w, h, at, time } = cell;
+  sky(cell, '#7fd8c8', '#f3fbe8');
+  for (let i = 0; i < 5; i++) for (let k = 0; k < 4; k++) pen.box((i - 2) * w * 0.5, -h + 14 + k * 24, w * 0.46, 21, i % 2 === k % 2 ? '#a8e6d8' : '#c8f0e4', 0.7, 2);
+  pen.box(0, h * 0.95, w * 2.3, h * 0.6, '#f0d8a8', 1.8, 0);
+  const size = Math.min(1, w / 48, h / 60);
+  pen.at(0, h * 0.52, size, 0, () => {
+    // The feet, the legs, and a dial that hesitates
+    pen.poly([[-40, 6], [40, 6], [46, 24], [-46, 24]], PINK, 2);
+    pen.box(0, 27, 92, 9, '#e0608f', 1.9, 3);
+    for (const side of [-1, 1]) {
+      pen.limb([[side * 11, -52], [side * 12, 2]], SKIN, 13, 1.8);
+      pen.curve(`M${side * 12 - 8} 0h15q${side * 2 + 2} 11 -2 13h-13q-5 -4 0 -13Z`, SKIN, 1.8);
+    }
+    pen.box(0, -53, 44, 24, NAVY, 1.9, 5);
+    pen.line([[0, -50], [0, -41]], 1.4);
+  });
+  const come = smooth(clamp((at + 0.1) / 0.6));
+  const kilos = mix(62.5, 60, come) + Math.sin(time * 6) * 0.25 * (1 - come);
+  const mid = -h + 31 * size;
+  pen.round(0, mid, 27 * size, '#fff', 2);
+  const angle = (kg: number) => ((kg - 60) / 5) * 1.5 - Math.PI / 2;
+  for (let kg = 56; kg <= 64; kg += 2) {
+    const a = angle(kg);
+    pen.line([[Math.cos(a) * 25 * size, mid + Math.sin(a) * 25 * size], [Math.cos(a) * 21 * size, mid + Math.sin(a) * 21 * size]], 1.4);
+    pen.word(String(kg), Math.cos(a) * 15 * size, mid + Math.sin(a) * 15 * size, 7.4 * size, NAVY, 0);
+  }
+  const a = angle(kilos);
+  pen.limb([[0, mid], [Math.cos(a) * 22 * size, mid + Math.sin(a) * 22 * size]], RED, 2.6 * size, 0.9);
+  pen.dot(0, mid, 2.6 * size);
+  pen.word('KG', 0, mid + 14 * size, 10 * size, RED, 0);
+};
+const bar: Draw = (cell) => {
+  const { pen, w, h, time } = cell;
+  sky(cell, '#ff9a5c', '#ffe9b0');
+  rays(cell, 0, -h * 0.3, '#ffffff66');
+  const up = 0.5 - 0.5 * Math.cos(time * 3);
+  const size = Math.min(1, w / 46, h / 60);
+  pen.at(0, -h + 12, size, 0, () => {
+    pen.limb([[-w * 1.2, 4], [w * 1.2, 4]], '#8fa0c8', 5, 1.6);
+    const y = mix(48, 22, up);
+    for (const side of [-1, 1]) {
+      pen.limb([[side * 7, y + 40], [side * 10, y + 54], [side * 3, y + 64]], NAVY, 9, 1.7);
+      pen.box(side * 3 - 1, y + 67, 13, 7, '#fff', 1.6, 3);
+    }
+    pen.curve(`M-15 ${y + 44}q-5 -30 15 -30t15 30q-15 5 -30 0Z`, ORANGE, 2);
+    pen.box(0, y + 33, 28, 6, YELLOW, 0);
+    for (const side of [-1, 1]) {
+      pen.limb([[side * 12, y + 20], [side * mix(20, 29, up), mix(32, 30, up)], [side * 20, 6]], ORANGE, 8, 1.7);
+      pen.round(side * 20, 4, 5.4, SKIN, 1.7);
+    }
+    pen.at(0, y, 0.8, Math.sin(time * 3) * 0.04, () => face(pen, up > 0.5 ? 'wow' : 'proud', time));
+  });
+  const count = 1 + (Math.floor((time * 3) / TAU) % 60);
+  pen.at(w * 0.58, h * 0.55, 1 + up * 0.12, 0.12, () => {
+    pen.star(0, 0, 11, 24, 17, YELLOW, 1.7);
+    pen.word(String(count), 0, 1, 21, RED, 1.6);
+  });
+};
+
 const online: Draw = (cell) => {
   const { pen, w, h, at, time } = cell;
   sky(cell, '#5b2fb0', '#e84fa0');
@@ -576,6 +636,121 @@ const bricks: Draw = (cell) => {
   for (let i = 0; i < 4; i++) lay(26, 28 + i * 7, 42 - i * 10, RED);
 };
 
+/** 1 plate for 200 euros */
+const EATEN: [string, number, string][] = [['OUT', 5162, RED], ['HOME', 2065, '#4c8fe0'], ['BARS', 1554, '#8b6cf0']];
+const plates: Draw = (cell) => {
+  const { pen, w, h, at, time } = cell;
+  sky(cell, '#ff7a5c', '#ffd98a');
+  rays(cell, 0, h * 0.6, '#ffffff55');
+  pen.poly([[-w - 5, h * 0.72], [w + 5, h * 0.72], [w + 5, h + 6], [-w - 5, h + 6]], '#c2703c', 2);
+  const room = (w * 2) / 4.9;
+  const thick = Math.min(3, (h * 1.72 - 34) / 27);
+  EATEN.forEach(([name, value, color], i) => {
+    const x = (i - 1.5) * room;
+    const count = Math.round((value / 200) * smooth(clamp((at + 0.25 - i * 0.12) / 0.5)));
+    for (let k = 0; k < count; k++) {
+      const sway = Math.sin(time * 1.7 + i) * k * k * 0.006;
+      const y = h * 0.72 - 2 - k * thick;
+      pen.curve(`M${x - room * 0.44 + sway} ${y - thick * 0.7}h${room * 0.84}q${-room * 0.12} ${thick * 1.3} ${-room * 0.3} ${thick * 1.3}h${-room * 0.24}q${-room * 0.18} 0 ${-room * 0.3} ${-thick * 1.3}Z`, k % 2 ? '#fff' : color, 1);
+    }
+    pen.word(name, x, h * 0.86, 9.4, '#fff');
+  });
+  // Nothing on the hanger
+  pen.at(1.5 * room, h * 0.3, Math.min(1, room / 26), Math.sin(time * 2) * 0.12, () => {
+    pen.curve('M0 -16q6 0 6 -5t-6 -5t-6 4', undefined, 1.9);
+    pen.poly([[0, -15], [15, -3], [-15, -3]], undefined, 2.2);
+  });
+  pen.word('CLOTHES', 1.5 * room, h * 0.3 - 38, 7.6, '#fff');
+  pen.word('0', 1.5 * room, h * 0.52, 22, YELLOW);
+};
+const OWNED: [string, number, string][] = [['CRYPTO', 145455, '#ffb02e'], ['STOCKS', 107742, '#2fae7b'], ['ART', 59525, '#8b6cf0'], ['STARTUPS', 20569, PINK]];
+const tower: Draw = (cell) => {
+  const { pen, w, h, at, time } = cell;
+  sky(cell, '#4cc4f0', '#e8fbff');
+  rays(cell, w * 0.2, -h * 0.4, '#ffffff66');
+  const base = h - 15;
+  const unit = (h * 2 - 50) / 333291;
+  const wide = Math.min(38, w * 0.72);
+  // The year before, in gray
+  pen.box(-w * 0.55, base - (197775 * unit) / 2, wide * 0.8, 197775 * unit, '#b8c4d8', 1.9, 1);
+  pen.word('197,775', -w * 0.55, base - 197775 * unit - 8, Math.min(11, w * 0.24), '#fff');
+  pen.word('2022', -w * 0.55, h - 7, 11, '#fff');
+  let y = base;
+  OWNED.forEach(([name, value, color], i) => {
+    const grow = smooth(clamp((at - 1.02 - i * 0.1) / 0.3));
+    const tall = value * unit * grow;
+    if (tall < 0.6) return;
+    pen.box(w * 0.36, y - tall / 2, wide * 1.15, tall, color, 1.9, 1);
+    const size = Math.min(10, tall * 0.8, wide * 0.27);
+    if (size > 3) pen.word(name, w * 0.36, y - tall / 2, size, '#fff', size * 0.12);
+    y -= tall;
+  });
+  pen.word('2023', w * 0.36, h - 7, 11, RED);
+  if (at > 1.2) pen.at(w * 0.36, y - 11, 0.42, Math.sin(time * 4) * 0.12, () => face(pen, 'wow', time));
+};
+
+const door: Draw = (cell) => {
+  const { pen, w, h, at, time } = cell;
+  sky(cell, '#8b6cf0', '#ffd0e8');
+  pen.box(0, h, w * 2.3, h * 0.44, '#e8b878', 1.8, 0);
+  const size = Math.min(1, w / 46, h / 58);
+  const out = smooth(clamp((at + 0.1) / 0.7));
+  pen.at(-10 * size, h * 0.78, size, 0, () => {
+    pen.box(-4, -36, 48, 72, '#fff6c8', 2.2, 1);
+    for (let i = 0; i < 6; i++) pen.poly([[-4, -36], [Math.cos(i * 1.05 + time * 0.3) * 60 - 4, Math.sin(i * 1.05 + time * 0.3) * 60 - 36], [Math.cos(i * 1.05 + 0.3 + time * 0.3) * 60 - 4, Math.sin(i * 1.05 + 0.3 + time * 0.3) * 60 - 36]].map(([x, y]) => [clamp(x, -28, 20), clamp(y, -72, 0)] as Spot), '#ffe98a', 0);
+    pen.poly([[-28, -72], [-52, -64], [-52, 8], [-28, 0]], '#e8583a', 2);
+    pen.dot(-33, -31, 2);
+    pen.box(-4, -85, 38, 15, '#2fae7b', 1.9, 2);
+    pen.word('EXIT', -4, -84.4, 12, '#fff', 0.8);
+  });
+  // Out, with three bags for one
+  const step = time * 8;
+  pen.at(mix(-10, w * 0.42, out), h * 0.74 - Math.abs(Math.sin(step)) * 3, size * 0.8, 0, () => {
+    for (const side of [0, Math.PI]) pen.limb([[0, -26], [Math.sin(step + side) * 9 + 3, -13], [Math.sin(step + side) * 16, 0]], NAVY, 8, 1.6);
+    pen.curve('M-13 -22q-4 -30 13 -30t13 30q-13 5 -26 0Z', ORANGE, 1.9);
+    for (let i = 0; i < 3; i++) {
+      const [x, y] = [[-20, -20], [20, -18], [0, -86]][i];
+      if (i && out < 0.3 + i * 0.2) continue;
+      pen.at(x, y + Math.sin(step + i) * 1.5, 1, 0, () => {
+        pen.curve('M-5 -9q-14 12 -10 20q10 6 20 0q4 -8 -10 -20Z', YELLOW, 1.8);
+        pen.poly([[-6, -9], [6, -9], [9, -15], [-9, -15]], YELLOW, 1.6);
+        pen.word('5K', 0, 4, 10, NAVY, 0);
+      });
+    }
+    pen.limb([[-11, -44], [-18, -36], [-20, -28]], ORANGE, 7, 1.6);
+    pen.limb([[11, -44], [18, -36], [20, -28]], ORANGE, 7, 1.6);
+    pen.at(0, -62, 0.66, 0.06, () => face(pen, 'proud', time));
+  });
+};
+const keys: Draw = (cell) => {
+  const { pen, w, h, at, time } = cell;
+  sky(cell, '#ffd23f', '#fff6cf');
+  rays(cell, 0, 0, '#ffffff99');
+  const size = Math.min(1, w / 46, h / 58);
+  pen.at(0, h * 0.86, size, 0, () => {
+    pen.box(0, -30, 74, 60, '#ffcf9a', 2, 0);
+    pen.poly([[-43, -60], [43, -60], [32, -80], [-32, -80]], RED, 2);
+    for (let i = 0; i < 6; i++) {
+      const [x, y] = [(i % 3 - 1) * 23, -46 + Math.floor(i / 3) * 27];
+      pen.box(x, y, 13, 17, i === 1 ? '#fff' : '#7fd0f5', 1.6, 0.5);
+      if (i !== 1) pen.line([[x, y - 8], [x, y + 8]], 1);
+      for (const side of [-1, 1]) pen.box(x + side * 9.4, y, 5.4, 18, '#2fae7b', 1.3, 0.5);
+    }
+    const stamp = smooth(clamp((at - 1.15) / 0.18));
+    if (stamp > 0) pen.at(0, -46, 2.4 - stamp * 1.3, -0.16, () => {
+      pen.box(0, 0, 44, 17, RED, 1.9, 2);
+      pen.word('SOLD!', 0, 0.8, 15, '#fff', 0.8);
+    });
+  });
+  pen.at(w * 0.6, -h * 0.5, size, 0.5 + Math.sin(time * 3) * 0.3, () => {
+    pen.round(0, 0, 10, '#fff', 2);
+    pen.round(0, 0, 4.4, YELLOW, 1.6);
+    pen.box(0, 23, 5, 28, '#fff', 1.8, 1);
+    pen.box(5, 31, 7, 4, '#fff', 1.6, 0.5);
+    pen.box(5, 24, 6, 4, '#fff', 1.6, 0.5);
+  });
+};
+
 const team: Draw = (cell) => {
   const { pen, w, h, at, time } = cell;
   sky(cell, '#59c1f0', '#ecfaff');
@@ -687,10 +862,13 @@ export const pagesOfTheYear: Page[] = [
   { scene: 'run', sky: ['#ffc23d', '#fff0b0'], mood: 'proud', first: run, second: burgers, when: 1.0, sounds: ['TAP!', 'VROOM!', 'YUM!'] },
   { scene: 'walk', sky: [SKY, '#eefaff'], mood: 'smile', first: north, second: shoes, when: 1.05, sounds: ['STEP!', 'HEJ!', 'SPLASH!'] },
   { scene: 'sleep', sky: ['#5a5fc0', '#a99cf0'], mood: 'tired', first: night, second: week, when: 1.0, sounds: ['ZZZ', 'SHHH', 'YAWN'] },
+  { scene: 'body', sky: ['#8fe0b8', '#f0fbe6'], mood: 'calm', first: scale, second: bar, when: 1.0, sounds: ['HOP!', 'PFFF', 'ONE MORE!'] },
   { scene: 'online', sky: ['#e86ab0', '#ffd0e4'], mood: 'tired', first: online, second: quiet, when: 1.05, sounds: ['CLICK!', 'PING!', 'BZZZ'] },
   { scene: 'movies', sky: ['#8f9fd8', '#e0e6fa'], mood: 'wow', first: shelf, second: swing, when: 1.0, sounds: ['THWIP!', 'WHAM!', 'ZAP!'] },
   { scene: 'song', sky: ['#4a7ab0', '#b8d8ea'], mood: 'calm', first: song, sounds: ['STRUM', 'DING', 'HMMM'] },
   { scene: 'crate', sky: [MINT, '#e6faee'], mood: 'wow', first: crate, second: bricks, when: 1.0, sounds: ['CRACK!', 'CLICK!', 'SNAP!'] },
+  { scene: 'budget', sky: ['#ffb347', '#fff0c4'], mood: 'smile', first: plates, second: tower, when: 1.0, sounds: ['YUM!', 'CLING!', 'KA-CHING!'] },
+  { scene: 'exit', sky: ['#7fd0f5', '#f2fbff'], mood: 'proud', first: door, second: keys, when: 1.0, sounds: ['BYE!', 'CLACK!', 'SOLD!'] },
   { scene: 'team', sky: [SKY, '#fff'], mood: 'proud', first: team, second: pages, when: 1.0, sounds: ['HELLO!', 'ROLL!', 'FLAP!'] },
   { scene: 'show', sky: ['#ffb04a', '#ffe6b0'], mood: 'proud', first: show, sounds: ['ON AIR!', 'ACTION!'] },
   { scene: 'end', sky: ['#ffc4d4', '#fff3d6'], mood: 'calm', first: dawn, sounds: ['HAPPY 2024!', 'YOLO!'] },

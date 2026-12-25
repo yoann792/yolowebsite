@@ -6,9 +6,9 @@ import { COLUMNS, LIVES, ramp, ROWS } from './pet';
 /** The plastic of each chapter: what is behind, the body, and its details */
 const COLORS: Record<string, [ground: string, body: string, trim: string]> = {
   cover: ['#ffe14d', '#ff5fa2', '#37c8f0'], run: ['#ff7a4d', '#2b2f3a', '#ffd23f'], steps: ['#8be0c4', '#ffd23f', '#ff5a5f'],
-  sleep: ['#23215e', '#3a3f56', '#5ff2e0'], gym: ['#5ab8ff', '#ff6b3d', '#fff3c9'], work: ['#ffc2dc', '#5b4be0', '#ffe14d'],
+  sleep: ['#23215e', '#3a3f56', '#5ff2e0'], quality: ['#b8a4ff', '#ffe14d', '#ff5fa2'], gym: ['#5ab8ff', '#ff6b3d', '#fff3c9'], scale: ['#ffb199', '#1f7a8c', '#ffe14d'], work: ['#ffc2dc', '#5b4be0', '#ffe14d'],
   online: ['#c9d6df', '#20232c', '#e8442e'], movies: ['#ff9d3b', '#35b37e', '#ffe9b0'], beer: ['#ffd23f', '#5a5f6e', '#ff7a1a'],
-  parts: ['#f3efe4', '#37c8f0', '#ff5fa2'], end: ['#ff8fb8', '#ffe14d', '#37c8f0'],
+  gear: ['#7fd8be', '#a8324a', '#ffe14d'], parts: ['#f3efe4', '#37c8f0', '#ff5fa2'], end: ['#ff8fb8', '#ffe14d', '#37c8f0'],
 };
 const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const blend = (a: string, b: string, t: number) => {
@@ -19,8 +19,16 @@ const blend = (a: string, b: string, t: number) => {
 /** What the calculator does by itself, one key after the other, while the page scrolls */
 const SUMS: Record<string, { from: number; to: number; keys: string[] }> = {
   online: { from: 0.25, to: 1.1, keys: ['1', '8', '8', '4', '÷', '2', '4', '='] },
+  gear: { from: 0.15, to: 1.15, keys: ['1', '2', '5', '0', '+', '3', '5', '0', '+', '1', '2', '0', '0', '+', '1', '0', '0', '='] },
   beer: { from: 0.2, to: 0.9, keys: ['3', '4', '4', '0', '÷', '0', '.', '0', '7', '='] },
 };
+
+/** Kilos over the year, two values a month, read on the curve of the scale */
+const WEIGHT = [61, 60.7, 61.4, 62.1, 62, 62.2, 63.5, 61, 61.4, 61.3, 60, 59.8, 60.3, 60.5, 61, 60.6, 59.9, 59.3, 59.5, 59.2, 60.3, 59.4, 58.8, 60];
+
+/** Where the heaviest and the lightest days are in it */
+const HIGH = 6 / 23;
+const LOW = 22 / 23;
 
 export function createLook(root: HTMLElement, reduced: boolean): Look {
   const backdrop = root.querySelector<HTMLElement>('[data-backdrop]')!;
@@ -112,6 +120,18 @@ export function createLook(root: HTMLElement, reduced: boolean): Look {
             lcd.digits(String(Math.round(162 * hours)), 3, 366, 150, 60);
           }
           for (let i = 0; i < 24; i++) lcd.bar(16 + i * 19, 240, 15, 14, i < 24 * (lap ? ramp(here, 1.8, 2.5) : hours));
+        } else if (scene === 'scale') {
+          // The year, then the lightest day
+          const low = here > 1;
+          const share = low ? mix(HIGH, LOW, ramp(here, 1, 1.55)) : ramp(here, -0.3, 0.5) * HIGH;
+          const month = share * (WEIGHT.length - 1);
+          const i = Math.min(WEIGHT.length - 2, Math.floor(month));
+          label(lcd, share < HIGH || (share > HIGH && share < LOW) ? 'KILOS' : low ? 'LIGHTEST' : 'HEAVIEST');
+          lcd.digits(mix(WEIGHT[i], WEIGHT[i + 1], month - i).toFixed(1), 3, 150, 74, 100);
+          for (let k = 0; k < 24; k++) {
+            const tall = ((WEIGHT[k] - 58) / 5.5) * 56 + 6;
+            lcd.bar(16 + k * 19, 256 - tall, 15, tall, k <= Math.round(month));
+          }
         } else if (scene === 'sleep') {
           const light = device.since < 2.6 ? 1 : ramp(here, -0.1, 0.35) * 0.62;
           element.style.setProperty('--light', light.toFixed(3));
@@ -131,9 +151,15 @@ export function createLook(root: HTMLElement, reduced: boolean): Look {
             device.done = due;
           }
           let text = calculator.shown;
-          let note = scene === 'online' ? 'HOURS ONLINE' : 'EUROS OF BEER';
+          let note = scene === 'online' ? 'HOURS ONLINE' : scene === 'gear' ? 'EUROS OF GEAR' : 'EUROS OF BEER';
           if (!device.taken && due === sum.keys.length) {
             if (scene === 'online') note = 'DAYS ONLINE';
+            else if (scene === 'gear') {
+              if (here > 1.8) {
+                note = 'EUROS SAVED';
+                text = String(10 * Math.round(36 * ramp(here, 1.9, 2.5)));
+              }
+            }
             else if (here < 1.75) {
               note = 'BITCOINS';
               text = fit(49142);

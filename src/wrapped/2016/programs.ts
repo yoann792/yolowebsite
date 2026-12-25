@@ -207,6 +207,15 @@ function ball(screen: Terminal, rows: number, cx: number, cy: number, radius: nu
   }
 }
 
+/** Kilos over the year, every two weeks, read on the curve of the scale */
+const WEIGHT = [61.8, 61.7, 62, 62.6, 62.5, 62.7, 62.8, 64, 62.8, 62.9, 63.1, 63.2, 62.4, 62.2, 61.6, 61.2, 60.9, 61, 60.95, 60.9, 60.9, 60.8, 60.1, 60.7];
+const JACKS = [
+  ['   ( )   ', '   /#\\   ', '  / # \\  ', '  | # |  ', '   | |   ', '   | |   ', '   ^ ^   '],
+  ['   ( )   ', '  _/#\\_  ', ' /  #  \\ ', '    #    ', '   / \\   ', '  /   \\  ', '  ^   ^  '],
+  [' \\ ( ) / ', '  \\ # /  ', '   \\#/   ', '    #    ', '   / \\   ', '  /   \\  ', ' ^     ^ '],
+  ['   ( )   ', '  _/#\\_  ', ' /  #  \\ ', '    #    ', '   / \\   ', '  /   \\  ', '  ^   ^  '],
+];
+
 const GLASS = 16;
 
 const ROCKET = ['   ^   ', '  / \\  ', ' /___\\ ', ' |   | ', ' | o | ', ' |   | ', ' |___| ', '/_| |_\\'];
@@ -308,6 +317,48 @@ export const PROGRAMS: Record<string, Program> = {
     const km = reach <= 2 ? 1334 * (reach / 2) : mix(1334, 4000, (reach - 2) / 4);
     const label = ` ${number(km)} km `;
     for (let y = 0; y < 3; y++) [...label].forEach((letter, i) => screen.put(2 + i, 1 + y, y === 1 ? letter : ' ', 1));
+  },
+
+  body(screen, { at, time, rows }) {
+    const { columns } = screen;
+    if (at < 2.85) {
+      const share = ramp(at, 0, 1.15) * 0.46 + ramp(at, 1.65, 2.35) * 0.54;
+      const left = 7;
+      const width = columns - left - 3;
+      const y = (kilos: number) => mix(rows - 3, 8, (kilos - 60) / 4.2);
+      const kilos = (x: number) => {
+        const i = clamp(x) * (WEIGHT.length - 1);
+        const k = Math.min(WEIGHT.length - 2, Math.floor(i));
+        return mix(WEIGHT[k], WEIGHT[k + 1], i - k);
+      };
+      for (let line = 60; line <= 64; line++) {
+        screen.write(String(line), 2, Math.round(y(line)), 0.5);
+        for (let x = left; x < left + width; x += 2) screen.put(x, y(line), '.', 0.22);
+      }
+      [...'JFMAMJJASOND'].forEach((letter, i) => screen.put(left + ((i + 0.5) / 12) * width, rows - 1, letter, 0.5));
+      for (let x = 0; x <= share * width; x++) {
+        const top = y(kilos(x / width));
+        for (let row = Math.ceil(top); row < rows - 2; row++) screen.shade(left + x, row, 0.12 + 0.2 * (1 - (row - top) / rows));
+        screen.put(left + x, top, '█', 1);
+      }
+      const x = left + share * width;
+      screen.put(x, y(kilos(share)), '●', 1);
+      if (time % 0.8 < 0.5) screen.put(x + 1, y(kilos(share)), '+', 1);
+      banner(screen, at > 2.35 ? '60.1' : at > 1.15 && at < 1.65 ? '64' : kilos(share).toFixed(1), 1);
+      return;
+    }
+    // Jumping jacks, one frame after the other
+    const pose = JACKS[Math.floor(time * 5) % 4];
+    const size = rows > 26 ? 2 : 1;
+    const base = rows - 2;
+    pose.forEach((line, j) => {
+      for (let i = 0; i < line.length * size; i++) for (let k = 0; k < size; k++) {
+        const letter = line[Math.floor(i / size)];
+        if (letter !== ' ') screen.put(Math.round(columns / 2 - (line.length * size) / 2) + i, base - (pose.length - j) * size + k, letter, 1);
+      }
+    });
+    for (let x = 0; x < columns; x++) screen.put(x, base, '=', 0.4);
+    banner(screen, number(303 * ramp(at, 2.95, 3.7)), 1);
   },
 
   books(screen, { at, time, rows }) {

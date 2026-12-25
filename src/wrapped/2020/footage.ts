@@ -116,6 +116,332 @@ function caller(pen: Pen, x: number, y: number, w: number, h: number, seed: numb
   pen.restore();
 }
 
+/** One caption of the video, in capitals */
+function title(pen: Pen, text: string, x: number, y: number, size: number, color = '#fff', align: CanvasTextAlign = 'center') {
+  pen.font = `900 ${size}px 'Arial Narrow', Arial, sans-serif`;
+  pen.textAlign = align;
+  pen.textBaseline = 'middle';
+  pen.fillStyle = 'rgb(0 0 0 / 0.55)';
+  pen.fillText(text, x + size * 0.07, y + size * 0.07);
+  pen.fillStyle = color;
+  pen.fillText(text, x, y);
+}
+const euros = (value: number) => Math.round(value).toLocaleString('en-US');
+
+/** Someone in a leotard, who never gets tired. `beat` turns with the music. */
+function dancer(pen: Pen, x: number, foot: number, tall: number, beat: number, suit: string, tights: string, skin: string) {
+  const open = (1 - Math.cos(beat)) / 2;
+  const hop = Math.abs(Math.sin(beat)) * tall * 0.07;
+  const limb = (color: string, wide: number, points: number[][]) => {
+    pen.strokeStyle = color;
+    pen.lineWidth = wide * tall;
+    pen.lineCap = pen.lineJoin = 'round';
+    pen.beginPath();
+    for (const [px, py] of points) pen.lineTo(x + px * tall, foot - hop - py * tall);
+    pen.stroke();
+  };
+  for (const side of [-1, 1]) {
+    const spread = mix(0.05, 0.27, open);
+    limb(tights, 0.085, [[side * 0.06, 0.47], [side * mix(0.07, 0.19, open), 0.24], [side * spread, 0.03]]);
+    limb('#fff', 0.1, [[side * spread, 0.09], [side * (spread + 0.05), 0.02]]);
+    limb(skin, 0.055, [[side * 0.12, 0.77], [side * mix(0.2, 0.32, open), mix(0.6, 0.88, open)], [side * mix(0.2, 0.12, open), mix(0.44, 1.12, open)]]);
+  }
+  shape(pen, suit, [[-0.15, 0.8], [0.15, 0.8], [0.09, 0.6], [0.12, 0.44], [0, 0.38], [-0.12, 0.44], [-0.09, 0.6]].map(([px, py]) => [x + px * tall, foot - hop - py * tall]));
+  limb('#ffe34d', 0.035, [[-0.09, 0.59], [0.09, 0.59]]);
+  oval(pen, '#33241d', x, foot - hop - tall * 0.955, tall * 0.105, tall * 0.1);
+  oval(pen, skin, x, foot - hop - tall * 0.92, tall * 0.082, tall * 0.09);
+  limb('#ff3d7f', 0.03, [[-0.08, 0.96], [0.08, 0.96]]);
+}
+
+const BODY: ((pen: Pen, shot: Shot, at: number) => void)[] = [
+  // A workout tape, as they were
+  (pen, { time, width: w }, at) => {
+    fade(pen, w, [[0, '#3a1c8c'], [0.55, '#e0489c'], [0.56, '#1d1250'], [1, '#3b1f86']]);
+    for (let k = -14; k < 15; k++) shape(pen, '#ff6ad5', [[w / 2 + k * 30, 270], [w / 2 + k * 30 + 1.5, 270], [w / 2 + k * 96 + 4, LINES], [w / 2 + k * 96, LINES]]);
+    for (let k = 0; k < 7; k++) box(pen, '#ff6ad5', 0, 270 + ((k + ((time * 0.8) % 1)) / 7) ** 2 * 210, w, 2.5);
+    const wide = w > 420;
+    const cx = w / 2;
+    shape(pen, '#4fe3d2', [[cx + 60, 40], [cx + 230, 40], [cx + 145, 190]]);
+    oval(pen, '#ffe34d', cx - 150, 105, 62);
+    const beat = time * 6.4;
+    const crew: [number, number, number, string, string, string][] = [[-0.36, 330, 190, '#39d0c0', '#ff9a3d', '#a5714d'], [0.36, 330, 190, '#ff9a3d', '#5a5cff', '#f0cba8'], [0, 372, 270, '#ff3d7f', '#39d0c0', '#e9b996']];
+    for (const [side, foot, tall, suit, tights, skin] of crew) dancer(pen, cx + side * Math.min(w, 560) + (wide ? w * 0.06 : 0), foot - (wide ? 0 : 40), tall * (wide ? 1 : 0.86), beat + side, suit, tights, skin);
+    title(pen, String(Math.round(246 * ramp(at, -0.1, 0.5))).padStart(3, '0'), w - 24, wide ? 98 : 116, 64, '#ffe34d', 'right');
+    title(pen, 'OUT OF 260', w - 24, wide ? 142 : 158, 22, '#fff', 'right');
+  },
+  // The bathroom, seen from above
+  (pen, { time, width: w }, at) => {
+    box(pen, '#cfe3e6', 0, 0, w, LINES);
+    for (let x = 0; x < w; x += 58) box(pen, '#a9c4ca', x, 0, 3, LINES);
+    for (let y = 0; y < LINES; y += 58) box(pen, '#a9c4ca', 0, y, w, 3);
+    const wide = w > 420;
+    const [cx, cy, s] = [wide ? w * 0.6 : w / 2, wide ? 215 : 205, wide ? 1 : Math.min(1, w / 330)];
+    pen.save();
+    pen.translate(cx, cy);
+    pen.scale(s, s);
+    pen.fillStyle = 'rgb(0 0 0 / 0.25)';
+    pen.beginPath();
+    pen.roundRect(-140, -160, 300, 350, 34);
+    pen.fill();
+    pen.fillStyle = '#f2648c';
+    pen.beginPath();
+    pen.roundRect(-150, -172, 300, 350, 34);
+    pen.fill();
+    for (let k = 0; k < 9; k++) box(pen, 'rgb(120 20 60 / 0.25)', -128, 10 + k * 17, 256, 6);
+    oval(pen, '#fff', 0, -76, 92, 80);
+    const kilos = 58 + 2 * ramp(at, 0.05, 0.6) + Math.sin(time * 3) * 0.03;
+    const angle = (kg: number) => ((kg - 60) / 5) * 1.25 - Math.PI / 2;
+    // Where the needle should stop
+    pen.strokeStyle = '#48c78a';
+    pen.lineWidth = 13;
+    pen.beginPath();
+    pen.arc(0, -26, 104, angle(62), angle(63));
+    pen.stroke();
+    for (let kg = 56; kg <= 64; kg++) {
+      const a = angle(kg);
+      pen.strokeStyle = '#26303a';
+      pen.lineWidth = 3;
+      pen.beginPath();
+      pen.moveTo(Math.cos(a) * 95, -26 + Math.sin(a) * 95);
+      pen.lineTo(Math.cos(a) * 84, -26 + Math.sin(a) * 84);
+      pen.stroke();
+      if (kg % 2 === 0) {
+        pen.font = '900 19px Arial, sans-serif';
+        pen.textAlign = 'center';
+        pen.textBaseline = 'middle';
+        pen.fillStyle = '#26303a';
+        pen.fillText(String(kg), Math.cos(a) * 68, -26 + Math.sin(a) * 68);
+      }
+    }
+    pen.strokeStyle = '#e0243c';
+    pen.lineWidth = 5;
+    pen.beginPath();
+    pen.moveTo(0, -26);
+    pen.lineTo(Math.cos(angle(kilos)) * 92, -26 + Math.sin(angle(kilos)) * 92);
+    pen.stroke();
+    oval(pen, '#26303a', 0, -26, 9);
+    // Two feet, that cannot keep still
+    for (const side of [-1, 1]) {
+      const wiggle = Math.sin(time * 5 + side) * 2;
+      oval(pen, '#e9b996', side * 58, 118, 34, 66, side * 0.12);
+      for (let k = 0; k < 5; k++) oval(pen, '#f3cbab', side * (36 + k * 12), 48 + k * k * 1.7 + wiggle * (k % 2 ? 1 : -1), 11 - k * 1.2);
+    }
+    pen.restore();
+  },
+  // The night, on a business channel
+  (pen, { time, width: w }, at) => {
+    fade(pen, w, [[0, '#101a4a'], [1, '#04061a']]);
+    const wide = w > 420;
+    const [left, right, top, floor] = [wide ? 40 : 16, w - (wide ? 40 : 16), wide ? 112 : 128, wide ? 240 : 262];
+    for (let k = 0; k < 5; k++) box(pen, 'rgb(130 160 255 / 0.25)', left, top + ((floor - top) * k) / 4, right - left, 1.5);
+    title(pen, 'SLEEP QUALITY', left, wide ? 82 : 98, wide ? 28 : 21, '#fff', 'left');
+    title(pen, 'JAN', left, floor + 20, 18, '#9fb4ff', 'left');
+    title(pen, 'DEC', right, floor + 20, 18, '#9fb4ff', 'right');
+    // Only the shape is known: a crash, then a rise around the summer.
+    const curve = (t: number) => (t < 0.24 ? mix(0.3, 0.92, smooth(t / 0.24)) : t < 0.42 ? 0.92 - Math.sin((t - 0.24) * 20) * 0.03 : mix(0.88, 0.2, smooth(clamp((t - 0.42) / 0.36)))) + Math.sin(t * 60) * 0.025;
+    const drawn = ramp(at, -0.2, 0.5);
+    pen.lineWidth = 6;
+    pen.lineJoin = 'round';
+    for (let i = 1; i <= 90 * drawn; i++) {
+      const [a, b] = [(i - 1) / 90, i / 90];
+      pen.strokeStyle = curve(b) > curve(a) + 0.002 ? '#ff4a5e' : '#5dff9b';
+      pen.beginPath();
+      pen.moveTo(mix(left, right, a), mix(top, floor, curve(a)));
+      pen.lineTo(mix(left, right, b), mix(top, floor, curve(b)));
+      pen.stroke();
+    }
+    const [x, y] = [mix(left, right, drawn), mix(top, floor, curve(drawn))];
+    oval(pen, '#fff8c8', x, y - 26, 19);
+    oval(pen, '#0c1440', x + 9, y - 31, 16);
+    if (Math.sin(time * 3) > 0) title(pen, 'Z', x + 26, y - 50, 20, '#fff8c8');
+    if (Math.sin(time * 3 + 1) > 0) title(pen, 'Z', x + 42, y - 66, 14, '#fff8c8');
+  },
+  // The bedroom, at three in the morning
+  (pen, { time, width: w }, at) => {
+    fade(pen, w, [[0, '#123018'], [0.7, '#2d6b3b'], [1, '#143a1e']]);
+    const wide = w > 420;
+    for (let i = -8; i < 9; i++) box(pen, 'rgb(160 255 180 / 0.07)', w / 2 + i * 52, 0, 12, LINES);
+    // An ear on a pillow
+    oval(pen, '#b9f5c4', w / 2, 450, Math.min(380, w * 0.7), 130);
+    oval(pen, '#7fd293', w / 2 + 20, 400, 120, 92);
+    oval(pen, '#5bab6e', w / 2 + 34, 398, 26, 36);
+    oval(pen, '#7fd293', w / 2 + 38, 398, 14, 22);
+    for (let k = 0; k < (wide ? 5 : 3); k++) {
+      const own = time * (0.9 + k * 0.13) + k * 2.1;
+      const big = k ? 0.35 + hash(k) * 0.35 : mix(0.7, wide ? 1.7 : 1.25, ramp(at, -0.3, 0.6));
+      const [x, y] = [w / 2 + Math.sin(own) * w * (k ? 0.36 : 0.12), (k ? 120 : 170) + Math.sin(own * 1.7) * 52 + k * 14];
+      pen.save();
+      pen.translate(x, y);
+      pen.scale(big * (Math.cos(own) > 0 ? 1 : -1), big);
+      pen.strokeStyle = '#06140a';
+      pen.lineCap = 'round';
+      pen.lineWidth = 3;
+      for (let leg = 0; leg < 6; leg++) {
+        const lx = (leg - 2.5) * 9;
+        pen.beginPath();
+        pen.moveTo(lx * 0.4, 6);
+        pen.lineTo(lx * 1.6, -12 + (leg % 3) * 3);
+        pen.lineTo(lx * 2.1, 40 + Math.sin(time * 20 + leg) * 2);
+        pen.stroke();
+      }
+      pen.fillStyle = 'rgb(215 255 225 / 0.55)';
+      for (const side of [-1, 1]) {
+        pen.beginPath();
+        pen.ellipse(-12 + side * 8, -24, 34, 9, -0.6 + side * Math.sin(time * 70) * 0.5, 0, 7);
+        pen.fill();
+      }
+      oval(pen, '#0a1e10', -26, 8, 32, 8, -0.28);
+      oval(pen, '#0a1e10', 4, 0, 14, 12);
+      oval(pen, '#0a1e10', 22, 4, 9);
+      pen.lineWidth = 3.5;
+      pen.beginPath();
+      pen.moveTo(28, 7);
+      pen.lineTo(52, 24);
+      pen.stroke();
+      pen.restore();
+    }
+  },
+];
+
+const RECEIPT: [string, number][] = [['RENT', 9238], ['BILLS', 7076], ['GROCERIES', 2755], ['RESTAURANTS', 2531], ['BARS', 1202]];
+const OWNED: [string, number, string][] = [['STOCKS', 28591, '#36c275'], ['CASH', 24927, '#e8e2d6'], ['CRYPTO', 15650, '#ffb02e'], ['STARTUPS', 7040, '#ff5f7a'], ['ART', 4117, '#b48aff']];
+const MONEY: ((pen: Pen, shot: Shot, at: number) => void)[] = [
+  // The receipt of the year
+  (pen, { time, width: w }, at) => {
+    box(pen, '#3f5f58', 0, 0, w, LINES);
+    for (let k = 0; k < 14; k++) box(pen, k % 2 ? '#38564f' : '#46685f', 0, ((k * 40 + time * 46) % 560) - 40, w, 36);
+    const wide = w > 420;
+    const [cx, half] = [wide ? w * 0.66 : w / 2, wide ? 158 : Math.min(158, w * 0.44)];
+    const out = mix(-330, wide ? 26 : 100, ramp(at, -0.3, 0.45));
+    pen.save();
+    pen.translate(cx, out);
+    pen.rotate(Math.sin(time * 1.3) * 0.012);
+    const edge = Array.from({ length: 17 }, (_, i) => [half - (i * half) / 8, (wide ? 242 : 222) + (i % 2 ? 9 : 0)]);
+    shape(pen, 'rgb(0 0 0 / 0.3)', [[-half + 9, 6], [half + 9, 6], ...edge.map(([x, y]) => [x + 9, y + 8])]);
+    shape(pen, '#fdfbf2', [[-half, -20], [half, -20], ...edge]);
+    pen.fillStyle = '#22242c';
+    pen.textBaseline = 'middle';
+    pen.font = '900 27px "Courier New", monospace';
+    pen.textAlign = 'center';
+    pen.fillText('THE YEAR 2020', 0, 30, half * 1.8);
+    pen.font = `700 ${wide ? 23 : 15.5}px "Courier New", monospace`;
+    RECEIPT.forEach(([name, value], i) => {
+      const share = ramp(at, 0.05 + i * 0.09, 0.22 + i * 0.09);
+      if (share <= 0) return;
+      const y = 72 + i * (wide ? 35 : 31);
+      if (name === 'GROCERIES') box(pen, '#ffe34d', -half + 8, y - (wide ? 17 : 15), (half * 2 - 16) * share, wide ? 32 : 29);
+      pen.fillStyle = '#22242c';
+      pen.textAlign = 'left';
+      pen.fillText(name, -half + 16, y);
+      pen.textAlign = 'right';
+      pen.fillText(euros(value * share), half - 16, y);
+    });
+    pen.restore();
+    // The till it comes from
+    if (wide) box(pen, '#20242e', cx - half - 26, 0, half * 2 + 52, 30);
+    else box(pen, '#20242e', 0, 0, w, 104);
+  },
+  // The news of March
+  (pen, { time, width: w }, at) => {
+    fade(pen, w, [[0, '#6d0f18'], [1, '#1c0306']]);
+    const wide = w > 420;
+    for (let k = 0; k < 9; k++) box(pen, 'rgb(255 120 120 / 0.14)', 0, k * 52 + ((time * 14) % 52), w, 2);
+    const drop = ramp(at, -0.25, 0.4);
+    const steps = [0, 0.05, 0.02, 0.12, 0.1, 0.36, 0.3, 0.62, 0.55, 1];
+    const points = steps.map((value, i) => [mix(w * 0.06, w * 0.9, i / 9), mix(wide ? 112 : 142, wide ? 268 : 276, value)]);
+    const shown = drop * 9;
+    pen.lineJoin = 'round';
+    pen.strokeStyle = '#fff';
+    pen.lineWidth = 11;
+    pen.beginPath();
+    let [ex, ey, turn] = [points[0][0], points[0][1], 0];
+    points.forEach(([x, y], i) => {
+      if (i > shown + 1) return;
+      const share = i > shown ? shown + 1 - i : 1;
+      const [px, py] = points[Math.max(0, i - 1)];
+      if (i) turn = Math.atan2(y - py, x - px);
+      [ex, ey] = [mix(px, x, share), mix(py, y, share)];
+      pen.lineTo(ex, ey);
+    });
+    pen.stroke();
+    pen.save();
+    pen.translate(ex, ey);
+    pen.rotate(turn);
+    shape(pen, '#fff', [[-10, -24], [30, 0], [-10, 24]]);
+    pen.restore();
+    const shake = drop > 0.97 ? Math.sin(time * 40) * 2.5 : 0;
+    title(pen, '14,000', (wide ? w * 0.3 : w * 0.4) + shake, wide ? 212 : 240, wide ? 68 : 48, '#ffe34d');
+    box(pen, '#c8101c', 0, wide ? 56 : 84, w, 38);
+    const news = 'MARKETS FALL   •   LOCKDOWN IN FRANCE   •   ';
+    pen.font = '900 24px Arial, sans-serif';
+    const long = pen.measureText(news).width;
+    for (let x = -((time * 90) % long); x < w; x += long) title(pen, news, x, wide ? 75 : 103, 24, '#fff', 'left');
+  },
+  // What is owned, as a program on business would show it
+  (pen, { time, width: w }, at) => {
+    fade(pen, w, [[0, '#173c9a'], [1, '#050b30']]);
+    const wide = w > 420;
+    for (let k = 0; k < 7; k++) {
+      const x = ((k * 160 + time * 30) % (w + 320)) - 200;
+      shape(pen, 'rgb(120 170 255 / 0.12)', [[x + 80, 0], [x + 150, 0], [x, LINES], [x - 70, LINES]]);
+    }
+    const total = mix(34655, 80325, ramp(at, -0.15, 0.4));
+    const [left, top, room] = [wide ? w * 0.34 : 18, wide ? 106 : 142, wide ? 28 : 29];
+    title(pen, `${euros(total)} €`, wide ? w - 30 : w - 18, wide ? 74 : 112, wide ? 50 : 44, '#ffe34d', 'right');
+    const [tag, type] = wide ? [98, 19] : [58, 13];
+    const most = w - left - (wide ? 40 : 8) - (wide ? 176 : 124);
+    OWNED.forEach(([name, value, color], i) => {
+      const share = ramp(at, -0.2 + i * 0.06, 0.08 + i * 0.06);
+      const y = top + i * room;
+      title(pen, name, left + tag, y + room * 0.4, type, '#fff', 'right');
+      box(pen, 'rgb(0 0 0 / 0.35)', left + tag + 12, y + 5, (most * value * share) / 28591, room - 12);
+      box(pen, color, left + tag + 9, y + 2, (most * value * share) / 28591, room - 12);
+      title(pen, euros(value * share), left + tag + 16 + (most * value * share) / 28591, y + room * 0.4, type, '#fff', 'left');
+    });
+  },
+  // A room of the museum
+  (pen, { time, width: w }, at) => {
+    fade(pen, w, [[0, '#f1eee6'], [0.72, '#ddd8cc'], [0.73, '#a27a52'], [1, '#7a5636']]);
+    const wide = w > 420;
+    const drift = Math.sin(time * 0.5) * 8 - ramp(at, -0.4, 0.8) * (wide ? 30 : 0);
+    const frame = (x: number, y: number, fw: number, fh: number) => {
+      box(pen, 'rgb(0 0 0 / 0.25)', x + 9, y + 11, fw, fh);
+      box(pen, '#2a2622', x - 7, y - 7, fw + 14, fh + 14);
+    };
+    const s = wide ? 0.94 : w / 520;
+    const [ax, ay, aw, ah] = [(wide ? w * 0.24 : w * 0.09) + drift, wide ? 62 : 128, 170 * s, 205 * s];
+    frame(ax, ay, aw, ah);
+    // Black, and the light that slides on it
+    box(pen, '#0d0d10', ax, ay, aw, ah);
+    for (let k = 0; k < 34; k++) {
+      const shine = Math.max(0, Math.sin(k * 0.5 - time * 1.4)) ** 3;
+      box(pen, `rgb(190 200 220 / ${(0.05 + shine * 0.5).toFixed(3)})`, ax, ay + (k * ah) / 34, aw, k % 7 === 3 ? 5 : 2);
+    }
+    // A face, flat and calm, on a flat color
+    const [bx, by, bw, bh] = [ax + aw + 56 * s, ay + 20 * s, 190 * s, 160 * s];
+    frame(bx, by, bw, bh);
+    pen.save();
+    pen.beginPath();
+    pen.rect(bx, by, bw, bh);
+    pen.clip();
+    box(pen, '#f2a13b', bx, by, bw, bh);
+    const [fx, fy] = [bx + bw * 0.55, by + bh * 0.56];
+    oval(pen, '#2b1d18', fx, fy - 8 * s, 58 * s, 68 * s);
+    box(pen, '#2b1d18', fx - 58 * s, fy, 116 * s, 90 * s);
+    box(pen, '#e8b48e', fx - 15 * s, fy + 30 * s, 30 * s, 50 * s);
+    oval(pen, '#f3c5a2', fx, fy, 41 * s, 52 * s);
+    oval(pen, '#2b1d18', fx + 8 * s, fy - 42 * s, 44 * s, 20 * s, 0.2);
+    for (const side of [-1, 1]) oval(pen, '#2b1d18', fx + side * 16 * s, fy - 4 * s, 6 * s, (Math.sin(time * 0.9) > 0.96 ? 0.6 : 3.4) * s);
+    oval(pen, '#c23b3b', fx, fy + 26 * s, 12 * s, 4.4 * s);
+    pen.restore();
+  },
+];
+/** Sequences that follow each other in a scene, with the place where each one starts */
+const reel = (cuts: number[], shots: ((pen: Pen, shot: Shot, at: number) => void)[]) => (pen: Pen, shot: Shot) => {
+  const index = Math.max(0, cuts.findLastIndex((cut) => shot.at >= cut));
+  shots[index](pen, shot, shot.at - cuts[index] - 0.25);
+};
+
 export const FOOTAGE: Record<string, (pen: Pen, shot: Shot) => void> = {
   cover(pen, { width: w, time }) {
     const bars = ['#c0c0c0', '#c0c000', '#00c0c0', '#00c000', '#c000c0', '#c00000', '#0000c0'];
@@ -296,6 +622,9 @@ export const FOOTAGE: Record<string, (pen: Pen, shot: Shot) => void> = {
     pen.restore();
     for (let i = 0; i < 26; i++) oval(pen, 'rgb(190 255 200 / 0.5)', ((hash(i) * w + time * 9 * hash(i + 4)) % w), (hash(i + 30) * LINES - time * 7 * hash(i + 8) + LINES * 9) % LINES, 1.6);
   },
+
+  body: reel([-0.5, 1.1, 2.3, 3.48], BODY),
+  money: reel([-0.5, 1.15, 2.35, 3.52], MONEY),
 
   octopus(pen, { at, time, width: w }) {
     fade(pen, w, [[0, '#2fb3c4'], [0.5, '#0f6d8e'], [1, '#062c46']]);

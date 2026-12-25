@@ -1,5 +1,5 @@
 /** What the board says in each scene. */
-import { clamp, smooth } from '../engine';
+import { clamp, mix, smooth } from '../engine';
 import { BLACK, Board, WHITE, YELLOW, type Sheet } from './board';
 
 export interface Moment {
@@ -94,6 +94,14 @@ const RUNNER = [
 ];
 const BURGER = ['.1111.', '111111', '222222', '333333', '444444', '.1111.'];
 
+/** Kilos, twice a month, read on the curve of the scale */
+const WEIGHT = [61.5, 62, 62.3, 62.4, 62.2, 62.1, 62.1, 62, 62.1, 63.7, 62.2, 61.7, 61.3, 61.2, 60.2, 61.8, 62.2, 61.5, 61.5, 61.1, 61, 61.4, 61.8, 61.9];
+/** A bar on the ground, then over the head */
+const LIFTER = [
+  ['.............', '.............', '.............', '.....11......', '.....11......', '...1111......', '..11111......', '.3.1.11.1.3..', '3322222222233', '.3..1..1..3..'],
+  ['.3.........3.', '3322222222233', '.3..1..1..3..', '....1111.....', '.....11......', '....1111.....', '....1111.....', '....1..1.....', '...11..11....', '...1....1....'],
+];
+
 const HOURS = ['04:43', '05:00', '05:30', '05:40', '05:45', '05:50', '05:55'];
 
 const BARS = [RED, '#f28c28', YELLOW, GREEN, SKY, BLUE];
@@ -185,6 +193,34 @@ export const PROGRAMS: Record<string, Program> = {
     const lines = Math.ceil(256 / board.columns);
     for (let i = 0; i < eaten; i++) board.color(i % board.columns, rows - 1 - Math.floor(i / board.columns), stripes[(lines * 4 - Math.floor(i / board.columns)) % 4]);
     board.write(`${eaten} BIG MACS`.padStart(12), wide ? board.columns - 13 : 1, 0, BLACK, WHITE);
+  },
+
+  body(board, { at, time, rows, wide }) {
+    if (at < 1.95) {
+      const reach = ramp(at, 0.1, 1.2) * (board.columns - 1);
+      const floor = rows - 1;
+      const high = rows - 5;
+      let now = WEIGHT[0];
+      for (let x = 0; x <= reach; x++) {
+        const month = (x / (board.columns - 1)) * (WEIGHT.length - 1);
+        const i = Math.min(WEIGHT.length - 2, Math.floor(month));
+        now = mix(WEIGHT[i], WEIGHT[i + 1], month - i);
+        // With few columns, the two extreme days still get theirs.
+        for (const day of [9, 14]) if (x === Math.round((day / (WEIGHT.length - 1)) * (board.columns - 1))) now = WEIGHT[day];
+        const height = Math.max(1, Math.round(((now - 59.8) / 4) * high));
+        for (let y = 0; y < height; y++) board.color(x, floor - y, y === height - 1 ? WHITE : now > 63 ? RED : now < 60.8 ? BLUE : GREEN);
+      }
+      const done = at > 1.2;
+      board.write(done ? 'MAX 63.7 MAY 26' : `${now.toFixed(1)} KG`.padEnd(15), wide ? 1 : 0, wide ? 0 : 1, BLACK, done ? RED : YELLOW);
+      if (done) board.write('MIN 60.2 AUG 01', wide ? 1 : 0, wide ? 1 : 2, WHITE, BLUE);
+      return;
+    }
+    const lift = Math.sin(time * 3.4) > 0 ? 1 : 0;
+    const left = Math.floor((board.columns - 13) / 2);
+    const top = Math.max(2, Math.floor((rows - 8) / 2) + 1);
+    board.center(`${Math.round(161 * ramp(at, 2.05, 2.9))} WORKOUTS`, wide ? 0 : 1, BLACK, YELLOW);
+    sprite(board, LIFTER[lift], left, top, { 1: YELLOW, 2: WHITE, 3: RED });
+    for (let x = 0; x < board.columns; x++) board.color(x, Math.min(rows - 1, top + 9), GREY);
   },
 
   hours(board, { at, rows, time }) {

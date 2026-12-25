@@ -389,6 +389,106 @@ const battle: Game = {
   },
 };
 
+/** The status screen of a role-playing game: the body first, then what the genes say about it */
+const TRAITS: [name: string, value: string, level: number][] = [
+  ['POWER', 'ELITE', 10], ['COFFEE', 'MORE!', 8], ['WEIGHT', 'AVERAGE', 5], ['DEEP SLEEP', 'LOW', 3], ['MILK', 'NO WAY', 1],
+];
+const status: Game = {
+  palette: ['#f3fbff', '#9ad4f2', '#e2574c', '#182a56'],
+  draw(lcd, { at, time }) {
+    lcd.clear(1);
+    for (let y = 0; y < H; y += 8) for (let x = (y % 16) / 2; x < W; x += 8) lcd.dot(x, y, 0);
+    lcd.box(2, 2, 156, 140);
+    if (at < 1.85) {
+      const share = ramp(at, 0.2, 1);
+      hero(lcd, 12, 18 + Math.round(Math.abs(Math.sin(time * 3)) * -2), 'stand', false, 3);
+      lcd.text('YOANN', 60, 12, 3, { zoom: 2 });
+      lcd.text('LV 31', 60, 32, 2);
+      lcd.text('BACK', 60, 46, 3);
+      lcd.text(time % 1 < 0.65 ? 'OUCH!' : '', 104, 46, 2);
+      lcd.text('NAILS CUT', 60, 58, 3);
+      lcd.text('35', 138, 58, 2);
+      // The weight in January, May and December. The scale was broken, so the rest is a straight line.
+      const points = Array.from({ length: 12 }, (_, m) => (m < 4 ? mix(59.9, 62, m / 4) : mix(62, 59.7, (m - 4) / 7)));
+      const month = share * 11;
+      const i = Math.min(10, Math.floor(month));
+      const kilos = mix(points[i], points[i + 1], month - i);
+      const place = (m: number, value: number) => [12 + m * 12, 128 - (value - 59) * 9];
+      lcd.text(`${kilos.toFixed(1)} KG`, 12, 78, 3, { zoom: 2 });
+      for (let m = 0; m < i; m++) lcd.line(...(place(m, points[m]) as [number, number]), ...(place(m + 1, points[m + 1]) as [number, number]), 2);
+      const [x, y] = place(month, kilos);
+      lcd.line(...(place(i, points[i]) as [number, number]), x, y, 2);
+      lcd.disc(x, y, 3, 3);
+      [...'JFMAMJJASOND'].forEach((letter, m) => lcd.text(letter, 9 + m * 12, 131, m <= month ? 3 : 1));
+      return;
+    }
+    lcd.text('SKILLS', 80, 11, 3, { zoom: 2, center: true });
+    TRAITS.forEach(([name, value, level], i) => {
+      const y = 33 + i * 17;
+      const share = ramp(at, 1.95 + i * 0.13, 2.25 + i * 0.13);
+      lcd.text(name, 10, y, 3);
+      if (share > 0.9) lcd.text(value, 150 - value.length * 8, y, level < 4 ? 2 : 3);
+      for (let k = 0; k < 10; k++) lcd.rect(10 + k * 14, y + 9, 12, 4, k < level * share ? (level < 4 ? 2 : 3) : 1);
+    });
+    if (at > 2.75) lcd.text('9 CHECKS: ALL FINE', 80, 125, time % 1 < 0.7 ? 3 : 2, { center: true });
+  },
+};
+
+const COIN = [['..333..', '.32223.', '3202223', '3202223', '3202223', '.32223.', '..333..'], ['...3...', '..323..', '..323..', '..323..', '..323..', '..323..', '...3...']];
+const PIPES: [name: string, sum: number][] = [['FUND', 400], ['RISK', 300], ['NEW', 300], ['CASH', 200]];
+let coins = 0;
+let lastCoin = Infinity;
+const road: Game = {
+  palette: ['#eafff0', '#8fe3a0', '#f2a900', '#133b2c'],
+  draw(lcd, { at, time, pressed }) {
+    lcd.clear(0);
+    const spin = (i: number) => COIN[Math.floor(time * 5 + i) & 1];
+    if (at < 1.35) {
+      // The road goes up to the horizon, and the freedom flag waits there.
+      lcd.disc(80, 58, 20, 2);
+      lcd.rect(0, 58, W, 86, 1);
+      for (let y = 58; y < H; y++) {
+        const near = (y - 57) / 87;
+        const half = 3 + near * 62;
+        const x = 80 + Math.sin(near * 4 + 0.4) * (1 - near) * 26;
+        lcd.rect(x - half, y, half * 2, 1, 3);
+        if (Math.floor(1.6 / near + time * 3 + at * 9) % 2) lcd.rect(x - half * 0.05, y, half * 0.1 + 1, 1, 0);
+        if (Math.floor(1.6 / near + time * 3 + at * 9) % 2) for (const side of [-1, 1]) lcd.rect(x + side * half * 0.94, y, near * 5, 1, 2);
+      }
+      const hop = Math.abs(Math.sin(time * 9)) * 2;
+      hero(lcd, 62, 92 - hop, stride(time), false, 3);
+      for (let i = 0; i < 5; i++) {
+        const life = (time * 0.4 + i / 5) % 1;
+        lcd.sprite(spin(i), 80 + Math.sin(i * 9) * life * 70 - 4, 62 + life * 62, { zoom: life > 0.5 ? 2 : 1 });
+      }
+      lcd.rect(0, 0, W, 24, 3);
+      lcd.text(`SAVE ${Math.round(40 * ramp(at, 0.2, 0.65))}%`, 80, 5, 0, { zoom: 2, center: true });
+      return;
+    }
+    if (pressed < lastCoin) coins += 1;
+    lastCoin = pressed;
+    lcd.rect(0, 0, W, 22, 3);
+    lcd.text(`${number(1200 * ramp(at, 1.6, 2.6))} EUR`, 80, 4, 0, { zoom: 2, center: true });
+    lcd.rect(0, 136, W, 8, 3);
+    PIPES.forEach(([name, sum], i) => {
+      const x = 4 + i * 39;
+      const share = ramp(at, 1.6 + i * 0.12, 2.2 + i * 0.14);
+      const tall = Math.round((sum / 400) * 52 * share);
+      lcd.rect(x + 2, 76, 31, 60, 3);
+      lcd.rect(x + 4, 78, 27, 57, 0);
+      lcd.rect(x + 4, 135 - tall, 27, tall, 2);
+      for (let k = 0; k < tall; k += 5) lcd.rect(x + 4, 135 - k, 27, 1, 3);
+      lcd.rect(x, 70, 35, 9, 3);
+      lcd.rect(x + 2, 72, 31, 5, 1);
+      lcd.text(name.slice(0, 5), x + 17.5 - Math.min(5, name.length) * 3.5, 27, 3);
+      lcd.text(String(Math.round(sum * share)), x + 5, 39, 2);
+      if (share > 0 && share < 1) for (let k = 0; k < 2; k++) lcd.sprite(spin(k), x + 14, 46 + (((time * 1.8 + k / 2 + i * 0.2) % 1) * 26));
+    });
+    if (pressed < 0.7) lcd.sprite(spin(0), 14 + ((coins * 39) % 156), 62 - Math.sin((pressed / 0.7) * Math.PI) * 34);
+    if (coins) lcd.text(`x${coins}`, 128, 60, 3);
+  },
+};
+
 /** Eleven books, from the shortest to the longest of the year: only their number is exact. */
 const BOOKS = [64, 48, 72, 56, 80, 48, 64, 88, 56, 72, 64];
 const books: Game = {
@@ -538,4 +638,4 @@ const empty: Game = {
   },
 };
 
-export const GAMES: Record<string, Game> = { cover: boot, run, world, sleep, gym, battle, books, movies: fireflies, music, link, end, empty };
+export const GAMES: Record<string, Game> = { cover: boot, run, world, sleep, gym, battle, books, movies: fireflies, music, status, road, link, end, empty };

@@ -14,7 +14,7 @@ const EFFECTS = ['Off', 'Nega.art', 'Sepia', 'Solarize', 'Nightshot'];
 /** The date printed on each sequence. A second one takes over later in the scene. */
 const DATES: Record<string, [string, number?, string?]> = {
   cover: ['JAN  1 2020'], street: ['JAN 15 2020', 1.1, 'APR 2020'], call: ['SPRING 2020'], races: ['MAR 17 2020', 1.45, 'LATE 2020'],
-  ghost: ['NOV 21 2020'], octopus: ['OCT 10 2020'], music: ['2020'], trips: ['2020'], house: ['2020'], snowball: ['AUG 2020'], end: ['DEC 31 2020'],
+  body: ['APR 2020', 1.1, 'DEC 2020'], money: ['2020'], ghost: ['NOV 21 2020'], octopus: ['OCT 10 2020'], music: ['2020'], trips: ['2020'], house: ['2020'], snowball: ['AUG 2020'], end: ['DEC 31 2020'],
 };
 
 export function createLook(root: HTMLElement, reduced: boolean): Look {

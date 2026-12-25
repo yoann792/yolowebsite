@@ -23,6 +23,10 @@ const scenes = [
     ['0.05 1.05', '2,792,590 steps', 'Almost a walk from Paris to Kyiv.'],
     ['1.2 2.1', '7,821 a day', 'And 25,472 on the 9th of May, my longest day out.'],
   ] },
+  { name: 'body', screens: 3, stops: '0.65 1.8', beats: [
+    ['0.05 1.05', '62.5 kilos', 'I had wanted 62 or 63 for years. I stepped on the scale only once, and it was perfect.'],
+    ['1.25 2.1', '13,800 pull-ups', 'And as many abs and sit-ups. Then came tendinitis in my right elbow, and I had to stop for a month.'],
+  ] },
   { name: 'sleep', screens: 2.2, stops: '0.7', beats: [
     ['0.1 1.3', '129 days asleep', '8 hours and 32 minutes a night, 25% more than in 2021. I did not expect that.'],
   ] },
@@ -48,6 +52,14 @@ const scenes = [
   { name: 'guests', screens: 2.9, stops: '0.75 1.85', beats: [
     ['0.05 0.9', 'Featured on 22 podcasts', 'Three more than in 2021. I listened to fewer than five.'],
     ['1.2 2', 'Left off the album', 'We stopped TYPYC, our clothing brand, and the kitchen factory. I sold the two cars I was renting out.'],
+  ] },
+  { name: 'budget', screens: 3, stops: '0.65 1.8', beats: [
+    ['0.05 1.05', '49,578 euros came in', 'Twice as much as in 2021. The rent is by far the loudest track, and restaurants went up.'],
+    ['1.25 2.1', 'One flat sold', 'Out of the six in our building, for about 70,000 euros. Four others are rented out.'],
+  ] },
+  { name: 'drop', screens: 3, stops: '0.7 1.8', beats: [
+    ['0.05 1.05', 'Minus 19%', 'My portfolio fell from 245,000 to 197,775 euros. Not a great year.'],
+    ['1.25 2.1', 'Crypto goes in the safe', 'After what happened with FTX, I moved almost all of mine to a Ledger wallet.'],
   ] },
 ];
 ---
@@ -474,7 +486,7 @@ const scenes = [
     bottom: calc(100% + 6px);
     display: none;
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: repeat(7, auto);
+    grid-template-rows: repeat(9, auto);
     grid-auto-flow: column;
     margin: 0;
     padding: 6px;
@@ -487,6 +499,11 @@ const scenes = [
 
   .player:global(.listed) .list {
     display: grid;
+  }
+
+  /* The words step aside while the list is open: it covers them. */
+  :global([data-wrapped]):has(.player:global(.listed)) .copy {
+    visibility: hidden;
   }
 
   .player .list button {

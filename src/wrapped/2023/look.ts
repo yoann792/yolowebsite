@@ -4,7 +4,7 @@ import { createPress } from './press';
 import { hero, pagesOfTheYear, type Cell } from './story';
 
 /** Where the camera goes for the next page: right, down, up... in frames */
-const WAY: Spot[] = [[1, 0], [0, 1], [1, 0], [0, 1], [1, 0.0], [0, -1], [1, 0], [0, 1], [1, 0], [0, -1], [1, 0], [0, 1], [1, 0]];
+const WAY: Spot[] = [[1, 0], [0, 1], [1, 0], [0, 1], [1, 0.0], [0, -1], [1, 0], [0, 1], [1, 0], [0, -1], [1, 0], [0, 1], [1, 0], [0, 1], [1, 0], [0, -1]];
 const places = WAY.reduce<Spot[]>((all, [x, y]) => [...all, [all[all.length - 1][0] + x, all[all.length - 1][1] + y]], [[0, 0]]);
 
 export function createLook(root: HTMLElement, reduced: boolean): Look {

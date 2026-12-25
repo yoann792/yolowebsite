@@ -318,6 +318,106 @@ const snowball: Draw = (ride) => {
   }, '65,000');
 };
 
+const gym: Draw = (ride) => {
+  const { b, at, time } = ride;
+  const second = smooth(clamp((at - 0.95) / 0.35));
+  truck(ride, '#24d67a', () => {
+    b.box(-1.55, 1.06, 3.1, 0.14, '#2f6fe0', '#8ff4ff', 0.03);
+    if (second < 1) {
+      // A scale, and a needle that stays in its lane
+      b.at(0, 1.2, 1 - second, 0, () => {
+        b.poly([[-1.1, 0], [1.1, 0], [0.8, 0.42], [-0.8, 0.42]], '#4a3a8a', '#fff', 0.035);
+        b.round(0, 1.5, 1.12, '#fff', PINK, 0.09);
+        const angle = (kg: number) => Math.PI / 2 - ((kg - 62) / 8) * 1.9;
+        b.poly([[0, 1.5], ...Array.from({ length: 9 }, (_, i): Spot => [Math.cos(angle(60 + i / 2)) * 0.98, 1.5 + Math.sin(angle(60 + i / 2)) * 0.98])], '#24d67a88');
+        for (let kg = 56; kg <= 68; kg += 2) {
+          const a = angle(kg);
+          b.line([[Math.cos(a) * 1.02, 1.5 + Math.sin(a) * 1.02], [Math.cos(a) * 0.9, 1.5 + Math.sin(a) * 0.9]], '#1a0f33', 0.035);
+          b.word(String(kg), Math.cos(a) * 0.72, 1.5 + Math.sin(a) * 0.72, 0.24, '#1a0f33');
+        }
+        const a = angle(62 + Math.sin(time * 1.3) * 1.8);
+        b.line([[0, 1.5], [Math.cos(a) * 0.92, 1.5 + Math.sin(a) * 0.92]], '#e8302f', 0.07);
+        b.round(0, 1.5, 0.1, '#1a0f33');
+      });
+    }
+    if (second > 0) {
+      // Squats, then a jump
+      const beat = time * 4.2;
+      const low = clamp(-Math.sin(beat));
+      const jump = clamp(Math.sin(beat)) * 0.55;
+      b.at(0, 1.2 + jump, second, 0, () => {
+        const hip = 0.95 - low * 0.42;
+        for (const side of [-1, 1]) {
+          b.line([[side * 0.14, hip], [side * (0.24 + low * 0.34), hip * 0.55], [side * 0.26, 0.08]], '#3b57c9', 0.24);
+          b.box(side * 0.28 - 0.17, 0, 0.34, 0.15, '#fff', undefined, 0, 0.06);
+          b.line([[side * 0.28, hip + 0.68], [side * (0.55 + jump * 0.3), hip + 0.55 + jump * 0.9], [side * (0.42 + jump * 0.5), hip + 0.72 + jump * 1.4]], '#ff8a1f', 0.17);
+        }
+        b.box(-0.32, hip - 0.06, 0.64, 0.92, '#ff8a1f', '#ffd0a0', 0.03, 0.18);
+        b.round(0, hip + 1.16, 0.3, '#ffd3ae');
+        b.curve(`M-.32 ${hip + 1.2}C-.32 ${hip + 1.68} .32 ${hip + 1.68} .32 ${hip + 1.2}Z`, '#e8302f');
+        b.round(0, hip + 1.6, 0.1, '#fff');
+      });
+    }
+  }, '60-64 KG');
+};
+
+/** Crates as large as what they cost, on a bed of 3 meters: name, amount, corner, size, color */
+const CRATES: [string, number, number, number, number, number, string][] = [
+  ['RENT', 16080, -1.5, 1.1, 1.36, 1.576, '#5d6bff'], ['INVESTED', 15830, -0.12, 1.1, 1.62, 1.303, '#24a86a'],
+  ['BILLS', 11843, -1.5, 2.696, 1.36, 1.161, '#e8304e'], ['RESTAURANTS', 3853, -0.12, 2.423, 0.8, 0.642, '#ff8a3d'],
+  ['GROCERIES', 2999, 0.7, 2.423, 0.8, 0.5, '#c23fa4'], ['BARS', 1367, 0.7, 2.943, 0.8, 0.228, '#1fa8c8'],
+];
+const crates: Draw = (ride) => {
+  const { b, at, time } = ride;
+  truck(ride, YELLOW, () => {
+    CRATES.forEach(([name, value, x, y, w, h, color], i) => {
+      const fall = smooth(clamp((at + 0.45 - i * 0.09) / 0.3));
+      if (!fall) return;
+      const loud = name === 'BILLS' ? smooth(clamp((at - 1.05) / 0.3)) : 0;
+      const shake = loud * Math.sin(time * 28) * 0.02;
+      b.at(x + w / 2 + shake, y + h / 2 + (1 - fall) * 2.6, 1 + loud * 0.12, shake, () => {
+        if (loud) b.lamp(0, 0, 1.5, '#ff2040');
+        b.box(-w / 2, -h / 2, w, h, color, '#fff', 0.03, 0.03);
+        for (const side of [-1, 1]) b.line([[side * (w / 2 - 0.07), -h / 2 + 0.05], [side * (w / 2 - 0.07), h / 2 - 0.05]], '#ffffff55', 0.025);
+        const size = Math.min(h * 0.4, (w * 1.55) / name.length, 0.42);
+        b.word(name, 0, h > 0.4 ? size * 0.42 : 0, size, '#fff');
+        if (h > 0.4) b.word(value.toLocaleString('en-US'), 0, -size * 0.6, size * 0.82, '#fff');
+      });
+    });
+  }, '61,042');
+};
+
+const gold: Draw = (ride) => {
+  const { b, at, time } = ride;
+  // 61 bars, one for 10,000 euros: crypto, stocks, art, startups
+  const kinds: [number, string, string][] = [[32, '#ff9a2e', '#ffe0a0'], [52, '#24c87a', '#c8ffd8'], [59, '#c25fff', '#f0d0ff'], [61, '#33c8ff', '#d0f8ff']];
+  const lost = smooth(clamp((at - 2.1) / 0.3));
+  truck(ride, YELLOW, () => {
+    const count = Math.floor(mix(33, 61, smooth(clamp((at + 0.05) / 0.65))));
+    const told = smooth(clamp((at - 1.05) / 0.4));
+    let n = 0;
+    for (let row = 0; n < count; row++) {
+      const wide = 11 - row;
+      for (let i = 0; i < wide && n < count; i++, n++) {
+        const [x, y]: Spot = [(i - (wide - 1) / 2) * 0.285, 1.1 + row * 0.235];
+        const [, color, edge] = told * 61 > n ? kinds.find(([end]) => n < end)! : [0, '#ffc21f', '#fff3b0'];
+        b.poly([[x - 0.135, y], [x + 0.135, y], [x + 0.1, y + 0.2], [x - 0.1, y + 0.2]], color, edge, 0.018);
+        if (Math.floor(time * 5) % 61 === n) b.lamp(x, y + 0.14, 0.5, '#fff6c0');
+      }
+    }
+  }, '611,487');
+  if (lost > 0) {
+    // Three coins of five fall off the truck.
+    for (let i = 0; i < 5; i++) {
+      const drop = i < 3 ? ((time * 0.55 + i / 3) % 1) * lost : 0;
+      b.at(-1.55 + i * 0.36 - drop * 1.2, 3.75 + Math.sin(time * 3 + i) * 0.05 + Math.sin(drop * Math.PI) * 0.5 - drop * drop * 3.4, lost, drop * 6, () => {
+        b.round(0, 0, 0.23, i < 3 ? '#a89ab8' : '#24d67a', '#fff', 0.03);
+        b.word('100', 0, -0.01, 0.17, '#1a0f33');
+      });
+    }
+  }
+};
+
 const house: Draw = (ride) => {
   const { b, at } = ride;
   // The flat moves with its street front.
@@ -335,4 +435,4 @@ const house: Draw = (ride) => {
   }, 'AIX');
 };
 
-export const convoy: Record<string, Draw> = { years: billboard, godfather, run: donuts, york: taxi, sleep: bed, screens: phone, crow, robot, music: speakers, safe, snowball, aix: house };
+export const convoy: Record<string, Draw> = { years: billboard, godfather, run: donuts, body: gym, budget: crates, worth: gold, york: taxi, sleep: bed, screens: phone, crow, robot, music: speakers, safe, snowball, aix: house };
