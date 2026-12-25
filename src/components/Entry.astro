@@ -335,8 +335,20 @@ import Console from '../wrapped/2018/Console.astro';
 
     const frame = (now: number) => {
       if (signal.aborted) return;
-      // A hidden tab stops the frames: cap the step so nothing jumps on return.
-      const delta = Math.min((now - last) / 1000, 0.05);
+      try {
+        step(now);
+        requestAnimationFrame(frame);
+      } catch (error) {
+        // Whatever breaks in the game, the visitor gets in.
+        console.error(error);
+        page.inert = false;
+        close();
+      }
+    };
+    const step = (now: number) => {
+      // The first frame can be dated before the start of the script. A hidden tab stops
+      // the frames: cap the step so nothing jumps on return.
+      const delta = Math.max(0, Math.min((now - last) / 1000, 0.05));
       last = now;
       time += delta;
       pressed += delta;
@@ -353,7 +365,6 @@ import Console from '../wrapped/2018/Console.astro';
       a.classList.toggle('down', pressed < 0.14);
       pad.classList.toggle('down', game.phase === 'playing' || game.phase === 'arriving');
       entry.classList.add('ready');
-      requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);
   }
