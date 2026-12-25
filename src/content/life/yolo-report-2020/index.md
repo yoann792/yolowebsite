@@ -641,7 +641,7 @@ That’s a great product if you want to invest money without the hassle of picki
 
 **Crypto**
 
-My cryptocurrency portfolio exploded. I had something like less than €2k invested in 2019. I invested around €4,000 in 2020 and my portfolio is now worth around €15,650 → a 250% increase. I use Shrimpy to automate my crypto investments for the curious. [Here’s a referral code is you want](<https://shrimpy.io/referral?r=sG7X7tg74>). ;)
+My cryptocurrency portfolio exploded. I had something like less than €2k invested in 2019. I invested around €4,000 in 2020 and my portfolio is now worth around €15,650 → a 160% increase. I use Shrimpy to automate my crypto investments for the curious. [Here’s a referral code is you want](<https://shrimpy.io/referral?r=sG7X7tg74>). ;)
 
 My strategy is simple: 70% Bitcoin et 30% Ethereum with a rebalancing every 2 weeks.
 
