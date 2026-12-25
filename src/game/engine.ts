@@ -1,132 +1,136 @@
-// Game rules only: no DOM, no drawing. Everything moves from tile to tile.
+// Game rules only: no DOM, no drawing. The hero runs alone, the visitor only makes them jump.
+// Distances are pixels of the small screen, heights go up from the ground.
 
-export type Dir = 'up' | 'down' | 'left' | 'right';
-export type Phase = 'attract' | 'ready' | 'playing' | 'dying' | 'over' | 'won';
-export type Sound = 'dot' | 'power' | 'ghost' | 'death' | 'win';
+export type Phase = 'title' | 'playing' | 'growing' | 'arriving' | 'leaping' | 'won';
+export type Sound = 'jump' | 'coin' | 'stomp' | 'hurt' | 'block' | 'grow' | 'win';
 
-// # wall, . dot, o power dot, - ghost door, G ghost house, S start, space empty
-export const MAZE = [
-  '###########',
-  '#o.......o#',
-  '#.##.#.##.#',
-  '#.........#',
-  '#.#.#-#.#.#',
-  '..#.#G#.#..',
-  '#.#.###.#.#',
-  '#....S....#',
-  '#.##.#.##.#',
-  '#o.......o#',
-  '###########',
-];
-export const COLS = MAZE[0].length;
-export const ROWS = MAZE.length;
+export const HERO = { width: 10, height: 22 };
+export const BLOCK = 16;
+/** Height of the bottom of the blocks: any jump under them hits. */
+export const ROW = 42;
+/** Where the hero stands on the screen */
+const LEAD = 46;
 
-export const VECTORS: Record<Dir, [number, number]> = {
-  up: [0, -1],
-  left: [-1, 0],
-  down: [0, 1],
-  right: [1, 0],
-};
-const DIRS = Object.keys(VECTORS) as Dir[];
-const OPPOSITE: Record<Dir, Dir> = { up: 'down', down: 'up', left: 'right', right: 'left' };
+const SPEED = 74;
+const GRAVITY = 620;
+const JUMP = 225;
+/** A press slightly too early still counts. */
+const BUFFER = 0.16;
 
-const PLAYER_SPEED = 6.4; // tiles per second
-const GHOST_SPEED = 3.4;
-const SCARED_SPEED = 2.2;
-const SCARED_TIME = 7;
-const SCATTER_TIME = 4;
-const CHASE_TIME = 7;
-
-const HOUSE = { x: 5, y: 5 };
-const EXIT = { x: 5, y: 3 }; // just above the door
-
-interface Mover {
+export interface Coin {
   x: number;
   y: number;
-  dir: Dir;
-  /** How far along the way to the next tile, from 0 to 1. */
-  progress: number;
-  moving: boolean;
 }
-
-export interface Ghost extends Mover {
-  id: number;
-  scared: boolean;
-  /** Seconds left in the house before coming out. */
-  wait: number;
+export interface Snail {
+  x: number;
+  /** Seconds since it was stomped */
+  flat: number;
 }
-
-const wrap = (x: number) => (x + COLS) % COLS;
-export const tileAt = (x: number, y: number) => MAZE[y]?.[wrap(x)] ?? '#';
-const key = (x: number, y: number) => y * COLS + x;
-
-function canEnter(x: number, y: number, ghost: boolean) {
-  const tile = tileAt(x, y);
-  if (tile === '#') return false;
-  return ghost || (tile !== '-' && tile !== 'G');
+/** Two bricks around a box that holds the mushroom */
+export interface Row {
+  x: number;
+  /** Seconds since it was hit */
+  hit: number;
+}
+export interface Mushroom {
+  x: number;
+  y: number;
+  speed: number;
+  /** Seconds since it left the box */
+  age: number;
+  landed: boolean;
+}
+export interface Spark {
+  x: number;
+  y: number;
+  dx: number;
+  dy: number;
+  life: number;
+  kind: 'star' | 'dust';
 }
 
 export class Game {
-  phase: Phase = 'attract';
+  phase: Phase = 'title';
   phaseTime = 0;
-  score = 0;
-  lives = 3;
-  dots = new Map<number, 'dot' | 'power'>();
-  player!: Mover;
-  ghosts: Ghost[] = [];
-  scaredTime = 0;
-  wanted: Dir | null = null;
+  coins = 0;
+  jumps = 0;
+  camera = 0;
+  hero = { x: 0, y: 0, speed: 0, grounded: true, tall: false, hurt: 0, run: 0, pushing: false };
+  crates: number[] = [];
+  treasure: Coin[] = [];
+  snails: Snail[] = [];
+  rows: Row[] = [];
+  mushroom: Mushroom | null = null;
+  sparks: Spark[] = [];
+  /** Left side of the computer at the end of the road */
+  computer: number | null = null;
 
-  private clock = 0;
-  private combo = 0;
+  private wanted = Infinity;
+  private leap = { x: 0, y: 0 };
   private onSound: (sound: Sound) => void;
-  private random: () => number;
 
-  constructor(onSound: (sound: Sound) => void = () => {}, random: () => number = Math.random) {
+  constructor(onSound: (sound: Sound) => void = () => {}) {
     this.onSound = onSound;
-    this.random = random;
     this.reset();
-  }
-
-  /** Real-valued position, for drawing and collisions. */
-  static position(m: Mover) {
-    const [dx, dy] = VECTORS[m.dir];
-    return { x: m.x + dx * m.progress, y: m.y + dy * m.progress };
   }
 
   start() {
+    if (this.phase !== 'title') return;
     this.reset();
-    this.setPhase('ready');
+    this.setPhase('playing');
+    // Something to pick up, something to jump over, someone to jump on, then the box.
+    this.arc(84, 5, 0);
+    this.crates = [158];
+    this.arc(150, 3, 34);
+    this.snails = [{ x: 262, flat: -1 }];
+    this.rows = [{ x: 338, hit: -1 }];
   }
 
-  steer(dir: Dir) {
-    this.wanted = dir;
+  press() {
+    this.wanted = 0;
   }
 
   update(dt: number) {
     this.phaseTime += dt;
-    if (this.phase === 'ready' && this.phaseTime > 1.2) this.setPhase('playing');
-    if (this.phase === 'dying' && this.phaseTime > 1.1) {
-      if (this.lives === 0) {
-        this.setPhase('over');
-      } else {
-        this.placeMovers();
-        this.setPhase('ready');
-      }
+    this.wanted += dt;
+    this.moveSparks(dt);
+    for (const row of this.rows) if (row.hit >= 0) row.hit += dt;
+    for (const snail of this.snails) {
+      if (snail.flat >= 0) snail.flat += dt;
+      else snail.x -= 9 * dt;
     }
-    if (this.phase !== 'playing') return;
 
-    this.clock += dt;
-    if (this.scaredTime > 0) {
-      this.scaredTime -= dt;
-      if (this.scaredTime <= 0) this.ghosts.forEach((g) => (g.scared = false));
+    if (this.phase === 'growing') {
+      if (this.phaseTime > 0.75) {
+        this.computer = this.camera + 172;
+        this.setPhase('arriving');
+      }
+      return;
     }
-    this.movePlayer(dt);
-    for (const ghost of this.ghosts) {
-      this.moveGhost(ghost, dt);
-      this.collide(ghost);
-      if (this.phase !== 'playing') return;
+    if (this.phase === 'won') return;
+    if (this.phase === 'leaping') {
+      this.fly();
+      return;
     }
+
+    if (this.phase === 'title') this.demo();
+    this.run(dt);
+    this.collect();
+    this.meetSnails();
+    if (this.phase === 'playing') {
+      this.hitRows();
+      this.moveMushroom(dt);
+    }
+    if (this.computer !== null && this.hero.x > this.computer - 30 && this.hero.grounded) {
+      this.leap = { x: this.hero.x, y: this.hero.y };
+      this.hero.grounded = false;
+      this.onSound('jump');
+      this.setPhase('leaping');
+    }
+    const ahead = this.hero.x - LEAD;
+    // Once the computer shows, the picture settles on it.
+    const goal = this.computer === null ? ahead : Math.min(ahead, this.computer - 84);
+    this.camera += (goal - this.camera) * (1 - Math.exp(-dt * 14));
   }
 
   private setPhase(phase: Phase) {
@@ -135,143 +139,194 @@ export class Game {
   }
 
   private reset() {
-    this.score = 0;
-    this.lives = 3;
-    this.dots.clear();
-    MAZE.forEach((row, y) =>
-      [...row].forEach((tile, x) => {
-        if (tile === '.') this.dots.set(key(x, y), 'dot');
-        if (tile === 'o') this.dots.set(key(x, y), 'power');
-      }),
-    );
-    this.placeMovers();
+    this.coins = 0;
+    this.jumps = 0;
+    this.hero = { x: 24, y: 0, speed: 0, grounded: true, tall: false, hurt: 0, run: 0, pushing: false };
+    this.camera = this.hero.x - LEAD;
+    this.crates = [];
+    this.treasure = [];
+    this.snails = [];
+    this.rows = [];
+    this.sparks = [];
+    this.mushroom = null;
+    this.computer = null;
+    this.wanted = Infinity;
   }
 
-  private placeMovers() {
-    const y = MAZE.findIndex((row) => row.includes('S'));
-    this.player = { x: MAZE[y].indexOf('S'), y, dir: 'left', progress: 0, moving: false };
-    this.wanted = null;
-    this.scaredTime = 0;
-    this.clock = 0;
-    this.ghosts = [
-      { id: 0, ...EXIT, wait: 0 },
-      { id: 1, ...HOUSE, wait: 3 },
-    ].map((g) => ({ ...g, dir: 'left' as Dir, progress: 0, moving: false, scared: false }));
-  }
-
-  private movePlayer(dt: number) {
-    const p = this.player;
-    // Turning back is allowed anywhere, even between two tiles.
-    if (this.wanted === OPPOSITE[p.dir] && p.progress > 0) {
-      const [dx, dy] = VECTORS[p.dir];
-      p.x = wrap(p.x + dx);
-      p.y += dy;
-      p.progress = 1 - p.progress;
-      p.dir = this.wanted;
+  /** Coins in line, or over an obstacle when there is a height */
+  private arc(x: number, count: number, height: number) {
+    for (let i = 0; i < count; i++) {
+      const bend = height ? Math.sin(((i + 0.5) / count) * Math.PI) * height : 8;
+      this.treasure.push({ x: x + i * 13, y: bend });
     }
-    let left = PLAYER_SPEED * dt;
-    while (left > 0) {
-      if (p.progress === 0) {
-        if (this.wanted && this.isOpen(p, this.wanted, false)) p.dir = this.wanted;
-        p.moving = this.wanted !== null && this.isOpen(p, p.dir, false);
-        if (!p.moving) return;
+  }
+
+  /** Behind the title, the hero plays alone on an endless road. */
+  private demo() {
+    const { hero } = this;
+    const last = Math.max(hero.x, ...this.crates, ...this.snails.map(({ x }) => x));
+    if (last < hero.x + 180) {
+      if (this.crates.length <= this.snails.length) {
+        this.crates.push(last + 110);
+        this.arc(last + 102, 3, 34);
+      } else this.snails.push({ x: last + 120, flat: -1 });
+    }
+    const near = (x: number, distance: number) => x > hero.x && x - hero.x < distance;
+    if (hero.grounded && (this.crates.some((x) => near(x, 22)) || this.snails.some(({ x, flat }) => flat < 0 && near(x, 44)))) this.press();
+  }
+
+  private floor(x: number) {
+    const half = HERO.width / 2;
+    return this.crates.some((crate) => x + half > crate && x - half < crate + BLOCK) ? BLOCK : 0;
+  }
+
+  private run(dt: number) {
+    const { hero } = this;
+    hero.hurt = Math.max(0, hero.hurt - dt);
+
+    if (hero.grounded && this.wanted < BUFFER && this.phase !== 'arriving') {
+      this.wanted = Infinity;
+      this.jumps += 1;
+      hero.speed = JUMP;
+      hero.grounded = false;
+      this.dust(hero.x - 3);
+      if (this.phase === 'playing') this.onSound('jump');
+    }
+
+    let speed = this.phase === 'arriving' ? 105 : SPEED;
+    // They slow down to watch where the mushroom goes.
+    if (this.mushroom && !this.mushroom.landed) speed = 16;
+    if (hero.hurt > 0.75) speed = -50;
+    const next = hero.x + speed * dt;
+    // A crate stops the hero, who keeps on running against it.
+    hero.pushing = this.floor(next) > hero.y + 0.5;
+    if (!hero.pushing) hero.x = next;
+    hero.run += dt * (hero.pushing ? 0.7 : Math.abs(speed) / SPEED);
+
+    const floor = this.floor(hero.x);
+    if (hero.grounded && hero.y > floor) hero.grounded = false;
+    if (!hero.grounded) {
+      hero.speed -= GRAVITY * dt;
+      hero.y += hero.speed * dt;
+      if (hero.y <= floor && hero.speed <= 0) {
+        hero.y = floor;
+        hero.speed = 0;
+        hero.grounded = true;
+        this.dust(hero.x);
       }
-      const step = Math.min(left, 1 - p.progress);
-      p.progress += step;
-      left -= step;
-      if (p.progress >= 1 - 1e-9) {
-        this.arrive(p);
-        this.eat();
-        if (this.phase !== 'playing') return;
+    }
+  }
+
+  private collect() {
+    const { hero } = this;
+    this.treasure = this.treasure.filter(({ x, y }) => {
+      const taken = Math.abs(x + 4 - hero.x) < 9 && y + 9 > hero.y && y < hero.y + HERO.height;
+      if (taken) {
+        this.coins += 1;
+        this.burst(x + 4, y + 4, 4);
+        if (this.phase === 'playing') this.onSound('coin');
       }
-    }
-  }
-
-  private moveGhost(g: Ghost, dt: number) {
-    if (g.wait > 0) {
-      g.wait -= dt;
-      return;
-    }
-    let left = (g.scared ? SCARED_SPEED : GHOST_SPEED) * dt;
-    while (left > 0) {
-      if (g.progress === 0) g.dir = this.chooseDir(g);
-      g.moving = true;
-      const step = Math.min(left, 1 - g.progress);
-      g.progress += step;
-      left -= step;
-      if (g.progress >= 1 - 1e-9) this.arrive(g);
-    }
-  }
-
-  private arrive(m: Mover) {
-    const [dx, dy] = VECTORS[m.dir];
-    m.x = wrap(m.x + dx);
-    m.y += dy;
-    m.progress = 0;
-  }
-
-  private isOpen(m: Mover, dir: Dir, ghost: boolean) {
-    const [dx, dy] = VECTORS[dir];
-    return canEnter(m.x + dx, m.y + dy, ghost);
-  }
-
-  private chooseDir(g: Ghost): Dir {
-    const inHouse = 'G-'.includes(tileAt(g.x, g.y));
-    const options = DIRS.filter((d) => {
-      const [dx, dy] = VECTORS[d];
-      // Once outside, the house is closed.
-      if (!inHouse && 'G-'.includes(tileAt(g.x + dx, g.y + dy))) return false;
-      return this.isOpen(g, d, true) && (inHouse || d !== OPPOSITE[g.dir]);
+      return !taken && x > this.camera - 20;
     });
-    if (options.length === 0) return OPPOSITE[g.dir];
-    if (!inHouse && (g.scared || (g.id === 1 && this.random() < 0.5))) {
-      return options[Math.floor(this.random() * options.length)];
-    }
-    const target = inHouse ? EXIT : this.target(g);
-    const distance = (d: Dir) => {
-      const [dx, dy] = VECTORS[d];
-      return (g.x + dx - target.x) ** 2 + (g.y + dy - target.y) ** 2;
-    };
-    return options.reduce((best, d) => (distance(d) < distance(best) ? d : best));
   }
 
-  private target(g: Ghost) {
-    const scatter = this.clock % (SCATTER_TIME + CHASE_TIME) < SCATTER_TIME;
-    if (scatter) return [{ x: COLS - 2, y: 1 }, { x: 1, y: 1 }][g.id];
-    return this.player;
-  }
-
-  private eat() {
-    const at = key(this.player.x, this.player.y);
-    const dot = this.dots.get(at);
-    if (!dot) return;
-    this.dots.delete(at);
-    this.score += dot === 'power' ? 50 : 10;
-    this.onSound(dot);
-    if (dot === 'power') {
-      this.combo = 0;
-      this.scaredTime = SCARED_TIME;
-      this.ghosts.forEach((g) => (g.scared = true));
-    }
-    if (this.dots.size === 0) {
-      this.setPhase('won');
-      this.onSound('win');
+  private meetSnails() {
+    const { hero } = this;
+    for (const snail of this.snails) {
+      if (snail.flat >= 0 || hero.hurt || Math.abs(snail.x + 8 - hero.x) > 11 || hero.y > 11) continue;
+      if (!hero.grounded && hero.speed < 0) {
+        snail.flat = 0;
+        hero.speed = 165;
+        this.burst(snail.x + 8, 8, 6);
+        if (this.phase === 'playing') this.onSound('stomp');
+      } else {
+        // Nobody loses here: a bump, and they go on.
+        hero.hurt = 1;
+        hero.speed = 110;
+        hero.grounded = false;
+        if (this.phase === 'playing') this.onSound('hurt');
+      }
     }
   }
 
-  private collide(g: Ghost) {
-    const a = Game.position(this.player);
-    const b = Game.position(g);
-    if (Math.hypot(a.x - b.x, a.y - b.y) > 0.65) return;
-    if (g.scared) {
-      this.combo += 1;
-      this.score += 100 * 2 ** this.combo;
-      this.onSound('ghost');
-      Object.assign(g, { ...HOUSE, progress: 0, scared: false, wait: 3 });
+  private hitRows() {
+    const { hero } = this;
+    const last = this.rows.at(-1)!;
+    if (this.mushroom) return;
+    const over = hero.x + 5 > last.x && hero.x - 5 < last.x + BLOCK * 3;
+    if (over && hero.y + HERO.height > ROW) {
+      last.hit = 0;
+      hero.y = ROW - HERO.height;
+      hero.speed = -30;
+      this.mushroom = { x: last.x + BLOCK, y: ROW, speed: 0, age: 0, landed: false };
+      this.burst(last.x + BLOCK * 1.5, ROW + 8, 8);
+      this.onSound('block');
+    } else if (hero.x > last.x + BLOCK * 3 + 6) {
+      // Missed: there is always another one a little further.
+      this.rows.push({ x: last.x + 128, hit: -1 });
+    }
+  }
+
+  private moveMushroom(dt: number) {
+    const { mushroom, hero } = this;
+    if (!mushroom) return;
+    mushroom.age += dt;
+    const row = this.rows.at(-1)!;
+    if (mushroom.age < 0.4) {
+      mushroom.y = ROW + BLOCK * (mushroom.age / 0.4);
       return;
     }
-    this.lives -= 1;
-    this.setPhase('dying');
-    this.onSound('death');
+    // It never runs away: from behind, it catches up.
+    mushroom.x += (mushroom.x + 8 < hero.x ? 120 : mushroom.landed ? 34 : 80) * dt;
+    const floor = mushroom.x < row.x + BLOCK * 3 ? ROW + BLOCK : 0;
+    if (mushroom.y > floor) {
+      mushroom.speed -= GRAVITY * dt;
+      mushroom.y = Math.max(floor, mushroom.y + mushroom.speed * dt);
+      if (mushroom.y === 0) mushroom.landed = true;
+    } else mushroom.speed = 0;
+
+    if (Math.abs(mushroom.x + 8 - hero.x) < 12 && Math.abs(mushroom.y - hero.y) < 18) {
+      this.mushroom = null;
+      hero.tall = true;
+      hero.hurt = 0;
+      this.burst(hero.x, hero.y + 14, 16);
+      this.onSound('grow');
+      this.setPhase('growing');
+    }
+  }
+
+  /** The last jump, straight into the screen of the computer */
+  private fly() {
+    const t = Math.min(1, this.phaseTime / 0.6);
+    const to = { x: this.computer! + 22, y: 17 };
+    this.hero.x = this.leap.x + (to.x - this.leap.x) * t;
+    this.hero.y = this.leap.y + (to.y - this.leap.y) * t + Math.sin(t * Math.PI) * 34;
+    if (t === 1) {
+      this.burst(to.x, 26, 18);
+      this.onSound('win');
+      this.setPhase('won');
+    }
+  }
+
+  private burst(x: number, y: number, count: number) {
+    for (let i = 0; i < count; i++) {
+      const angle = (i / count) * Math.PI * 2 + 0.4;
+      const force = 34 + (i % 3) * 16;
+      this.sparks.push({ x, y, dx: Math.cos(angle) * force, dy: Math.sin(angle) * force + 20, life: 0.5, kind: 'star' });
+    }
+  }
+
+  private dust(x: number) {
+    for (const side of [-1, 1]) this.sparks.push({ x, y: this.hero.y + 1, dx: side * 16, dy: 9, life: 0.28, kind: 'dust' });
+  }
+
+  private moveSparks(dt: number) {
+    for (const spark of this.sparks) {
+      spark.life -= dt;
+      spark.x += spark.dx * dt;
+      spark.y += spark.dy * dt;
+      if (spark.kind === 'star') spark.dy -= 150 * dt;
+    }
+    this.sparks = this.sparks.filter(({ life }) => life > 0);
   }
 }

@@ -14,6 +14,16 @@ const apps = [
   { name: 'Facebook', hours: 5, box: [250, 830, 190, 70], note: '5 hours. Down 88%.' },
   { name: 'Amazon', hours: 4, box: [460, 830, 170, 70], note: '4 hours. Almost as much as Facebook.' },
 ];
+interface Props {
+  /** Printed above the screen */
+  caption?: string;
+  /** Without them, plain chips stand on the board. */
+  withApps?: boolean;
+}
+const { caption = '31.57 YEARS OLD, BATTERIES INCLUDED', withApps = true } = Astro.props;
+const parts: [name: string, x: number, y: number, width: number, height: number][] = [
+  ['YOLO-98', 250, 700, 230, 190], ['RAM', 40, 700, 150, 110], ['ROM', 540, 700, 120, 150], ['SOUND', 300, 960, 150, 80],
+];
 const pins = (count: number) => Array.from({ length: count }, (_, i) => i);
 const traces = [
   'M205 440V470', 'M520 440V520', 'M310 600H330', 'M310 720H330', 'M488 730H508', 'M130 805V830', 'M340 805V830', 'M560 805V830',
@@ -68,6 +78,14 @@ const traces = [
         <circle cx="160" cy="1050" r="62" /><circle cx="455" cy="1100" r="38" /><circle cx="570" cy="1040" r="38" />
       </g>
       {pins(9).map((i) => <rect x={250 + i * 17} y={960 + (i % 3) * 24} width="12" height="18" rx="2" fill={i % 2 ? '#d8b98a' : '#30343d'} />)}
+      {!withApps && parts.map(([name, x, y, width, height]) => (
+        <g class="part">
+          <path d={pins(Math.floor(width / 22)).map((i) => `M${x + 14 + i * 22} ${y - 12}V${y + height + 12}`).join('')} />
+          <rect x={x} y={y} width={width} height={height} rx="8" />
+          <circle cx={x + 18} cy={y + 18} r="6" />
+          <text x={x + width / 2} y={y + height / 2 + 10}>{name}</text>
+        </g>
+      ))}
       <g class="speaker">
         <circle cx="560" cy="1150" r="66" fill="#c9ccd4" /><circle cx="560" cy="1150" r="54" fill="#17181d" />
         <circle class="cone" cx="560" cy="1150" r="42" fill="#34363f" /><circle class="cone" cx="560" cy="1150" r="16" fill="#8b8f9b" />
@@ -75,7 +93,7 @@ const traces = [
     </svg>
     <div class="chips" data-chips>
       {
-        apps.map(({ name, hours, note, box: [x, y, width, height] }) => (
+        withApps && apps.map(({ name, hours, note, box: [x, y, width, height] }) => (
           <button type="button" data-note={`${name}: ${note}`} tabindex="-1" style={`left: ${x}px; top: ${y}px; width: ${width}px; height: ${height}px; --size: ${Math.min(74, Math.max(30, Math.sqrt(hours) * 4.4))}px`}>
             <b>{name}</b>
             <span>{hours} h</span>
@@ -119,7 +137,7 @@ const traces = [
     <path class="edge" d="M60 6H720Q774 6 774 60V1190Q774 1324 620 1324H160Q6 1324 6 1190V60Q6 6 60 6Z" />
     <path class="light" d="M26 1180V66Q26 26 66 26H700" />
     <text class="brand" x="390" y="677">YOLO POCKET</text>
-    <text class="small" x="150" y="160">31.57 YEARS OLD, BATTERIES INCLUDED</text>
+    <text class="small" x="150" y="160">{caption}</text>
     <circle class="led" cx="122" cy="330" r="10" />
     <g class="ring"><circle cx="200" cy="880" r="136" /><rect x="425" y="776" width="294" height="230" rx="110" transform="rotate(-26 572 890)" /></g>
     <g class="holes">{pins(6).map((i) => <path d={`M${520 + i * 34} ${1236 - i * 6}L${570 + i * 34} ${1120 - i * 6}`} />)}</g>
@@ -212,6 +230,11 @@ const traces = [
   .pulse { stroke: #eaffb0; stroke-dasharray: 1.2 8; animation: pulse 1.2s linear infinite; opacity: var(--open, 0); }
   @keyframes pulse { to { stroke-dashoffset: -9.2; } }
   .cone { transform-origin: 560px 1150px; scale: var(--boom, 1); }
+
+  .part path { stroke: #d7dae2; stroke-width: 9; }
+  .part rect { fill: #1c1d25; stroke: #4a4e5c; stroke-width: 4; }
+  .part circle { fill: #4a4e5c; }
+  .part text { fill: #ffd65a; font-size: 24px; text-anchor: middle; }
 
   .chips button {
     position: absolute;
