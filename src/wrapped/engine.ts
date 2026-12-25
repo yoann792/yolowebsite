@@ -122,7 +122,7 @@ export function startWrapped(root: HTMLElement, createLook: (reduced: boolean) =
   // Browsers stop calling this in a hidden tab. With reduced motion, only the scroll draws.
   const loop = (now: number) => {
     render(now);
-    if (!reduced) requestAnimationFrame(loop);
+    if (!reduced && root.isConnected) requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
 
@@ -174,6 +174,8 @@ export function startWrapped(root: HTMLElement, createLook: (reduced: boolean) =
 
   addEventListener('keydown', (event) => {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
+    // The window was closed, or another one is in front.
+    if (!root.isConnected || frame.classList.contains('behind')) return;
     // In a text field, the arrows move the cursor.
     const typing = event.target instanceof HTMLInputElement;
     if (event.key === 'ArrowRight' && !typing) next();

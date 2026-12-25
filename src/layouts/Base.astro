@@ -16,6 +16,10 @@ const { title } = Astro.props;
     <meta name="theme-color" content="#000000" />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <title>{title}</title>
+    <!-- Opened in a window of the desktop: see src/desktop/windows.ts -->
+    <script is:inline>
+      if (window !== parent && /^window-/.test(name)) document.documentElement.classList.add('framed');
+    </script>
     <slot name="head" />
   </head>
   <body>

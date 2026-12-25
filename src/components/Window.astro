@@ -9,9 +9,11 @@ interface Props {
   zoom?: boolean;
   /** Fills the box it is put in, instead of the middle of the desktop */
   compact?: boolean;
+  /** Shows whole pages of the site instead of a content */
+  frame?: boolean;
 }
 
-const { title, status, back = '/', zoom, compact } = Astro.props;
+const { title, status, back = '/', zoom, compact, frame } = Astro.props;
 ---
 
 <section class:list={['window', { compact }]}>
@@ -21,9 +23,16 @@ const { title, status, back = '/', zoom, compact } = Astro.props;
     {zoom && <button class="zoom" type="button" data-zoom aria-label="Plein écran" />}
   </div>
   {status && <p class="status">{status}</p>}
-  <div class:list={['content', { bleed: zoom || compact }]}>
-    <slot />
-  </div>
+  {
+    frame ? (
+      <div class="pages" data-pages />
+    ) : (
+      <div class:list={['content', { bleed: zoom || compact }]}>
+        <slot />
+      </div>
+    )
+  }
+  {!compact && <i class="grow" data-grow />}
 </section>
 
 <style>
@@ -33,6 +42,7 @@ const { title, status, back = '/', zoom, compact } = Astro.props;
     height: calc(100% - 48px);
     min-height: 260px;
     place-self: center;
+    position: relative;
     display: flex;
     flex-direction: column;
     padding: 0 5px 5px;
@@ -52,6 +62,45 @@ const { title, status, back = '/', zoom, compact } = Astro.props;
     min-height: 0;
   }
 
+  /* Moved or resized by src/desktop/windows.ts */
+  .placed {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--w);
+    height: var(--h);
+    min-height: 0;
+  }
+
+  /* It takes the place of a window already open. */
+  .instead {
+    animation: none;
+  }
+
+  .pages {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    border: 1px solid var(--ink);
+    background: var(--paper);
+  }
+
+  .window:global(.zoomed) .pages {
+    border: 0;
+  }
+
+  .pages :global(iframe) {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  /* The next page, until it is ready */
+  .pages :global(iframe + iframe) {
+    visibility: hidden;
+  }
+
   .title-bar {
     position: relative;
     flex: none;
@@ -59,6 +108,10 @@ const { title, status, back = '/', zoom, compact } = Astro.props;
     display: flex;
     align-items: center;
     justify-content: center;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: default;
   }
 
   /* The six grooves */
@@ -76,6 +129,20 @@ const { title, status, back = '/', zoom, compact } = Astro.props;
     padding: 0 10px;
     background: var(--platinum);
     font: 14px/20px var(--chicago);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Behind another window, the title bar fades. */
+  .window:global(.behind) .title-bar::before,
+  :global(.behind) .title-bar::before {
+    opacity: 0.25;
+  }
+
+  .window:global(.behind) h1,
+  :global(.behind) h1 {
+    color: #777;
   }
 
   .close,
@@ -127,6 +194,31 @@ const { title, status, back = '/', zoom, compact } = Astro.props;
     outline: none;
   }
 
+  .zoom[hidden] {
+    display: none;
+  }
+
+  /* The size box, in the corner */
+  .grow {
+    position: absolute;
+    right: 5px;
+    bottom: 5px;
+    width: 16px;
+    height: 16px;
+    box-sizing: border-box;
+    border: 1px solid var(--ink);
+    background: var(--platinum)
+      repeating-linear-gradient(135deg, var(--platinum-dark) 0 1px, var(--platinum-light) 1px 2px, transparent 2px 4px);
+    cursor: nwse-resize;
+    touch-action: none;
+  }
+
+  .grow::after {
+    content: '';
+    position: absolute;
+    inset: -4px -8px -8px -4px;
+  }
+
   .status {
     flex: none;
     margin: 0;
@@ -162,7 +254,7 @@ const { title, status, back = '/', zoom, compact } = Astro.props;
     border: 0;
   }
 
-  .window:global(.zoomed) .title-bar {
+  .window:global(.zoomed) :is(.title-bar, .grow) {
     display: none;
   }
 
@@ -178,6 +270,42 @@ const { title, status, back = '/', zoom, compact } = Astro.props;
     .window:not(:global(.zoomed), .compact) {
       height: calc(100% - 24px);
     }
+
+    .placed:not(:global(.zoomed)) {
+      inset: 12px;
+      width: calc(100% - 24px);
+    }
+
+    .grow {
+      display: none;
+    }
+  }
+
+  /* In a window of the desktop, which has the frame and the title bar already */
+  :global(.framed) .window:not(:global(.zoomed)) {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+
+  :global(.framed) .window {
+    animation: none;
+  }
+
+  :global(.framed) .window .content {
+    border: 0;
+  }
+
+  :global(.framed) .status {
+    border-width: 0;
+    border-bottom: 1px solid var(--ink);
+  }
+
+  :global(.framed) :is(.title-bar, .grow) {
+    display: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
