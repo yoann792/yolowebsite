@@ -6,7 +6,7 @@ const reports = (await getCollection('life')).sort((a, b) => +b.data.date - +a.d
 const day = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
 ---
 
-<Section slug="my-life" status={`${reports.length} item${reports.length > 1 ? 's' : ''}`}>
+<Section slug="my-life" description="My YOLO Reports: a review of every year of my life since 2015." status={`${reports.length} item${reports.length > 1 ? 's' : ''}`}>
   <ul>
     {
       reports.map(({ id, data }) => (

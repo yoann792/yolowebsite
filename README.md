@@ -13,7 +13,7 @@ Site personnel, construit avec [Astro](https://astro.build) et publié sur https
 - `src/trash` : la Corbeille. `items.ts` liste ce qu'on y trouve, avec ses sources, `pile.ts` fait tomber et rouler le tas
 - `src/winamp` : le lecteur Winamp de « My music ». `playlists.ts` liste les playlists mensuelles, `skins.ts` les skins, `spotify.ts` pilote le lecteur de Spotify, `window.ts` le place sur le bureau
 - `src/styles` : le CSS global
-- `public` : les fichiers servis tels quels
+- `public` : les fichiers servis tels quels. `share.png` est l’image d’aperçu des liens partagés, ses textes sont dans `src/layouts/Base.astro`
 
 ```sh
 npm install

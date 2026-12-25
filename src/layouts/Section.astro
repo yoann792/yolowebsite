@@ -8,18 +8,20 @@ interface Props {
   slug: Slug;
   /** Title of a document opened from the section, instead of the section itself */
   title?: string;
+  /** For the preview of a shared link */
+  description?: string;
   status?: string;
   /** Where closing the document leads. Missing: to the section. */
   back?: string;
   zoom?: boolean;
 }
 
-const { slug, title, status, back = title ? `/${slug}/` : '/', zoom } = Astro.props;
+const { slug, title, description, status, back = title ? `/${slug}/` : '/', zoom } = Astro.props;
 const { name } = SECTIONS.find((section) => section.slug === slug)!;
 const empty = !Astro.slots.has('default');
 ---
 
-<Base title={`${title ?? name} · Yoann`}>
+<Base title={`${title ?? name} · Yoann Lopez`} description={description}>
   <!-- Someone already inside the site does not have to win the game to reach the desktop. -->
   <script is:inline slot="head">
     try {

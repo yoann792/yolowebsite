@@ -9,9 +9,10 @@ interface Props {
 }
 
 const { title, lang, report } = Astro.props;
+const year = title.match(/\d{4}/)?.[0];
 ---
 
-<Section slug="my-life" title={title} back={report} zoom>
+<Section slug="my-life" title={title} description={`My review of the year ${year}, as an animated story. Scroll to play it.`} back={report} zoom>
   <!-- A phone has no room for a window: the experience fills it from the start. -->
   <script is:inline>
     // In a window of the desktop, the phone is the page around it.
