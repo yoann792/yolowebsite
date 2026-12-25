@@ -9,6 +9,7 @@ Site personnel, construit avec [Astro](https://astro.build) et publié sur https
 - `src/desktop` : les fenêtres du bureau (ouvrir, déplacer, redimensionner, empiler). Chaque section s’ouvre dans son cadre, la page ne change jamais dessous
 - `src/game` : le mini jeu d'entrée de la page d'accueil (`engine.ts` les règles, `art.ts` et `render.ts` le dessin, `camera.ts` la console, `sound.ts` les sons)
 - `src/wrapped` : les versions animées des reports. `engine.ts` est commun (scènes au scroll, plein écran), chaque année a son dossier pour son univers
+- `src/trash` : la Corbeille. `items.ts` liste ce qu'on y trouve, avec ses sources, `pile.ts` fait tomber et rouler le tas
 - `src/winamp` : le lecteur Winamp de « My music ». `playlists.ts` liste les playlists mensuelles, `skins.ts` les skins, `spotify.ts` pilote le lecteur de Spotify, `window.ts` le place sur le bureau
 - `src/styles` : le CSS global
 - `public` : les fichiers servis tels quels
