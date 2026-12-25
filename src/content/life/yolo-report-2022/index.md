@@ -442,7 +442,7 @@ No new startup investments in 2022.
 - I still have €5,000 invested in [Comet](<http://www.comet.co/>).
 - €5,000 in [Lago](<https://www.getlago.com/>).
 - €5,000 in [Figures](<https://figures.hr/>).
-- €1,000 in Curve, and €1,500 in Citymapper through [Crowdcube](<https://www.crowdcube.com/>).
+- €1,000 in Curve, and €500 in Citymapper through [Crowdcube](<https://www.crowdcube.com/>).
 - $2,000 In the Neobank [Mercury](<https://mercury.com/>) in the US through Wefunder.
 - I lost my €400 invested in a previous small side project called TYPYC (previously 1984. More about that later).
 - I still have €1,000 invested in a beer company that I love: [Brewdog](<https://www.brewdog.com/uk/equityforpunks/tomorrow-raise/welcome>).

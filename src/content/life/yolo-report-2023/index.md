@@ -487,7 +487,7 @@ Old investments:
 
 - €5,000 invested in [Comet](<http://www.comet.co/>).
 - €5,000 in [Figures](<https://figures.hr/>).
-- €1,000 in Curve, and €1,500 in Citymapper through [Crowdcube](<https://www.crowdcube.com/>). Citymapper has been acquired so I’ll get some money back, but probably way less than €1,500.
+- €1,000 in Curve, and €500 in Citymapper through [Crowdcube](<https://www.crowdcube.com/>). Citymapper has been acquired so I’ll get some money back, but probably way less than €500.
 - $2,000 In the Neobank [Mercury](<https://mercury.com/>) in the US through Wefunder.
 - €1,000 invested in a beer company that I love: [Brewdog](<https://www.brewdog.com/uk/equityforpunks/tomorrow-raise/welcome>).
 

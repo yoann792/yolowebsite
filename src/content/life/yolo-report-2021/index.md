@@ -555,7 +555,7 @@ Most of my bitcoins and ethereums are stored on Nexo, a platform I love allowing
 - I still have €5,000 invested in [Comet](<http://www.comet.co/>).
 - I invested directly €5,000 in [Lago](<https://www.getlago.com/>).
 - I invested directly €5,000 in [Figures](<https://figures.hr/>).
-- I invested €1,000 in Curve, and 1,500 in Citymapper through [Crowdcube](<https://www.crowdcube.com/>).
+- I invested €1,000 in Curve, and €500 in Citymapper through [Crowdcube](<https://www.crowdcube.com/>).
 
 ![](./images/073.webp)
 
