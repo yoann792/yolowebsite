@@ -14,7 +14,9 @@ const { title, lang, report } = Astro.props;
 <Section slug="my-life" title={title} back={report} zoom>
   <!-- A phone has no room for a window: the experience fills it from the start. -->
   <script is:inline>
-    if (matchMedia('(max-width: 640px)').matches) document.querySelector('.window').classList.add('zoomed');
+    // In a window of the desktop, the phone is the page around it.
+    const page = document.documentElement.classList.contains('framed') ? parent : window;
+    if (page.matchMedia('(max-width: 640px)').matches) document.querySelector('.window').classList.add('zoomed');
   </script>
   <div class="wrapped" data-wrapped lang={lang} tabindex="0" aria-label={title}>
     <slot />

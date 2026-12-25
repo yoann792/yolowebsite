@@ -1,0 +1,121 @@
+---
+import Window from './Window.astro';
+import { skins } from '../winamp/skins';
+---
+
+<div class="rig" data-rig>
+  <div class="sheet amp" data-amp></div>
+  <div class="sheet">
+    <div class="card" data-card>
+      <Window title="Spotify" compact>
+        <div class="spotify"><div data-spotify></div></div>
+        <p data-hint role="status">Winamp démarre…</p>
+        <div class="controls">
+          <select data-skins aria-label="Skin">
+            <option value="">Skin : Winamp classique</option>
+            {skins.map(({ name }) => <option value={name}>{name}</option>)}
+            <option value="file">Ouvrir un skin (.wsz)…</option>
+          </select>
+          <input data-skin-file type="file" accept=".wsz,.zip" hidden />
+          <button type="button" data-fullscreen>Plein écran</button>
+        </div>
+      </Window>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Covers the desk, so Winamp's windows can go anywhere on it, and lets it be reached around them. */
+  .rig {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* Winamp keeps its windows inside this box. Wider than the desk, they can go partly off it. */
+  .sheet {
+    position: absolute;
+    inset: 0 -675px -522px;
+  }
+
+  .amp {
+    z-index: 1;
+  }
+
+  .amp > :global(*),
+  .card {
+    pointer-events: auto;
+  }
+
+  .card {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  /* No room to move: in the middle, and it scrolls. */
+  .fixed {
+    left: calc(50% - var(--w) / 2);
+    right: auto;
+    width: var(--w);
+    overflow: hidden auto;
+    scrollbar-width: none;
+    pointer-events: auto;
+  }
+
+  .fixed .sheet {
+    inset: max(10px, 50% - var(--h) / 2) auto auto 0;
+    width: var(--w);
+    height: var(--h);
+  }
+
+  /* The effects, where there is no real full screen */
+  :global(body > .webamp-desktop) {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background: #000;
+  }
+
+  .spotify {
+    height: 152px;
+    background: #282828;
+  }
+
+  p {
+    margin: 0;
+    padding: 6px 8px;
+    min-height: 26px;
+    font: 11px/1.2 var(--geneva);
+  }
+
+  .controls {
+    display: flex;
+    gap: 6px;
+    padding: 0 8px 7px;
+  }
+
+  select,
+  button {
+    height: 24px;
+    padding: 0 8px;
+    border: 1px solid var(--ink);
+    border-radius: 4px;
+    background: var(--platinum);
+    box-shadow:
+      inset 1px 1px 0 var(--platinum-light),
+      inset -1px -1px 0 var(--platinum-dark);
+    color: var(--ink);
+    font: 12px/1 var(--chicago);
+  }
+
+  select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  button:active {
+    background: #777;
+    color: var(--paper);
+  }
+</style>
