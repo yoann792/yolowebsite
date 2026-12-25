@@ -1,5 +1,5 @@
 /** The screen of the monitor: one signal on a cathode tube, from the first report to the last. */
-import { GROUPS, YEARS, rangeOf, runs, write, type Signal } from './data';
+import { GROUPS, YEARS, peakOf, rangeOf, runs, write, type Signal } from './data';
 
 const GRID = 'rgb(70 160 110 / 0.2)';
 const INK = '#8fb8a2';
@@ -10,8 +10,22 @@ const PAD = { left: 52, right: 18, top: 16, bottom: 24 };
 const brief = (signal: Signal, value: number) =>
   value >= 10000 ? `${signal.euros ? '€' : ''}${+(value / 1000).toFixed(1)}k` : write(signal, value);
 
+/** The same signal, with its highest year at 100 */
+const percents = (signal: Signal): Signal => {
+  const most = signal.values[peakOf(signal)]!;
+  return {
+    ...signal,
+    euros: false,
+    decimals: 0,
+    range: [0, 100],
+    values: signal.values.map((value) => (value == null ? null : (value / most) * 100)),
+  };
+};
+
 export interface View {
   signal: Signal;
+  /** A second signal. Each one is then drawn in percents of its own peak, on one scale. */
+  other?: Signal;
   /** Index of the year under the cursor */
   year: number;
   /** How far the beam has drawn, in years from the first */
@@ -41,9 +55,10 @@ export function createScope(canvas: HTMLCanvasElement) {
   const yearAt = (left: number) =>
     Math.max(0, Math.min(YEARS.length - 1, Math.floor(((left - PAD.left) / (width - PAD.left - PAD.right)) * YEARS.length)));
 
-  function draw({ signal, year, beam, time }: View) {
+  function draw({ signal: chosen, other, year, beam, time }: View) {
     if (!width || !height) return;
-    const { color, glow } = GROUPS[signal.group];
+    const { color, glow } = GROUPS[chosen.group];
+    const signal = other ? percents(chosen) : chosen;
     const [bottom, top] = rangeOf(signal);
     const floor = height - PAD.bottom;
     const y = (value: number) => floor - ((value - bottom) / (top - bottom)) * (floor - PAD.top);
@@ -101,7 +116,7 @@ export function createScope(canvas: HTMLCanvasElement) {
     pen.fillStyle = INK;
     pen.textBaseline = 'middle';
     pen.textAlign = 'right';
-    for (const value of [bottom, (bottom + top) / 2, top]) pen.fillText(brief(signal, value), PAD.left - 7, y(value));
+    for (const value of [bottom, (bottom + top) / 2, top]) pen.fillText(brief(signal, value) + (other ? '%' : ''), PAD.left - 7, y(value));
 
     pen.textAlign = 'center';
     const short = step < 34;
@@ -143,6 +158,19 @@ export function createScope(canvas: HTMLCanvasElement) {
       }
       pen.fillStyle = glow;
       for (const [left, up] of points) pen.fillRect(left - 3, up - 3, 6, 6);
+    }
+    if (other) {
+      const { values } = percents(other);
+      pen.strokeStyle = pen.fillStyle = '#fff';
+      pen.lineWidth = 1.5;
+      pen.setLineDash([5, 4]);
+      for (const run of runs(values)) {
+        pen.beginPath();
+        run.forEach((i) => pen.lineTo(x(i), y(values[i]!)));
+        pen.stroke();
+        for (const i of run) pen.fillRect(x(i) - 2, y(values[i]!) - 2, 4, 4);
+      }
+      pen.setLineDash([]);
     }
     pen.restore();
 

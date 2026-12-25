@@ -36,6 +36,27 @@ const spark = (signal: (typeof SIGNALS)[number]) => {
 
     <p class="log"><b data-year>{LAST}</b><span data-note></span></p>
 
+    <div class="compare">
+      <label>
+        Compare with
+        <select data-other>
+          <option value="">nothing</option>
+          {
+            Object.entries(GROUPS).map(([id, { name }]) => (
+              <optgroup label={name}>
+                {SIGNALS.filter(({ group }) => group === id).map((signal) => <option value={signal.id}>{signal.name}</option>)}
+              </optgroup>
+            ))
+          }
+        </select>
+      </label>
+      <span class="legend" data-both hidden>
+        <span><i class="line"></i><b data-first></b></span>
+        <span><i class="line dashed"></i><b data-second></b></span>
+        <span>in % of their best year</span>
+      </span>
+    </div>
+
     <div class="tools">
       <button type="button" class="play" data-play>Play {FIRST}–{LAST}</button>
       <div class="tabs" role="group" aria-label="Signals to show">
@@ -48,6 +69,7 @@ const spark = (signal: (typeof SIGNALS)[number]) => {
             </button>
           ))
         }
+        <button type="button" data-group="records" aria-pressed="false">Records</button>
       </div>
     </div>
 
@@ -68,7 +90,7 @@ const spark = (signal: (typeof SIGNALS)[number]) => {
               const { id, name, group, values, short } = signal;
               const peak = peakOf(signal);
               return (
-                <tr data-signal={id} data-in={group} style={`--color: ${GROUPS[group].color}; --glow: ${GROUPS[group].glow}`}>
+                <tr data-signal={id} style={`--color: ${GROUPS[group].color}; --glow: ${GROUPS[group].glow}`}>
                   <th scope="row">
                     <button type="button">
                       <i />
@@ -76,6 +98,7 @@ const spark = (signal: (typeof SIGNALS)[number]) => {
                     </button>
                   </th>
                   <td class="number">
+                    <u data-record></u>
                     <span data-cell>{values[last] == null ? '—' : write(signal, values[last]!)}</span>
                     {short && <small>{short}</small>}
                   </td>
@@ -118,7 +141,7 @@ const spark = (signal: (typeof SIGNALS)[number]) => {
     box-sizing: border-box;
     margin: -24px;
     height: calc(100% + 48px);
-    min-height: 470px;
+    min-height: 500px;
     /* A wide row scrolls or wraps in here, and never widens the page. */
     contain: inline-size;
     display: flex;
@@ -135,7 +158,7 @@ const spark = (signal: (typeof SIGNALS)[number]) => {
 
   .panels {
     flex: none;
-    height: 228px;
+    height: 212px;
     display: grid;
     grid-template-columns: 196px minmax(0, 1fr);
     gap: 8px;
@@ -252,6 +275,49 @@ const spark = (signal: (typeof SIGNALS)[number]) => {
     font: 14px/1.2 var(--chicago);
   }
 
+  .compare,
+  .legend {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+    font-size: 12px;
+  }
+
+  .legend[hidden] {
+    display: none;
+  }
+
+  select {
+    margin-left: 4px;
+    padding: 3px 6px;
+    border: 1px solid var(--ink);
+    border-radius: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 13px/1.2 var(--geneva);
+  }
+
+  /* On the black of the screen, as the traces are */
+  .line {
+    display: inline-block;
+    width: 26px;
+    height: 12px;
+    margin-right: 6px;
+    background: linear-gradient(var(--glow) 0 0) center / 100% 2px no-repeat #06120c;
+    vertical-align: -2px;
+  }
+
+  .dashed {
+    background: repeating-linear-gradient(90deg, #fff 0 5px, transparent 5px 9px) center / 100% 2px no-repeat #06120c;
+  }
+
+  u {
+    text-decoration: none;
+    font-size: 10px;
+  }
+
   .tools {
     flex: none;
     display: flex;
@@ -301,7 +367,7 @@ const spark = (signal: (typeof SIGNALS)[number]) => {
     color: var(--paper);
   }
 
-  :is(.tools button, th button, .foot a):focus-visible {
+  :is(.tools button, th button, select, .foot a):focus-visible {
     outline: 2px solid #339;
     outline-offset: 1px;
   }
@@ -471,6 +537,16 @@ const spark = (signal: (typeof SIGNALS)[number]) => {
       padding-block: 6px;
     }
 
+    tbody th {
+      white-space: normal;
+    }
+
+    th button {
+      padding-left: 17px;
+      text-align: left;
+      text-indent: -17px;
+    }
+
     .tools {
       justify-content: start;
       gap: 4px;
@@ -488,14 +564,19 @@ const spark = (signal: (typeof SIGNALS)[number]) => {
       padding-block: 8px;
     }
 
+    select {
+      padding-block: 6px;
+      font-size: 16px;
+    }
+
     .monitor {
-      min-height: 640px;
+      min-height: 720px;
     }
   }
 </style>
 
 <script>
-  import { GROUPS, SIGNALS, YEARS, change, rangeOf, write, type Signal } from '../monitor/data';
+  import { GROUPS, SIGNALS, YEARS, change, rangeOf, recordOf, write, type Signal } from '../monitor/data';
   import { createScope } from '../monitor/scope';
 
   const root = document.querySelector<HTMLElement>('[data-monitor]')!;
@@ -506,6 +587,7 @@ const spark = (signal: (typeof SIGNALS)[number]) => {
   const lights = [...root.querySelectorAll('.level i')];
   const rows = [...root.querySelectorAll<HTMLTableRowElement>('[data-signal]')];
   const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-group]')];
+  const other = find<HTMLSelectElement>('other');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const scope = createScope(canvas);
 
@@ -515,6 +597,9 @@ const spark = (signal: (typeof SIGNALS)[number]) => {
   const PLAY = 8;
 
   let signal: Signal = SIGNALS[0];
+  let second: Signal | undefined;
+  /** The group the list is cut to, `records`, or all of it */
+  let filter = '';
   /** The year that stays when nothing is pointed at */
   let kept = last;
   let pointed: number | undefined;
@@ -543,20 +628,37 @@ const spark = (signal: (typeof SIGNALS)[number]) => {
     canvas.setAttribute('aria-valuenow', String(year));
     canvas.setAttribute('aria-valuetext', `${year}: ${value == null ? 'no signal' : `${write(signal, value)} ${signal.unit}`}`);
 
+    const told = (one: Signal) => {
+      const reading = one.values[index];
+      return `${one.name}: ${reading == null ? 'no signal' : write(one, reading) + (one.short === '%' ? '%' : '')}`;
+    };
+    find('both').hidden = !second;
+    if (second) {
+      find('first').textContent = told(signal);
+      find('second').textContent = told(second);
+    }
+
     let alive = 0;
+    let records = 0;
     rows.forEach((row, i) => {
-      const other = SIGNALS[i];
-      const reading = other.values[index];
+      const one = SIGNALS[i];
+      const reading = one.values[index];
       const cell = row.querySelector<HTMLElement>('[data-cell]')!;
+      const record = recordOf(one, index);
+      const mark = row.querySelector<HTMLElement>('[data-record]')!;
       if (reading != null) alive++;
-      cell.textContent = reading == null ? '—' : write(other, reading);
+      if (record) records++;
+      mark.textContent = record ? (record === 'highest' ? '▲' : '▼') : '';
+      mark.title = record ? `The ${record} of all the years` : '';
+      row.hidden = filter === 'records' ? !record : !!filter && one.group !== filter;
+      cell.textContent = reading == null ? '—' : write(one, reading);
       cell.parentElement!.classList.toggle('empty', reading == null);
-      row.querySelector('[data-gap]')!.textContent = change(other, index) ?? '—';
+      row.querySelector('[data-gap]')!.textContent = change(one, index) ?? '—';
       row.querySelector('[data-mark]')!.setAttribute('x', String((index * 110) / YEARS.length));
-      row.classList.toggle('chosen', other === signal);
-      row.querySelector('button')!.setAttribute('aria-pressed', String(other === signal));
+      row.classList.toggle('chosen', one === signal);
+      row.querySelector('button')!.setAttribute('aria-pressed', String(one === signal));
     });
-    find('count').textContent = `${alive} of ${SIGNALS.length} signals in ${year}`;
+    find('count').textContent = `${alive} of ${SIGNALS.length} signals in ${year}. ${records} records: ▲ highest, ▼ lowest of all years`;
     report.textContent = `Open the ${year} report`;
     report.href = `/my-life/yolo-report-${year}/`;
   }
@@ -624,12 +726,18 @@ const spark = (signal: (typeof SIGNALS)[number]) => {
 
   for (const tab of tabs) {
     tab.addEventListener('click', () => {
-      const { group } = tab.dataset;
+      filter = tab.dataset.group!;
       tabs.forEach((other) => other.setAttribute('aria-pressed', String(other === tab)));
-      rows.forEach((row) => (row.hidden = !!group && row.dataset.in !== group));
-      if (group && signal.group !== group) select(SIGNALS.find((other) => other.group === group)!);
+      const first = SIGNALS.find(({ group }) => group === filter);
+      if (first && signal.group !== filter) select(first);
+      else show(current());
     });
   }
+
+  other.addEventListener('change', () => {
+    second = SIGNALS.find(({ id }) => id === other.value);
+    select(signal);
+  });
 
   // The clock
 
@@ -646,7 +754,7 @@ const spark = (signal: (typeof SIGNALS)[number]) => {
       }
     }
     if (current() !== shown) show(current());
-    scope.draw({ signal, year: current(), beam, time: reduced.matches ? 0 : now / 1000 });
+    scope.draw({ signal, other: second, year: current(), beam, time: reduced.matches ? 0 : now / 1000 });
   }
 
   new ResizeObserver(scope.resize).observe(canvas);
