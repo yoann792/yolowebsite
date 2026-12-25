@@ -1,6 +1,6 @@
 import { clamp, mix, smooth, type Frame, type Look } from '../engine';
 import { album } from './album';
-import { createBand } from './band';
+import { createBand } from '../band';
 import { drawings, noise } from './neon';
 import { createTrails } from './trails';
 

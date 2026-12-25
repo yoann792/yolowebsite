@@ -1,23 +1,11 @@
-/** The twelve tracks of the album. `tune` is how the machine plays them, see band.ts. */
+import type { Tune } from '../band';
+
+/** The twelve tracks of the album. `tune` is how the machine plays them, see ../band.ts. */
 export interface Track {
   scene: string;
   title: string;
   colors: [main: string, second: string, light: string];
   tune?: Tune;
-}
-
-export interface Tune {
-  bpm: number;
-  /** Semitones around A2, one chord per bar */
-  chords: number[][];
-  lead: OscillatorType;
-  /** Sixteen steps each: x plays */
-  kick?: string;
-  snare?: string;
-  hat?: string;
-  bass?: string;
-  /** Notes of the chord, by index, or - for a silence */
-  melody: string;
 }
 
 const minor = (root: number) => [root, root + 3, root + 7, root + 12, root + 15, root + 19];

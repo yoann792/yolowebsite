@@ -1,5 +1,17 @@
-/** Plays the album: every note is made here, nothing is recorded. */
-import type { Tune } from './album';
+/** Plays tunes: every note is made here, nothing is recorded. */
+export interface Tune {
+  bpm: number;
+  /** Semitones around A2, one chord per bar */
+  chords: number[][];
+  lead: OscillatorType;
+  /** Sixteen steps each: x plays */
+  kick?: string;
+  snare?: string;
+  hat?: string;
+  bass?: string;
+  /** Notes of the chord, by index, or - for a silence */
+  melody: string;
+}
 
 const AHEAD = 0.12;
 
