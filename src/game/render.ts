@@ -143,10 +143,10 @@ function drawGhost(ctx: Ctx, ghost: Ghost, game: Game, time: number) {
 
 function drawMessage(ctx: Ctx, game: Game, time: number) {
   const lines: Partial<Record<Game['phase'], string[]>> = {
-    attract: ['MANGE TOUT', 'POUR ENTRER', '', 'APPUIE POUR JOUER'],
-    ready: ['GO !'],
-    over: ['GAME OVER', '', 'APPUIE : REJOUER'],
-    won: ['BIENVENUE !'],
+    attract: ['EAT THEM ALL', 'TO ENTER', '', 'PRESS TO PLAY'],
+    ready: ['GO!'],
+    over: ['GAME OVER', '', 'PRESS TO RETRY'],
+    won: ['WELCOME!'],
   };
   const text = lines[game.phase];
   if (!text) return;
@@ -164,7 +164,7 @@ function drawMessage(ctx: Ctx, game: Game, time: number) {
   ctx.font = FONT;
   ctx.textAlign = 'center';
   text.forEach((line, i) => {
-    const prompt = line.startsWith('APPUIE');
+    const prompt = line.startsWith('PRESS');
     if (prompt && Math.floor(time * 2) % 2) return;
     ctx.fillStyle = COLORS.screen;
     ctx.fillText(line, WIDTH / 2, top + 16 + i * 14);

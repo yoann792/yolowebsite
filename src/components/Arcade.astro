@@ -7,7 +7,7 @@ import '@fontsource/press-start-2p/latin-400.css';
     <div class="marquee"><span>YOLO-MAN</span></div>
     <div class="bezel">
       <div class="screen">
-        <canvas data-screen role="img" aria-label="Mini jeu : mange toutes les pastilles du labyrinthe pour entrer sur le site."></canvas>
+        <canvas data-screen role="img" aria-label="Mini game: eat every dot in the maze to enter the site."></canvas>
       </div>
     </div>
     <div class="deck">
@@ -19,11 +19,11 @@ import '@fontsource/press-start-2p/latin-400.css';
     </div>
   </div>
   <div class="footer">
-    <button type="button" class="skip" data-skip>Entrer sans jouer</button>
+    <button type="button" class="skip" data-skip>Enter without playing</button>
     <p>
-      <span class="with-keys">Flèches pour bouger</span>
-      <span class="with-touch">Glisse le doigt pour bouger</span>
-      <button type="button" class="sound" data-sound aria-pressed="false">Son : non</button>
+      <span class="with-keys">Arrow keys to move</span>
+      <span class="with-touch">Swipe to move</span>
+      <button type="button" class="sound" data-sound aria-pressed="false">Sound: off</button>
     </p>
   </div>
 </div>
@@ -42,7 +42,8 @@ import '@fontsource/press-start-2p/latin-400.css';
     font-size: min(100vw / 36, 100dvh / 70);
     position: fixed;
     inset: 0;
-    z-index: 1;
+    /* Above the menu bar and the windows */
+    z-index: 4;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -408,7 +409,7 @@ import '@fontsource/press-start-2p/latin-400.css';
     soundButton.addEventListener('click', () => {
       soundOn = !soundOn;
       if (soundOn) unlockSound();
-      soundButton.textContent = `Son : ${soundOn ? 'oui' : 'non'}`;
+      soundButton.textContent = `Sound: ${soundOn ? 'on' : 'off'}`;
       soundButton.setAttribute('aria-pressed', String(soundOn));
     }, { signal });
     arcade.querySelector('[data-skip]')!.addEventListener('click', enter, { signal });

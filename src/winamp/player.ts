@@ -23,7 +23,7 @@ export interface Player {
   reopen(): void;
 }
 
-const WELCOME = 'Double-clique sur un mois de la playlist pour l’écouter.';
+const WELCOME = 'Double-click a month in the playlist to hear it.';
 
 export async function createPlayer(
   rig: HTMLElement,
@@ -40,17 +40,17 @@ export async function createPlayer(
     onSong: (uri, preview) => {
       say(
         preview
-          ? 'Extraits de 30 secondes. Connecte-toi à Spotify dans ce navigateur pour les morceaux entiers.'
-          : 'Spotify joue la playlist. Pour changer de morceau, utilise les flèches ci-dessus.',
+          ? '30-second previews. Sign in to Spotify in this browser to hear full songs.'
+          : 'Spotify is playing the playlist. To change song, use the arrows above.',
       );
       void nameSong(uri);
     },
     onPaused: () => dispatch({ type: 'PAUSE' }),
     onBlocked: () => {
       dispatch({ type: 'PAUSE' });
-      say('Lance la lecture avec le bouton rond de Spotify, juste au-dessus.');
+      say('Start the music with Spotify’s round button, just above.');
     },
-    onVolume: () => say('Le volume se règle sur ton appareil : Spotify ne laisse pas Winamp y toucher.'),
+    onVolume: () => say('Set the volume on your device: Spotify does not let Winamp change it.'),
   });
 
   const { playlist, effects } = layout;
