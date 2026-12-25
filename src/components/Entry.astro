@@ -1,0 +1,382 @@
+---
+import '@fontsource/press-start-2p/latin-400.css';
+import '@fontsource/jersey-10/latin-400.css';
+import Console from '../wrapped/2018/Console.astro';
+---
+
+<div class="entry" data-entry>
+  <canvas class="ground" data-ground aria-hidden="true"></canvas>
+  <div class="space"><Console caption="ONE JUMP, ONE MUSHROOM, YOU ARE IN" withApps={false} /></div>
+
+  <div class="copy" data-copy>
+    <p class="title">Hi, I'm Yoann.<br />Jump in!</p>
+    <p>Grab the mushroom and my website is yours. It takes ten seconds, and you cannot lose.</p>
+    <p class="actions">
+      <button type="button" class="key" data-start>Press start</button>
+      <button type="button" class="key plain" data-skip>Skip the game</button>
+    </p>
+  </div>
+
+  <div class="bar">
+    <button type="button" class="key plain small skip" data-skip>Skip the game</button>
+    <button type="button" class="key plain small" data-sound aria-pressed="false">Sound: off</button>
+  </div>
+</div>
+
+<style>
+  .entry {
+    display: none;
+  }
+
+  :global(html.playing) {
+    overflow: hidden;
+  }
+
+  :global(html.playing) .entry {
+    position: fixed;
+    inset: 0;
+    /* Above the menu bar and the windows */
+    z-index: 4;
+    display: block;
+    overflow: hidden;
+    background: #ff6f91;
+    color: #1d1038;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .ground {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+  }
+
+  .space {
+    position: absolute;
+    inset: 0;
+    perspective: 1700px;
+    /* Its place is only known once the script runs. */
+    visibility: hidden;
+  }
+
+  .ready .space {
+    visibility: visible;
+  }
+
+  .space :global([data-lcd]) {
+    image-rendering: pixelated;
+  }
+
+  .copy {
+    position: absolute;
+    left: max(6vw, (100vw - 1500px) / 2);
+    top: 50%;
+    width: min(40vw, 620px);
+    transform: translateY(-50%);
+    font: clamp(16px, 1.3vw, 23px) / 1.5 var(--geneva);
+    transition: transform 0.45s cubic-bezier(0.6, 0, 0.9, 0.4), opacity 0.35s 0.1s, visibility 0s 0.45s;
+  }
+
+  .copy p {
+    margin: 0 0 1.4em;
+  }
+
+  .copy .title {
+    margin: 0 0 0.35em;
+    font: clamp(52px, 6.6vw, 104px) / 0.86 'Jersey 10', var(--display);
+    text-wrap: balance;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .key {
+    padding: 12px 20px 14px;
+    border: 0;
+    border-radius: 12px;
+    background: #1d1038;
+    box-shadow: 0 5px 0 rgb(29 16 56 / 0.45);
+    color: #fff;
+    font: 26px/1 'Jersey 10', var(--display);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .key.plain {
+    background: #fff;
+    color: #1d1038;
+  }
+
+  .key.small {
+    padding: 9px 14px 11px;
+    font-size: 21px;
+  }
+
+  .key:hover {
+    transform: translateY(2px);
+    box-shadow: 0 3px 0 rgb(29 16 56 / 0.45);
+  }
+
+  .key:active {
+    transform: translateY(5px);
+    box-shadow: none;
+  }
+
+  .key:focus-visible {
+    outline: 3px solid #1d1038;
+    outline-offset: 3px;
+  }
+
+  .bar {
+    position: absolute;
+    right: 20px;
+    bottom: max(20px, env(safe-area-inset-bottom));
+    display: flex;
+    gap: 10px;
+  }
+
+  /* On the title, this button already stands under the text. */
+  .entry:not(.started) .skip {
+    display: none;
+  }
+
+  .started .copy {
+    transform: translate(-60px, -50%);
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .leaving .bar {
+    visibility: hidden;
+  }
+
+  .entry.leaving {
+    pointer-events: none;
+  }
+
+  .entry.gone {
+    opacity: 0;
+    transition: opacity 0.35s;
+  }
+
+  @media (max-aspect-ratio: 1/1) {
+    .copy {
+      left: 20px;
+      right: 20px;
+      top: auto;
+      bottom: max(24px, env(safe-area-inset-bottom));
+      width: auto;
+      transform: none;
+      font-size: 16px;
+      line-height: 1.4;
+    }
+
+    .copy p {
+      margin-bottom: 1em;
+    }
+
+    .copy .title {
+      font-size: clamp(44px, 13vw, 84px);
+    }
+
+    .copy .actions {
+      margin: 0;
+    }
+
+    .started .copy {
+      transform: translateY(60px);
+    }
+
+    .bar {
+      left: 20px;
+      justify-content: space-between;
+    }
+
+    .entry:not(.started) .bar {
+      display: none;
+    }
+  }
+
+  @media (max-width: 370px) {
+    .copy .title {
+      font-size: 38px;
+    }
+
+    .copy .key {
+      padding: 10px 14px 12px;
+      font-size: 22px;
+    }
+  }
+
+  /* No room next to the console on a phone lying down */
+  @media (max-height: 480px) {
+    .entry:not(.started) .bar {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .copy {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { createCamera } from '../game/camera';
+  import { Game } from '../game/engine';
+  import { createRender } from '../game/render';
+  import { createSound } from '../game/sound';
+
+  const root = document.documentElement;
+  const entry = document.querySelector<HTMLElement>('[data-entry]')!;
+  const page = document.querySelector<HTMLElement>('[data-page]')!;
+  const JUMPS = new Set(['Space', 'Enter', 'ArrowUp', 'ArrowRight', 'KeyW', 'KeyX']);
+
+  function remember() {
+    try {
+      sessionStorage.setItem('entered', '1');
+    } catch {}
+  }
+
+  function run() {
+    const find = <T extends Element = HTMLElement>(name: string) => entry.querySelector<T>(`[data-${name}]`)!;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const touch = matchMedia('(pointer: coarse)').matches;
+    const soundButton = find<HTMLButtonElement>('sound');
+    const [pad, a] = [find('pad'), find('a')];
+    const listeners = new AbortController();
+    const { signal } = listeners;
+
+    const sound = createSound();
+    const game = new Game((name) => sound.play(name));
+    const draw = createRender(find<HTMLCanvasElement>('lcd'), touch ? 'TAP' : 'SPACE');
+    const camera = createCamera(entry, reduced);
+
+    let soundOn = false;
+    let pressed = Infinity;
+    /** Seconds since the visitor goes in, by winning or by skipping */
+    let leaving = -1;
+    let last = performance.now();
+    let time = 0;
+    page.inert = true;
+
+    const start = () => {
+      if (game.phase !== 'title' || leaving >= 0) return;
+      game.start();
+      camera.play();
+      entry.classList.add('started');
+      (document.activeElement as HTMLElement | null)?.blur();
+    };
+    const press = () => {
+      if (leaving >= 0) return;
+      pressed = 0;
+      if (game.phase === 'title') start();
+      else game.press();
+    };
+
+    const close = () => {
+      listeners.abort();
+      sound.off();
+      root.classList.remove('playing');
+      entry.classList.remove('ready', 'started', 'leaving', 'gone');
+    };
+    const leave = () => {
+      if (leaving >= 0) return;
+      leaving = 0;
+      remember();
+      sound.hush();
+      entry.classList.add('leaving');
+    };
+    const open = () => {
+      page.inert = false;
+      entry.classList.add('gone');
+      setTimeout(close, 380);
+    };
+    const skip = () => {
+      if (leaving >= 0) return;
+      leave();
+      open();
+    };
+
+    addEventListener('keydown', (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key === 'Escape') skip();
+      else if (JUMPS.has(event.code) && !(event.target as Element).closest?.('button')) {
+        event.preventDefault();
+        if (!event.repeat) press();
+      }
+    }, { signal });
+    entry.addEventListener('pointerdown', (event) => {
+      if (event.button === 0 && !(event.target as Element).closest('button')) press();
+    }, { signal });
+    find('start').addEventListener('click', start, { signal });
+    for (const button of entry.querySelectorAll('[data-skip]')) button.addEventListener('click', skip, { signal });
+    soundButton.addEventListener('click', () => {
+      soundOn = !soundOn;
+      if (soundOn) sound.on();
+      else sound.off();
+      soundButton.textContent = `Sound: ${soundOn ? 'on' : 'off'}`;
+      soundButton.setAttribute('aria-pressed', String(soundOn));
+      // The space bar goes back to jumping.
+      soundButton.blur();
+    }, { signal });
+    document.addEventListener('visibilitychange', () => {
+      if (soundOn && leaving < 0) document.hidden ? sound.off() : sound.on();
+    }, { signal });
+
+    const frame = (now: number) => {
+      if (signal.aborted) return;
+      try {
+        step(now);
+        requestAnimationFrame(frame);
+      } catch (error) {
+        // Whatever breaks in the game, the visitor gets in.
+        console.error(error);
+        page.inert = false;
+        close();
+      }
+    };
+    const step = (now: number) => {
+      // The first frame can be dated before the start of the script. A hidden tab stops
+      // the frames: cap the step so nothing jumps on return.
+      const delta = Math.max(0, Math.min((now - last) / 1000, 0.05));
+      last = now;
+      time += delta;
+      pressed += delta;
+      game.update(delta);
+      if (game.phase === 'won') {
+        leave();
+        const before = leaving;
+        leaving += delta;
+        if (before < 0.95 && leaving >= 0.95) open();
+      }
+      const inside = game.phase === 'won' ? Math.min(1, leaving / 0.7) : 0;
+      draw(game, time, inside);
+      camera.frame(time, delta, game.phase === 'won' ? leaving : 0);
+      a.classList.toggle('down', pressed < 0.14);
+      pad.classList.toggle('down', game.phase === 'playing' || game.phase === 'arriving');
+      entry.classList.add('ready');
+    };
+    requestAnimationFrame(frame);
+  }
+
+  if (root.classList.contains('playing')) {
+    try {
+      run();
+    } catch (error) {
+      // An old browser must still get in.
+      root.classList.remove('playing');
+      page.inert = false;
+      console.error(error);
+    }
+  }
+</script>
