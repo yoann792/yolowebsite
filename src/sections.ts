@@ -9,7 +9,7 @@ export const SECTIONS = [
   { slug: 'my-life', name: 'My life', icon: life },
   { slug: 'my-thoughts', name: 'My thoughts', icon: thoughts },
   { slug: 'my-tools', name: 'My tools', icon: tools },
-  { slug: 'winamp', name: 'Winamp', icon: winamp },
+  { slug: 'my-music', name: 'My music', icon: winamp },
   { slug: 'me', name: 'Me', icon: me },
 ] as const;
 

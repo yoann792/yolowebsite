@@ -3,12 +3,12 @@ import Desktop from '../components/Desktop.astro';
 import Base from '../layouts/Base.astro';
 ---
 
-<Base title="Winamp · Yoann">
+<Base title="My music · Yoann">
   <script is:inline slot="head">
     try {
       sessionStorage.setItem('entered', '1');
     } catch {}
   </script>
 
-  <Desktop open="winamp" />
+  <Desktop open="my-music" />
 </Base>

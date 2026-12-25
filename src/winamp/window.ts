@@ -19,14 +19,14 @@ const WIDE: Layout = {
   width: 675,
   height: 522,
   playlist: { x: 0, y: 116, rows: 10 },
-  effects: { x: 275, y: 0, columns: 5, rows: 5 },
-  card: { x: 283, y: 269, width: 392, height: 253 },
+  effects: { x: 275, y: 0, columns: 5, rows: 3 },
+  card: { x: 283, y: 211, width: 392, height: 311 },
 };
 const NARROW: Layout = {
   width: 275,
-  height: 564,
-  playlist: { x: 0, y: 390, rows: 2 },
-  card: { x: 0, y: 120, width: 275, height: 266 },
+  height: 655,
+  playlist: { x: 0, y: 481, rows: 2 },
+  card: { x: 0, y: 120, width: 275, height: 357 },
 };
 
 /** How far Webamp may push its windows out of the desk, as in src/components/Winamp.astro */
@@ -114,13 +114,12 @@ export function createWinamp(
     },
     settle() {
       if (fixed || !player) return;
-      player.move(
-        player.windows().map((win) => ({
-          ...win,
-          x: within(win.x, origin + REACH - win.width, origin + desk.clientWidth - REACH),
-          y: within(win.y, 0, desk.clientHeight - TITLE_BAR),
-        })),
-      );
+      // All by the same distance: the block must not come apart.
+      const windows = player.windows();
+      const main = windows.find(({ id }) => id === 'main')!;
+      const x = within(main.x, origin + REACH - main.width, origin + desk.clientWidth - REACH) - main.x;
+      const y = within(main.y, 0, desk.clientHeight - TITLE_BAR) - main.y;
+      if (x || y) player.move(windows.map((win) => ({ ...win, x: win.x + x, y: win.y + y })));
     },
   };
 }

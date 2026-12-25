@@ -34,6 +34,8 @@ interface Box {
 
 const SMALLEST = { width: 280, height: 180 };
 const CASCADE = 28;
+/** The one section that is not a page in a frame, but Winamp */
+const MUSIC = 'my-music';
 
 const framed = document.documentElement.classList.contains('framed');
 const phone = matchMedia('(max-width: 640px)');
@@ -106,7 +108,7 @@ function open(path: string) {
 
   // The desk takes the height of the screen as soon as a window is on it.
   desktop.classList.add('busy');
-  stack.push(slug === 'winamp' ? winampWindow() : frameWindow(path, slug, section.name, nextBox()));
+  stack.push(slug === MUSIC ? winampWindow() : frameWindow(path, slug, section.name, nextBox()));
   opened++;
   refresh();
   return true;
@@ -298,7 +300,7 @@ function winampWindow(): Win {
   else {
     player = createWinamp(copy('winamp'), desk, () => (phone.matches ? 0 : nav.offsetWidth), {
       onClose: () => {
-        const win = stack.find(({ slug }) => slug === 'winamp');
+        const win = stack.find(({ slug }) => slug === MUSIC);
         if (!win) return;
         win.element.classList.add('away');
         remove(win);
@@ -307,13 +309,13 @@ function winampWindow(): Win {
   }
   const { element, close, settle } = player;
   element.classList.remove('away');
-  return { element, slug: 'winamp', path: '/winamp/', title: 'Winamp', close, settle, trail: [] };
+  return { element, slug: MUSIC, path: `/${MUSIC}/`, title: 'My music', close, settle, trail: [] };
 }
 
 /** A click in Spotify's player only shows by the focus it takes: the page sees nothing else of it. */
 function watchPlayer() {
   setTimeout(() => {
-    const win = stack.find(({ slug }) => slug === 'winamp');
+    const win = stack.find(({ slug }) => slug === MUSIC);
     if (win && document.activeElement?.tagName === 'IFRAME' && win.element.contains(document.activeElement)) focus(win);
   });
 }
@@ -412,6 +414,6 @@ if (framed) {
   const { open } = desktop.dataset;
   const drawn = desk.querySelector<HTMLElement>(':scope > .window');
   if (open && drawn) stack.push(firstWindow(drawn, open));
-  else if (open === 'winamp') stack.push(winampWindow());
+  else if (open === MUSIC) stack.push(winampWindow());
   if (open) refresh();
 }
