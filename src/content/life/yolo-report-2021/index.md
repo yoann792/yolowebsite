@@ -510,7 +510,7 @@ Last year, this passion of mine, investing & wealth management, actually became 
 
 If you want to read more about my investment strategy you can read this [free Snowball edition](<https://www.snowball.xyz/p/-repartir-de-0-pour-investir-son>) or that one if you’re a [Premium member](<https://www.snowball.xyz/p/-ma-stratgie-dinvestissement-en-dtail>).
 
-**At the moment, the total value of my portfolio is close to €245,000 euros or + 205 % compared to last year**. It includes the new investments so if you substract the new investments, my portfolio would be up by 259 %. not bad when you compare to the S&P 500 (+ 29 %) or the Nasdaq (+23 %). These unrealized gains do not include the unrealized gains of my startup investments, which could actually add many more % to my gains. Indeed I just used the purchase price of my startup stock, and not their current value (not easy to find it).
+**At the moment, the total value of my portfolio is close to €245,000 euros or + 205 % compared to last year**. It includes the new investments so if you substract the new investments, my portfolio would be up by 159 %. not bad when you compare to the S&P 500 (+ 29 %) or the Nasdaq (+23 %). These unrealized gains do not include the unrealized gains of my startup investments, which could actually add many more % to my gains. Indeed I just used the purchase price of my startup stock, and not their current value (not easy to find it).
 
 ![](./images/069.webp)
 
