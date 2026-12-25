@@ -24,7 +24,7 @@ const text = {
 const day = new Intl.DateTimeFormat(text.locale, { dateStyle: 'long', timeZone: 'UTC' }).format(date);
 ---
 
-<Section slug="my-life" title={title}>
+<Section slug="my-life" title={title} description={`What I did, what I liked and what I tracked in ${title.match(/\d{4}/)?.[0]}.`}>
   <article lang={lang}>
     {cover && <Image class="cover" src={cover} alt="" loading="eager" />}
     <header>

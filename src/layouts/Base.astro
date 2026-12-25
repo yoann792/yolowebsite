@@ -3,9 +3,20 @@ import '../styles/global.css';
 
 interface Props {
   title: string;
+  /** Title of the preview when the link is shared, if not the title of the page */
+  shareTitle?: string;
+  /** Shown under the title in the preview, and by search engines */
+  description?: string;
 }
 
-const { title } = Astro.props;
+const {
+  title,
+  shareTitle = title,
+  description = 'Press start, grab the mushroom and come in. Inside: my YOLO Reports since 2015, my music, and the projects I gave up on.',
+} = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site);
+// The console of the entry game. 1200 x 630, the size that every app expects.
+const image = new URL('/share.png', Astro.site);
 ---
 
 <!doctype html>
@@ -17,8 +28,21 @@ const { title } = Astro.props;
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="canonical" href={url} />
     <title>{title}</title>
+    <meta name="description" content={description} />
+    <!-- The preview of a shared link -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="yoann.co" />
+    <meta property="og:url" content={url} />
+    <meta property="og:title" content={shareTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A see-through pocket console running Super YOLO, next to the words: Hi, I'm Yoann. Jump in!" />
+    <meta name="twitter:card" content="summary_large_image" />
     <!-- Opened in a window of the desktop: see src/desktop/windows.ts -->
     <script is:inline>
       if (window !== parent && /^window-/.test(name)) document.documentElement.classList.add('framed');
