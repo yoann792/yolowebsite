@@ -1,0 +1,700 @@
+---
+import paper1 from '../assets/trash/paper-1.png';
+import paper2 from '../assets/trash/paper-2.png';
+import Section from '../layouts/Section.astro';
+import { ITEMS, iconOf } from '../trash/items';
+
+const locked = ITEMS.filter(({ inUse }) => inUse);
+const lockedNames = locked.map(({ name }) => `“${name}”`).join(' and ');
+const PAPERS = 16;
+---
+
+<Section slug="trash">
+  <div class="trash" data-trash>
+    <div class="tools">
+      <p data-count>{ITEMS.length} items</p>
+      <button type="button" data-view aria-pressed="false" hidden>View as list</button>
+      <button type="button" data-empty hidden>Empty Trash…</button>
+    </div>
+
+    <!-- Without JavaScript, this is a plain list with everything written in it. -->
+    <ul data-stage>
+      {
+        ITEMS.map(({ id, name, kind, cause, died }) => (
+          <li data-body="item" data-id={id}>
+            <button type="button" data-about={id} aria-haspopup="dialog">
+              <img src={iconOf(id).src} width="32" height="32" alt="" draggable="false" />
+              <span class="name">{name}</span>
+              <span class="kind">{kind}</span>
+              <span class="cause">{cause}</span>
+              <span class="died">{died}</span>
+            </button>
+          </li>
+        ))
+      }
+      {
+        Array.from({ length: PAPERS }, (_, index) => (
+          <li class="paper" data-body="paper" aria-hidden="true">
+            <img src={(index % 2 ? paper1 : paper2).src} width="32" height="32" alt="" draggable="false" />
+          </li>
+        ))
+      }
+    </ul>
+    <p class="hint" data-hint>Dig in. Throw things around, click one to see how it died.</p>
+  </div>
+
+  {
+    ITEMS.map((item) => (
+      <dialog class="info" id={`about-${item.id}`} aria-labelledby={`name-${item.id}`}>
+        <div class="bar">
+          <button type="button" class="box" data-close aria-label="Close" />
+          <span>{item.name} Info</span>
+        </div>
+        <div class="sheet">
+          <header>
+            <img src={iconOf(item.id).src} width="64" height="64" alt="" />
+            <div>
+              <h2 id={`name-${item.id}`}>{item.name}</h2>
+              <p>{item.what}</p>
+            </div>
+          </header>
+          <dl>
+            <dt>Kind</dt>
+            <dd>{item.kind}</dd>
+            <dt>Born</dt>
+            <dd>{item.born}</dd>
+            <dt>Died</dt>
+            <dd>{item.died}</dd>
+            <dt>Cause of death</dt>
+            <dd class="cause">{item.cause}</dd>
+            {item.survivedBy && (
+              <>
+                <dt>Survived by</dt>
+                <dd>{item.survivedBy}</dd>
+              </>
+            )}
+          </dl>
+          {item.vitals && (
+            <figure>
+              <figcaption>{item.vitals.label}</figcaption>
+              {item.vitals.years.map(([year, value]) => (
+                <div class="year">
+                  <span>{year}</span>
+                  <i style={`--part: ${(value / item.vitals!.max) * 100}%`} />
+                  <b>
+                    {value}
+                    {item.vitals!.unit || ` / ${item.vitals!.max}`}
+                  </b>
+                </div>
+              ))}
+            </figure>
+          )}
+          <p>{item.notes}</p>
+          <blockquote>
+            <p>{item.quote}</p>
+            <footer>Last words, by Yoann</footer>
+          </blockquote>
+          <p class="sources">
+            {'Evidence: '}
+            {item.sources.map(({ label, href }, index) => (
+              <>
+                {index > 0 && ', '}
+                <a href={href}>{label}</a>
+              </>
+            ))}
+          </p>
+          {item.inUse && (
+            <p class="lock">
+              <span aria-hidden="true">🔒</span> This item cannot be deleted, because Yoann says it is still alive.
+            </p>
+          )}
+        </div>
+      </dialog>
+    ))
+  }
+
+  <dialog class="alert" data-ask aria-labelledby="ask">
+    <svg width="40" height="40" viewBox="0 0 20 20" aria-hidden="true">
+      <path d="M10 1.5 19 18.5H1z" fill="#ffd23c" stroke="#000" stroke-linejoin="round"></path>
+      <path d="M9 7h2v6H9zM9 14.5h2v2H9z"></path>
+    </svg>
+    <p id="ask">
+      The Trash contains {ITEMS.length} items, which use 11 years of disk space. Are you sure you want to permanently
+      remove them?
+    </p>
+    <div class="buttons">
+      <button type="button" data-close>Cancel</button>
+      <button type="button" class="default" data-confirm autofocus>OK</button>
+    </div>
+  </dialog>
+
+  <dialog class="alert" data-refuse aria-labelledby="refuse">
+    <svg width="40" height="40" viewBox="0 0 20 20" aria-hidden="true">
+      <path d="M6 1h8l5 5v8l-5 5H6l-5-5V6z" fill="#e23a3a" stroke="#000"></path>
+      <path d="m6 6 8 8m0-8-8 8" stroke="#fff" stroke-width="2.5"></path>
+    </svg>
+    <p id="refuse">
+      {lockedNames} could not be deleted, because they are still in use. According to Yoann, anyway, and only since 2016.
+    </p>
+    <div class="buttons">
+      <button type="button" data-restore>Put everything back</button>
+      <button type="button" class="default" data-close autofocus>OK</button>
+    </div>
+  </dialog>
+</Section>
+
+<style>
+  .trash {
+    box-sizing: border-box;
+    min-height: calc(100% + 48px);
+    margin: -24px;
+    display: flex;
+    flex-direction: column;
+    font: 14px/1.35 var(--geneva);
+  }
+
+  .trash.pile {
+    height: calc(100% + 48px);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .tools {
+    position: sticky;
+    /* The padding of the window counts when it scrolls. */
+    top: -24px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--ink);
+    background: #eee;
+  }
+
+  .tools p {
+    flex: 1;
+    margin: 0;
+    font-size: 13px;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  .tools button,
+  .buttons button {
+    padding: 4px 12px 5px;
+    border: 1px solid var(--ink);
+    border-radius: 4px;
+    background: var(--platinum);
+    box-shadow:
+      inset 1px 1px 0 var(--platinum-light),
+      inset -1px -1px 0 var(--platinum-dark);
+    font: 13px/1.2 var(--chicago);
+    white-space: nowrap;
+  }
+
+  .tools button:active,
+  .buttons button:active {
+    background: #666;
+    color: var(--paper);
+    box-shadow: none;
+  }
+
+  .tools button:focus-visible,
+  .buttons button:focus-visible {
+    outline: 2px solid #339;
+    outline-offset: 2px;
+  }
+
+  ul {
+    flex: 1;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  img {
+    image-rendering: pixelated;
+  }
+
+  /* The list */
+  li button {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 32px 1.2fr 0.9fr 1.6fr 0.9fr;
+    align-items: center;
+    gap: 2px 12px;
+    padding: 6px 14px;
+    border: 0;
+    border-bottom: 1px solid #ddd;
+    background: none;
+    text-align: left;
+  }
+
+  .kind,
+  .died {
+    color: #555;
+    font-size: 13px;
+  }
+
+  .trash:not(.pile) li button:hover,
+  .trash:not(.pile) li button:focus-visible {
+    background: #339;
+    color: var(--paper);
+    outline: none;
+  }
+
+  .trash:not(.pile) li button:is(:hover, :focus-visible) span {
+    color: inherit;
+  }
+
+  .trash:not(.pile) .paper,
+  .trash:not(.pile) .hint {
+    display: none;
+  }
+
+  /* Where the pile left them */
+  .trash:not(.pile) li {
+    transform: none !important;
+  }
+
+  /* The pile, at the bottom of the can */
+  .pile ul {
+    --size: 96px;
+    position: relative;
+    min-height: 0;
+    background: repeating-linear-gradient(90deg, #a9a9b8 0 34px, #9696a8 34px 38px, #b9b9c6 38px 42px);
+    box-shadow:
+      inset 0 26px 30px -18px rgb(0 0 0 / 0.55),
+      inset 0 -40px 50px -20px rgb(0 0 0 / 0.35);
+    overflow: hidden;
+  }
+
+  .pile li {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--size);
+    height: var(--size);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    cursor: grab;
+    will-change: transform;
+  }
+
+  .pile li[hidden] {
+    display: none;
+  }
+
+  .pile .paper {
+    z-index: 1;
+  }
+
+  .pile .held {
+    z-index: 3;
+    cursor: grabbing;
+  }
+
+  .pile li button {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    cursor: inherit;
+  }
+
+  .pile li img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .pile li button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .pile li:has(:focus-visible),
+  .pile li:not(.paper):hover {
+    z-index: 2;
+  }
+
+  .pile li:not(.paper):hover img,
+  .pile li :focus-visible img {
+    filter: brightness(1.12) drop-shadow(0 0 0 #fff) drop-shadow(0 0 5px #fff);
+  }
+
+  .pile li button:focus-visible {
+    outline: 3px solid #339;
+    outline-offset: 2px;
+  }
+
+  .hint {
+    position: absolute;
+    top: 58px;
+    left: 50%;
+    z-index: 4;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: calc(100% - 32px);
+    margin: 0;
+    padding: 8px 12px;
+    border: 1px solid var(--ink);
+    border-radius: 9px;
+    background: #ffffcf;
+    box-shadow: 2px 2px 0 rgb(0 0 0 / 0.45);
+    font-size: 13px;
+    text-align: center;
+    translate: -50%;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .hint.off {
+    opacity: 0;
+  }
+
+  /* The windows on top */
+  dialog {
+    box-sizing: border-box;
+    padding: 0 5px 5px;
+    border: 1px solid var(--ink);
+    background: var(--platinum);
+    box-shadow:
+      inset 1px 1px 0 var(--platinum-light),
+      inset -1px -1px 0 var(--platinum-dark),
+      3px 3px 0 rgb(0 0 0 / 0.5);
+    color: var(--ink);
+    font: 14px/1.45 var(--geneva);
+  }
+
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.25);
+  }
+
+  .info {
+    width: min(100% - 24px, 440px);
+    max-height: calc(100% - 24px);
+    overflow: hidden;
+  }
+
+  .info[open] {
+    display: flex;
+    flex-direction: column;
+    animation: open 0.18s steps(4);
+  }
+
+  @keyframes open {
+    from { transform: scale(0.2); }
+  }
+
+  .bar {
+    position: relative;
+    flex: none;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: repeating-linear-gradient(var(--platinum-light) 0 1px, var(--platinum-dark) 1px 2px) 0 7px / 100% 12px
+      no-repeat;
+  }
+
+  .bar span {
+    max-width: 75%;
+    padding: 0 10px;
+    background: var(--platinum);
+    font: 14px/20px var(--chicago);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .box {
+    position: absolute;
+    left: 6px;
+    width: 13px;
+    height: 13px;
+    padding: 0;
+    border: 1px solid #333;
+    background: linear-gradient(135deg, #aaa, #fff);
+    box-shadow: 0 0 0 3px var(--platinum);
+  }
+
+  .box::after {
+    content: '';
+    position: absolute;
+    inset: -12px;
+  }
+
+  .box:hover,
+  .box:focus-visible {
+    background: #555;
+    outline: none;
+  }
+
+  .sheet {
+    min-height: 0;
+    overflow: auto;
+    padding: 16px;
+    border: 1px solid var(--ink);
+    background: var(--paper);
+  }
+
+  .sheet header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .sheet header p {
+    margin: 2px 0 0;
+    color: #555;
+    font-size: 13px;
+  }
+
+  h2 {
+    margin: 0;
+    font: 19px/1.2 var(--chicago);
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 12px;
+    margin: 14px 0;
+    padding: 10px 0;
+    border: dotted #999;
+    border-width: 1px 0;
+  }
+
+  dt {
+    color: #555;
+    text-align: right;
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  dd.cause {
+    color: #b3131b;
+    font-weight: bold;
+  }
+
+  figure {
+    margin: 0 0 14px;
+  }
+
+  figcaption {
+    margin-bottom: 4px;
+    color: #555;
+    font-size: 13px;
+  }
+
+  .year {
+    display: grid;
+    grid-template-columns: 38px 1fr 58px;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  .year i {
+    height: 10px;
+    border: 1px solid var(--ink);
+    background: linear-gradient(#339, #339) 0 / var(--part) 100% no-repeat #eee;
+  }
+
+  .year b {
+    font-weight: normal;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .sheet > p {
+    margin: 0 0 14px;
+  }
+
+  blockquote {
+    margin: 0 0 14px;
+    padding: 10px 12px;
+    background: #ffffcf;
+    border: 1px solid #c9c27a;
+  }
+
+  blockquote p {
+    margin: 0;
+  }
+
+  blockquote p::before {
+    content: '“';
+  }
+
+  blockquote p::after {
+    content: '”';
+  }
+
+  blockquote footer {
+    margin-top: 4px;
+    color: #555;
+    font-size: 12px;
+  }
+
+  .sheet > p:last-child {
+    margin-bottom: 0;
+  }
+
+  .sources,
+  .lock {
+    font-size: 13px;
+  }
+
+  .sources a {
+    color: #339;
+  }
+
+  .alert {
+    width: min(100% - 24px, 400px);
+    padding: 18px;
+  }
+
+  .alert[open] {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 14px 16px;
+  }
+
+  .alert p {
+    margin: 0;
+  }
+
+  .buttons {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 14px;
+  }
+
+  .buttons button {
+    min-width: 74px;
+  }
+
+  .buttons .default {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 640px) {
+    .pile ul {
+      --size: 72px;
+    }
+
+    li button {
+      grid-template-columns: 32px 1fr;
+    }
+
+    li button img {
+      grid-row: span 2;
+    }
+
+    .kind,
+    .died {
+      display: none;
+    }
+
+    li .cause {
+      color: #555;
+      font-size: 13px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .info[open] {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import { createPile } from '../trash/pile';
+
+  const trash = document.querySelector<HTMLElement>('[data-trash]')!;
+  const stage = trash.querySelector<HTMLElement>('[data-stage]')!;
+  const view = trash.querySelector<HTMLButtonElement>('[data-view]')!;
+  const emptyButton = trash.querySelector<HTMLButtonElement>('[data-empty]')!;
+  const count = trash.querySelector<HTMLElement>('[data-count]')!;
+  const hint = trash.querySelector<HTMLElement>('[data-hint]')!;
+  const ask = document.querySelector<HTMLDialogElement>('[data-ask]')!;
+  const refuse = document.querySelector<HTMLDialogElement>('[data-refuse]')!;
+  const items = [...stage.querySelectorAll<HTMLElement>('[data-id]')];
+  const all = count.textContent!;
+  let emptied = false;
+
+  const sheetOf = (id: string) => document.querySelector<HTMLDialogElement>(`#about-${id}`)!;
+  const isLocked = (element: HTMLElement) => !!element.dataset.id && !!sheetOf(element.dataset.id).querySelector('.lock');
+
+  trash.classList.add('pile');
+  const pile = createPile(stage, matchMedia('(prefers-reduced-motion: reduce)').matches);
+  view.hidden = emptyButton.hidden = false;
+
+  stage.addEventListener('pointerdown', () => hint.classList.add('off'));
+  stage.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest<HTMLElement>('[data-about]');
+    if (!button) return;
+    hint.classList.add('off');
+    sheetOf(button.dataset.about!).showModal();
+  });
+
+  for (const dialog of document.querySelectorAll('dialog')) {
+    dialog.addEventListener('click', (event) => {
+      const target = event.target as Element;
+      // A click on the dialog itself, and not on what it holds, is a click beside it.
+      const beside = target === dialog && dialog.classList.contains('info');
+      if (beside || target.closest('[data-close], a')) dialog.close();
+    });
+  }
+
+  view.addEventListener('click', () => {
+    const list = trash.classList.toggle('pile') === false;
+    view.textContent = list ? 'View as pile' : 'View as list';
+    view.setAttribute('aria-pressed', String(list));
+    if (!list) pile.pour();
+  });
+
+  const restore = () => {
+    emptied = false;
+    stage.querySelectorAll<HTMLElement>('li').forEach((item) => (item.hidden = false));
+    count.textContent = all;
+    emptyButton.textContent = 'Empty Trash…';
+    pile.pour();
+  };
+
+  emptyButton.addEventListener('click', () => (emptied ? restore() : ask.showModal()));
+  refuse.querySelector('[data-restore]')!.addEventListener('click', () => {
+    refuse.close();
+    restore();
+  });
+  ask.querySelector('[data-confirm]')!.addEventListener('click', async () => {
+    ask.close();
+    hint.classList.add('off');
+    emptied = true;
+    emptyButton.disabled = true;
+    await pile.empty(isLocked);
+    // In the list, nothing falls.
+    items.forEach((item) => (item.hidden = !isLocked(item)));
+    emptyButton.disabled = false;
+    emptyButton.textContent = 'Put everything back';
+    count.textContent = `${items.filter(isLocked).length} items that refuse to go`;
+    refuse.showModal();
+  });
+</script>
