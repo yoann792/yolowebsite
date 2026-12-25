@@ -115,7 +115,7 @@ const { open } = Astro.props;
     display: flex;
     flex-direction: column;
     /* The icons get closer on a low screen, so that the last one still fits. */
-    gap: clamp(2px, (100dvh - 26px - 2 * 16px - var(--icons) * 90px) / (var(--icons) - 1), 22px);
+    gap: clamp(2px, (100dvh - 26px - 2 * 16px - var(--icons) * var(--icon, 90px)) / (var(--icons) - 1), 22px);
     padding: 16px 18px;
     isolation: isolate;
   }
@@ -201,6 +201,18 @@ const { open } = Astro.props;
   a[aria-current] img {
     filter: grayscale(1) contrast(0.4) brightness(1.2);
     opacity: 0.75;
+  }
+
+  /* Too low for seven icons, such as a phone in Safari: they get smaller. */
+  @media (max-height: 700px) {
+    nav {
+      --icon: 74px;
+    }
+
+    nav img {
+      width: 48px;
+      height: 48px;
+    }
   }
 
   @media (max-width: 640px) {
