@@ -806,4 +806,4 @@ Thanks for reading!
 
 Yoann ❤️
 
-P.S: you can follow me on [Linkedin](<https://www.linkedin.com/in/yoannlopez/>), and [Twitter](<https://twitter.com/ThisIsYoann>), and you can follow Snowball on [Linkedin](<https://www.linkedin.com/company/getsnowball>), [Twitter](<https://twitter.com/snowball>), and [Instagram](<https://www.instagram.com/snowballfrance/>).
+P.S: you can follow me on [Linkedin](<https://www.linkedin.com/in/yolo/>), and [Twitter](<https://twitter.com/ThisIsYoann>), and you can follow Snowball on [Linkedin](<https://www.linkedin.com/company/getsnowball>), [Twitter](<https://twitter.com/snowball>), and [Instagram](<https://www.instagram.com/snowballfrance/>).

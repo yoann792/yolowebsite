@@ -736,4 +736,4 @@ Happy 2026! Have a great life.
 
 Yoann ❤️
 
-P.S: You can follow me on [Linkedin](<https://www.linkedin.com/in/yoannlopez/>), and [Twitter](<https://twitter.com/ThisIsYoann>), and you can subscribe to [Snowball here](<https://www.snowball.xyz/>) + follow Snowball on [Linkedin](<https://www.linkedin.com/company/getsnowball>), [Twitter](<https://twitter.com/snowball>), [Instagram](<https://www.instagram.com/snowballfrance/>)
+P.S: You can follow me on [Linkedin](<https://www.linkedin.com/in/yolo/>), and [Twitter](<https://twitter.com/ThisIsYoann>), and you can subscribe to [Snowball here](<https://www.snowball.xyz/>) + follow Snowball on [Linkedin](<https://www.linkedin.com/company/getsnowball>), [Twitter](<https://twitter.com/snowball>), [Instagram](<https://www.instagram.com/snowballfrance/>)
