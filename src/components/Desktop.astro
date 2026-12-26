@@ -19,10 +19,10 @@ const { open } = Astro.props;
   </main>
   <nav class:list={{ covered: open }} aria-label="Desktop">
     {
-      SECTIONS.map(({ slug, name, icon }) => (
+      SECTIONS.map(({ slug, name, icon, ...section }) => (
         <a href={`/${slug}/`} data-icon={slug} draggable="false" aria-current={slug === open ? 'page' : undefined}>
           <img src={icon.src} width="64" height="64" alt="" draggable="false" />
-          <span>{name}</span>
+          <span>{'label' in section ? section.label : name}</span>
         </a>
       ))
     }
@@ -118,7 +118,8 @@ const { open } = Astro.props;
     height: calc(100dvh - 26px);
     display: grid;
     grid-auto-flow: column;
-    grid-template-rows: repeat(auto-fill, var(--cell));
+    /* The first row is taller, for a name on two lines. */
+    grid-template-rows: calc(var(--cell) + 14px) repeat(auto-fill, var(--cell));
     gap: 4px;
     align-content: space-between;
     /* The columns go from right to left. */
@@ -158,7 +159,8 @@ const { open } = Astro.props;
     padding: 2px 5px 3px;
     background: var(--platinum);
     font: 13px/1.1 var(--geneva);
-    white-space: nowrap;
+    text-align: center;
+    white-space: pre;
   }
 
   /* A selected icon darkens and its name is inverted. */

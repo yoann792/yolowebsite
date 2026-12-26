@@ -2,7 +2,7 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-/** The articles of "My life": one folder each, with an index.md and its images. */
+/** The articles of "The reports of my life": one folder each, with an index.md and its images. */
 const life = defineCollection({
   loader: glob({
     base: './src/content/life',
