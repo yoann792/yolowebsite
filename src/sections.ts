@@ -1,8 +1,10 @@
 import fight from './assets/icons/fight.png';
+import flop from './assets/icons/flop-tv.png';
 import life from './assets/icons/my-life.png';
 import me from './assets/icons/me.png';
 import thoughts from './assets/icons/my-thoughts.png';
 import monitor from './assets/icons/monitor.png';
+import reviews from './assets/icons/reviews.png';
 import tools from './assets/icons/my-tools.png';
 import trash from './assets/icons/trash.png';
 import winamp from './assets/icons/winamp.png';
@@ -16,6 +18,8 @@ export const SECTIONS = [
   { slug: 'activity-monitor', name: 'Activity Monitor', icon: monitor },
   { slug: 'yoann-vs-yoann', name: 'Yoann vs Yoann', icon: fight },
   { slug: 'me', name: 'Me', icon: me },
+  { slug: 'reviews', name: 'Reviews', icon: reviews },
+  { slug: 'flop-tv', name: 'Flop TV', icon: flop },
   { slug: 'trash', name: 'Trash', icon: trash },
 ] as const;
 

@@ -12,6 +12,7 @@ Site personnel, construit avec [Astro](https://astro.build) et publié sur https
 - `src/wrapped` : les versions animées des reports. `engine.ts` est commun (scènes au scroll, plein écran), chaque année a son dossier pour son univers
 - `src/monitor` : le moniteur d’activité. `data.ts` contient tous les chiffres suivis d’un report à l’autre (un nouveau report ajoute une valeur par ligne), `scope.ts` dessine l’écran
 - `src/trash` : la Corbeille. `items.ts` liste ce qu'on y trouve, avec ses sources, `pile.ts` fait tomber et rouler le tas
+- `src/reviews` : les avis à une étoile. `reviews.ts` contient tous les textes ; les réponses du propriétaire sont des phrases exactes des reports
 - `src/winamp` : le lecteur Winamp de « My music ». `playlists.ts` liste les playlists mensuelles, `skins.ts` les skins, `spotify.ts` pilote le lecteur de Spotify, `window.ts` le place sur le bureau
 - `src/styles` : le CSS global
 - `public` : les fichiers servis tels quels. `share.png` est l’image d’aperçu des liens partagés, ses textes sont dans `src/layouts/Base.astro`
