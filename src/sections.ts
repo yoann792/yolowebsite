@@ -9,9 +9,12 @@ import tools from './assets/icons/my-tools.png';
 import trash from './assets/icons/trash.png';
 import winamp from './assets/icons/winamp.png';
 
-/** The icons on the desktop. Each one opens the page of the same name in src/pages. */
+/**
+ * The icons on the desktop. Each one opens the page of the same name in src/pages.
+ * A name too long to fit under its icon has a label on two lines.
+ */
 export const SECTIONS = [
-  { slug: 'my-life', name: 'My life', icon: life },
+  { slug: 'my-life', name: 'The reports of my life', label: 'The reports\nof my life', icon: life },
   { slug: 'my-thoughts', name: 'My thoughts', icon: thoughts },
   { slug: 'my-tools', name: 'My tools', icon: tools },
   { slug: 'my-music', name: 'My music', icon: winamp },
