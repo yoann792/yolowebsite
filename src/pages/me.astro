@@ -16,7 +16,7 @@ const JOBS = [
     name: 'Snowball',
     href: 'https://www.snowball.xyz/',
     role: 'Founder',
-    text: 'I published my personal finances in a YOLO Report, and dozens of people wrote back with questions about investing. So I started a tiny newsletter. It got out of hand. Today, Snowball is a company that helps normal people reach their own financial independence: newsletters (70,000+ readers at the end of 2025), a community, a book and, since 2026, Money Buddy, which is your own investment strategy plus an expert on WhatsApp. The expert is me. The rest of the time, I run the company: a team of six and €500,000+ in revenue in 2025. Writing is now the easy part.',
+    text: 'A fintech that helps normal people reach their own financial independence. Our product is Money Buddy, launched in 2026: your own investment strategy, plus an expert on WhatsApp. The expert is me. It all started when I published my personal finances in a YOLO Report and dozens of people wrote back with questions about investing. I answered with a tiny newsletter, and it got out of hand: 70,000+ readers, a community, a team of six and €500,000+ in revenue at the end of 2025. Turns out writing was the easy part.',
   },
   {
     years: '2017 – 2020',
@@ -57,7 +57,7 @@ const PROJECTS = [
     name: 'Behind the Curtain',
     href: 'https://behindthecurtain.substack.com/',
     status: 'Alive',
-    text: 'The backstage of Snowball: what it is like to build the company, told while we build it.',
+    text: 'The backstage of Snowball: what it is like to build a fintech, told while we build it.',
   },
   {
     name: 'NotchTune',
@@ -83,14 +83,14 @@ const outside = (href: string) => (href.startsWith('/') ? {} : { target: '_blank
 
 <Section
   slug="me"
-  description="The CV of Yoann Lopez, founder of Snowball. Economist by training, marketer by accident."
+  description="The CV of Yoann Lopez, founder of Snowball, a fintech for normal people. Economist by training, marketer by accident."
 >
   <div class="cv">
     <header>
       <img src={me.src} width="96" height="96" alt="" />
       <div>
         <h2>Yoann Lopez</h2>
-        <p>Founder of Snowball. Economist by training, marketer by accident.</p>
+        <p>Founder of Snowball, a fintech for normal people. Economist by training, marketer by accident.</p>
         <ul class="links">
           {LINKS.map(({ label, href }) => <li><a href={href} {...outside(href)}>{label}</a></li>)}
         </ul>
