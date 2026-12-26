@@ -1,0 +1,1195 @@
+---
+import '@fontsource/press-start-2p/latin-400.css';
+import '@fontsource/jersey-10/latin-400.css';
+import { FIGHTERS, TRAITS } from '../fight/roster';
+import Section from '../layouts/Section.astro';
+---
+
+<Section
+  slug="yoann-vs-yoann"
+  description="A fighting game where every fighter is me, in a different year. Their strengths come from my real yearly stats."
+  zoom
+>
+  <!-- A phone has no room for a window: the game fills it from the start. -->
+  <script is:inline>
+    const page = document.documentElement.classList.contains('framed') ? parent : window;
+    if (page.matchMedia('(max-width: 640px), (max-height: 480px)').matches) document.querySelector('.window').classList.add('zoomed');
+  </script>
+  <div class="game" data-game data-mode="select" tabindex="-1">
+    <div class="screen">
+      <canvas data-screen role="img" aria-label="Two pixel art fighters, both Yoann in different years, face each other"></canvas>
+      <h2 class="logo">Yoann <i>vs</i> Yoann</h2>
+
+      <div class="panel" data-panel hidden role="dialog" aria-labelledby="outcome">
+        <p class="outcome" id="outcome" data-outcome></p>
+        <div class="words" data-words></div>
+        <p class="actions" data-actions></p>
+      </div>
+    </div>
+
+    <div class="select">
+      <div class="corners">
+        {
+          ['You', 'Opponent'].map((who, side) => (
+            <button type="button" class="corner" data-corner={side} aria-pressed={side === 0 ? 'true' : 'false'}>
+              <small data-who>{who}</small>
+              <b data-year></b>
+              <span data-nickname></span>
+            </button>
+          ))
+        }
+      </div>
+      <div class="years" role="group" aria-label="Years">
+        {
+          FIGHTERS.map(({ year, nickname }) => (
+            <button type="button" data-pick={year} title={nickname}>
+              <canvas width="30" height="30" data-face={year} aria-hidden="true" />
+              <span>{year}</span>
+            </button>
+          ))
+        }
+        <button type="button" class="random" data-random title="A random year">
+          <span class="dice" aria-hidden="true">?</span>
+          <span>Random</span>
+        </button>
+      </div>
+      <table>
+        <caption>Real figures from the YOLO Reports</caption>
+        <tbody>
+          {
+            TRAITS.map(({ id, name, unit, what }) => (
+              <tr data-trait={id} title={what}>
+                <td data-figure />
+                <td class="meter"><i data-bar /></td>
+                <th scope="row">
+                  {name} <small>{unit}</small>
+                </th>
+                <td class="meter"><i data-bar /></td>
+                <td data-figure />
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+      <p class="specials">
+        <span data-special></span>
+        <small>Special move</small>
+        <span data-special></span>
+      </p>
+      <p class="note" data-note>? means that the report does not say. It counts as an average year.</p>
+    </div>
+
+    <div class="pads" aria-hidden="true">
+      <div class="cross" data-cross><i class="up"></i><i class="left"></i><i class="right"></i><i class="down"></i></div>
+      <div class="buttons">
+        <button type="button" tabindex="-1" data-press="special">Special</button>
+        <button type="button" tabindex="-1" data-press="kick">Kick</button>
+        <button type="button" tabindex="-1" data-press="punch">Punch</button>
+      </div>
+    </div>
+
+    <div class="bar">
+      <button type="button" class="key go" data-go>Fight!</button>
+      <button type="button" class="key plain small duo" data-duo aria-pressed="false">2 players: off</button>
+      <p class="tally" data-tally></p>
+      <p class="help" data-help></p>
+      <button type="button" class="key plain small" data-pause>Pause</button>
+      <button type="button" class="key plain small" data-sound aria-pressed="false">Sound: off</button>
+      <button type="button" class="key plain small" data-zoom>Full screen</button>
+      <a class="key plain small quit" href="/">Quit</a>
+    </div>
+  </div>
+</Section>
+
+<style>
+  .game {
+    --night: #12081f;
+    --plum: #2c1a4d;
+    --gold: #ffd23c;
+    --rose: #ff3f91;
+    --sea: #14f1ff;
+    height: 100%;
+    display: grid;
+    grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr);
+    background: var(--night);
+    color: #fff;
+    font: 18px/1.1 'Jersey 10', var(--geneva);
+    outline: none;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+  }
+
+  p,
+  h2 {
+    margin: 0;
+  }
+
+  .screen {
+    position: relative;
+    min-height: 0;
+  }
+
+  .screen canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+  }
+
+  .logo {
+    position: absolute;
+    inset: 0 0 12px;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    font: 52px / 0.72 'Jersey 10', var(--display);
+    color: var(--gold);
+    text-shadow: 0 3px 0 var(--rose), 0 0 0 var(--night), 3px 6px 0 var(--night), -3px 6px 0 var(--night), 0 -3px 0 var(--night), 3px -2px 0 var(--night), -3px -2px 0 var(--night), 4px 2px 0 var(--night), -4px 2px 0 var(--night);
+    pointer-events: none;
+  }
+
+  .logo i {
+    color: #fff;
+    font-size: 0.7em;
+    line-height: 0.9;
+  }
+
+  .game:not([data-mode='select']) :is(.logo, .select),
+  .game[data-mode='select'] :is(.pads, .help, [data-pause]),
+  .game:not([data-mode='select']) :is(.go, .duo, .tally) {
+    display: none;
+  }
+
+  /* Choosing */
+
+  .game[data-mode='select'] {
+    grid-template-rows: minmax(180px, 1fr) auto auto;
+    overflow: hidden auto;
+  }
+
+  .select {
+    display: grid;
+    gap: 7px;
+    padding: 0 12px 2px;
+    border-top: 3px solid var(--rose);
+    background: var(--night);
+  }
+
+  .corners {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: -3px;
+  }
+
+  .corner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 10px;
+    padding: 5px 12px 7px;
+    border: 3px solid transparent;
+    border-top: 0;
+    border-radius: 0 0 10px 10px;
+    background: var(--plum);
+    color: #fff;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .corner:last-child {
+    flex-direction: row-reverse;
+  }
+
+  .corner b {
+    font-size: 30px;
+    font-weight: 400;
+    line-height: 0.9;
+    color: var(--gold);
+  }
+
+  .corner small {
+    font-size: 16px;
+    color: #cbb8ec;
+  }
+
+  .corner[aria-pressed='true'] {
+    border-color: var(--rose);
+    background: #4a1f63;
+  }
+
+  .years {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .years button {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    padding: 0 0 4px;
+    border: 2px solid #0000;
+    border-radius: 8px;
+    background: var(--plum);
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .years canvas,
+  .dice {
+    width: 100%;
+    max-width: 60px;
+    aspect-ratio: 1;
+    image-rendering: pixelated;
+  }
+
+  .dice {
+    display: grid;
+    place-items: center;
+    font-size: 38px;
+    color: var(--sea);
+  }
+
+  .years button:hover {
+    background: #46287a;
+  }
+
+  .years .one {
+    border-color: var(--gold);
+  }
+
+  .years .two {
+    border-color: var(--sea);
+  }
+
+  .years .one.two {
+    border-color: var(--gold) var(--sea) var(--sea) var(--gold);
+  }
+
+  .years .beaten::after {
+    content: '★';
+    position: absolute;
+    top: 1px;
+    right: 4px;
+    color: var(--gold);
+    font-size: 15px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  caption {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  tr > :nth-child(3) {
+    width: 190px;
+    font-weight: 400;
+    text-align: center;
+    color: var(--gold);
+  }
+
+  tr > :first-child,
+  tr > :last-child {
+    width: 74px;
+    font-size: 20px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  tr > :last-child {
+    text-align: right;
+  }
+
+  td,
+  th {
+    padding: 1px 0;
+  }
+
+  th small {
+    margin-left: 4px;
+    font-size: 16px;
+    color: #cbb8ec;
+  }
+
+  .meter {
+    font-size: 0;
+  }
+
+  .meter i {
+    --level: 50%;
+    display: block;
+    height: 11px;
+    background:
+      repeating-linear-gradient(90deg, #0000 0 8px, var(--night) 8px 10px),
+      linear-gradient(90deg, var(--gold) var(--level), #3b2764 0);
+  }
+
+  /* The bars of the first one grow from the middle. */
+  .meter:nth-child(2) i {
+    transform: scaleX(-1);
+  }
+
+  .meter:nth-child(4) i {
+    background:
+      repeating-linear-gradient(90deg, #0000 0 8px, var(--night) 8px 10px),
+      linear-gradient(90deg, var(--sea) var(--level), #3b2764 0);
+  }
+
+  .meter i.unknown {
+    opacity: 0.45;
+  }
+
+  .specials {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .specials small {
+    font-size: 16px;
+    color: #cbb8ec;
+  }
+
+  .specials span:first-child {
+    color: var(--gold);
+  }
+
+  .specials span:last-child {
+    text-align: right;
+    color: var(--sea);
+  }
+
+  .note {
+    font-size: 16px;
+    color: #cbb8ec;
+    text-align: center;
+  }
+
+  .note.idle {
+    visibility: hidden;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .game :global(.key) {
+    padding: 7px 16px 9px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--rose);
+    box-shadow: 0 4px 0 #a81f5c;
+    color: #fff;
+    font: 22px/1 'Jersey 10', var(--display);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .game :global(.key.go) {
+    padding: 6px 40px 9px;
+    font-size: 30px;
+  }
+
+  .game :global(.key.plain) {
+    background: #fff;
+    box-shadow: 0 4px 0 #8d7bb0;
+    color: var(--night);
+  }
+
+  .game :global(.key.small) {
+    padding: 4px 10px 6px;
+    border-radius: 7px;
+    box-shadow: 0 3px 0 #8d7bb0;
+    font-size: 18px;
+  }
+
+  .game :global(.key:active) {
+    transform: translateY(3px);
+    box-shadow: none;
+  }
+
+  .game :global(.key[aria-pressed='true']) {
+    background: var(--sea);
+    box-shadow: 0 3px 0 #0a93a0;
+  }
+
+  .game :global(:is(button, a):focus-visible) {
+    outline: 3px solid var(--sea);
+    outline-offset: 2px;
+  }
+
+  .tally {
+    flex: 1;
+    color: #cbb8ec;
+  }
+
+  /* Between two fights */
+
+  .panel {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: safe center;
+    gap: 14px;
+    padding: 14px;
+    overflow: auto;
+    background: rgb(18 8 31 / 0.8);
+    text-align: center;
+  }
+
+  .panel[hidden] {
+    display: none;
+  }
+
+  .outcome {
+    font-size: 54px;
+    line-height: 0.8;
+    color: var(--gold);
+    text-shadow: 0 4px 0 var(--rose);
+  }
+
+  .words {
+    display: grid;
+    gap: 10px;
+    max-width: 520px;
+  }
+
+  .words :global(blockquote) {
+    margin: 0;
+    font-size: 25px;
+  }
+
+  .words :global(cite) {
+    display: block;
+    font-size: 17px;
+    font-style: normal;
+    color: #cbb8ec;
+  }
+
+  .words :global(a) {
+    color: var(--sea);
+  }
+
+  .words :global(.moves) {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 5px 18px;
+    margin: 0;
+    text-align: left;
+    font-size: 20px;
+  }
+
+  .words :global(dt) {
+    color: var(--gold);
+  }
+
+  .words :global(dd) {
+    margin: 0;
+  }
+
+  /* Below */
+
+  .bar {
+    position: relative;
+    grid-row: 3;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 22px 9px 12px;
+    background: var(--night);
+  }
+
+  /* Always at hand, even when the list is longer than the screen */
+  .game[data-mode='select'] .bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+  }
+
+  .help {
+    flex: 1;
+    min-width: 0;
+    font-size: 17px;
+    color: #cbb8ec;
+  }
+
+  .help :global(b) {
+    font-weight: 400;
+    color: #fff;
+  }
+
+  .quit {
+    display: none;
+  }
+
+  :global(.zoomed) .quit {
+    display: block;
+  }
+
+  .pads {
+    position: relative;
+    display: none;
+  }
+
+  /* A finger instead of keys */
+
+  .game.touch {
+    touch-action: none;
+  }
+
+  .game.touch[data-mode='select'] {
+    touch-action: pan-y;
+  }
+
+  .game.touch :is(.help, .duo) {
+    display: none;
+  }
+
+  .game.touch .bar {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-bottom: max(9px, env(safe-area-inset-bottom));
+  }
+
+  .game.touch:not([data-mode='select']) .pads {
+    grid-row: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 14px 8px;
+  }
+
+  .cross {
+    position: relative;
+    width: 156px;
+    height: 156px;
+    border-radius: 50%;
+    background: #21123c;
+    touch-action: none;
+  }
+
+  .cross i {
+    position: absolute;
+    width: 34%;
+    height: 34%;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    background: #46287a;
+  }
+
+  .cross i::before {
+    content: '';
+    border: 9px solid #0000;
+    border-bottom: 14px solid #fff;
+    border-top: 0;
+  }
+
+  .cross .up { left: 33%; top: 3%; }
+  .cross .down { left: 33%; bottom: 3%; rotate: 180deg; }
+  .cross .left { left: 3%; top: 33%; rotate: -90deg; }
+  .cross .right { right: 3%; top: 33%; rotate: 90deg; }
+  .cross i.on { background: var(--rose); }
+
+  .buttons {
+    position: relative;
+    width: 178px;
+    height: 156px;
+  }
+
+  .buttons button {
+    position: absolute;
+    width: 78px;
+    height: 78px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--rose);
+    box-shadow: 0 5px 0 #a81f5c;
+    color: #fff;
+    font: 21px/1 'Jersey 10', var(--display);
+    touch-action: none;
+  }
+
+  .buttons [data-press='punch'] { left: 0; bottom: 4px; }
+  .buttons [data-press='kick'] { right: 0; bottom: 34px; background: #f29a2a; box-shadow: 0 5px 0 #a8620f; }
+  .buttons [data-press='special'] { left: 26px; top: 0; width: 70px; height: 62px; background: #2c4a78; box-shadow: 0 5px 0 #1a2c4a; }
+  .buttons button.ready { background: var(--sea); box-shadow: 0 5px 0 #0a93a0; color: var(--night); }
+  .buttons button.on { translate: 0 4px; box-shadow: none; }
+
+  @media (orientation: landscape) {
+    .game.touch:not([data-mode='select']) {
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    .game.touch:not([data-mode='select']) .screen {
+      grid-area: 1 / 1;
+    }
+
+    .game.touch:not([data-mode='select']) .pads {
+      grid-area: 1 / 1;
+      align-items: end;
+      padding: 0 max(14px, env(safe-area-inset-right)) 26px max(14px, env(safe-area-inset-left));
+      opacity: 0.72;
+      pointer-events: none;
+    }
+
+    .game.touch:not([data-mode='select']) :is(.cross, .buttons) {
+      pointer-events: auto;
+    }
+
+    .game.touch:not([data-mode='select']) .bar {
+      grid-area: 1 / 1;
+      align-self: start;
+      justify-self: center;
+      margin-top: 74px;
+      padding: 0;
+      background: none;
+    }
+
+    .game.touch[data-mode='fight'] .bar > :not([data-pause]) {
+      display: none;
+    }
+
+    .game.touch:is([data-mode='pause'], [data-mode='result']) :is(.pads, .bar) {
+      display: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .years {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .corner {
+      padding-inline: 9px;
+    }
+
+    .corner :is(small, span) {
+      width: 100%;
+    }
+
+    .corner:last-child {
+      text-align: right;
+    }
+
+    tr > :nth-child(3) {
+      width: 116px;
+    }
+
+    tr > :first-child,
+    tr > :last-child {
+      width: 56px;
+    }
+
+    th small {
+      display: block;
+      margin: 0;
+    }
+
+    .help {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { createBrain, dive } from '../fight/brain';
+  import { createScreen, portrait, type Words } from '../fight/render';
+  import { FIGHTERS, FUTURE, TRAITS, fighterOf, levelOf, readingOf, type Fighter } from '../fight/roster';
+  import { IDLE, createFight, step, type Fight, type Input } from '../fight/rules';
+  import { createSound } from '../fight/sound';
+
+  type Mode = 'select' | 'fight' | 'pause' | 'result';
+
+  const game = document.querySelector<HTMLElement>('[data-game]')!;
+  const frame = game.closest<HTMLElement>('.window')!;
+  const find = <T extends HTMLElement>(name: string) => game.querySelector<T>(`[data-${name}]`)!;
+  const all = <T extends HTMLElement>(name: string) => [...game.querySelectorAll<T>(`[data-${name}]`)];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const screen = createScreen(find<HTMLCanvasElement>('screen'), reduced);
+  const sound = createSound();
+  const panel = find('panel');
+
+  let mode: Mode = 'select';
+  let picked: [Fighter, Fighter] = [fighterOf(2016), fighterOf(2022)];
+  let corner: 0 | 1 = 0;
+  let duo = false;
+  let fight: Fight = createFight(...picked);
+  let brain = createBrain(1, 0.2);
+  /** Fights won in a row */
+  let streak = 0;
+  let clock = 0;
+  let words: Words | undefined;
+  let since = 0;
+  let wasReady = false;
+
+  let beaten: number[] = [];
+  try {
+    const kept = JSON.parse(localStorage.getItem('fight') ?? '[]');
+    if (Array.isArray(kept)) beaten = kept.filter((year) => typeof year === 'number');
+  } catch {}
+
+  // The keys. They are named by their place, so that every keyboard has them in the same spot.
+
+  const held = new Set<string>();
+  /** Pressed and released between two steps: still counts once */
+  const tapped = new Set<string>();
+  const fingers: Input = { ...IDLE };
+
+  const MOVES = {
+    left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'], up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'],
+    punch: ['KeyF', 'KeyJ', 'Space'], kick: ['KeyG', 'KeyK'], special: ['KeyH', 'KeyL', 'Enter'],
+  } as const;
+  const KEYS = Object.keys(MOVES) as (keyof Input)[];
+  const USED = new Set<string>(Object.values(MOVES).flat());
+
+  const read = (side: 0 | 1): Input => {
+    const input = { ...IDLE };
+    for (const key of KEYS) {
+      const codes = duo ? [MOVES[key][side]] : MOVES[key];
+      input[key] = codes.some((code) => held.has(code) || tapped.has(code)) || (side === 0 && fingers[key]);
+    }
+    return input;
+  };
+
+  let letters: Record<string, string> = {};
+  const letter = (code: string) => (letters[code] ?? code.replace('Key', '')).toUpperCase();
+  function help() {
+    const move = ['KeyW', 'KeyA', 'KeyS', 'KeyD'].map(letter).join('');
+    find('help').innerHTML = duo
+      ? `Left: <b>${move}</b> + <b>${letter('KeyF')} ${letter('KeyG')} ${letter('KeyH')}</b>. Right: <b>arrows</b> + <b>${letter('KeyJ')} ${letter('KeyK')} ${letter('KeyL')}</b>. Punch, kick, special.`
+      : `<b>${move}</b> or <b>arrows</b> to move, <b>${letter('KeyJ')}</b> punch, <b>${letter('KeyK')}</b> kick, <b>${letter('KeyL')}</b> special. Step back to block.`;
+  }
+  if (/^fr/i.test(navigator.language)) letters = { KeyW: 'Z', KeyA: 'Q' };
+  help();
+  // Some browsers can tell what is printed on the keys.
+  type Layout = { getLayoutMap(): Promise<Map<string, string>> };
+  (navigator as unknown as { keyboard?: Layout }).keyboard
+    ?.getLayoutMap?.()
+    .then((map) => {
+      letters = Object.fromEntries(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH', 'KeyJ', 'KeyK', 'KeyL'].map((code) => [code, map.get(code) ?? code.slice(3)]));
+      help();
+    })
+    .catch(() => {});
+
+  // Choosing
+
+  function show() {
+    all('corner').forEach((button, side) => {
+      button.setAttribute('aria-pressed', String(side === corner));
+      button.querySelector('[data-year]')!.textContent = picked[side].label;
+      button.querySelector('[data-nickname]')!.textContent = picked[side].nickname;
+      button.querySelector('[data-who]')!.textContent = duo ? `Player ${side + 1}` : side ? 'Opponent' : 'You';
+    });
+    all('pick').forEach((button) => {
+      const year = Number(button.dataset.pick);
+      button.classList.toggle('one', year === picked[0].year);
+      button.classList.toggle('two', year === picked[1].year);
+      button.classList.toggle('beaten', beaten.includes(year));
+    });
+    let unknown = false;
+    all('trait').forEach((row, i) => {
+      const { id } = TRAITS[i];
+      const figures = row.querySelectorAll<HTMLElement>('[data-figure]');
+      row.querySelectorAll<HTMLElement>('[data-bar]').forEach((bar, side) => {
+        const { year } = picked[side];
+        const { figure, unit } = readingOf(year, id);
+        const missing = figure === '?';
+        unknown ||= missing;
+        figures[side].textContent = figure;
+        figures[side].title = `${figure} ${unit}`;
+        // The worst year still has a little of everything.
+        bar.style.setProperty('--level', `${10 + levelOf(year, id) * 90}%`);
+        bar.classList.toggle('unknown', missing);
+      });
+    });
+    find('note').classList.toggle('idle', !unknown);
+    all('special').forEach((name, side) => {
+      name.textContent = picked[side].special.name;
+      name.title = picked[side].special.fact;
+    });
+    const count = FIGHTERS.filter(({ year }) => beaten.includes(year)).length;
+    find('tally').textContent = count ? `${count} of ${FIGHTERS.length} years beaten` : '';
+    fight = createFight(...picked);
+    // Room for the title between them
+    fight.men.forEach((man, side) => (man.x += side ? 40 : -40));
+  }
+
+  function pick(year: number) {
+    picked[corner] = fighterOf(year);
+    sound.play('pick');
+    // Once the visitor has a year, the next click is for the opponent.
+    corner = 1;
+    screen.clear();
+    show();
+  }
+
+  const randomYear = (not: number, among = FIGHTERS) => {
+    const others = among.filter(({ year }) => year !== not);
+    return others[Math.floor(Math.random() * others.length)].year;
+  };
+
+  function setMode(next: Mode) {
+    mode = next;
+    game.dataset.mode = next;
+    panel.hidden = next !== 'pause' && next !== 'result';
+    find('pause').hidden = next !== 'fight';
+    held.clear();
+    tapped.clear();
+    Object.assign(fingers, IDLE);
+    sound.music(next === 'fight');
+    screen.resize();
+  }
+
+  // Fighting
+
+  function start() {
+    fight = createFight(...picked);
+    brain = createBrain(1, picked[1] === FUTURE ? 0.75 : Math.min(0.85, 0.12 + streak * 0.14));
+    screen.clear();
+    words = undefined;
+    setMode('fight');
+    game.focus({ preventScroll: true });
+    announce();
+  }
+
+  const tell = (big: string, small?: string, color?: string) => {
+    words = { big, small, color };
+    since = 0;
+  };
+  const spoken = ({ label, year }: Fighter) => (year ? `${label.slice(0, 2)} ${label.slice(2)}` : 'the future');
+
+  function announce() {
+    const [one, two] = fight.men.map(({ fighter }) => fighter);
+    if (fight.round === 1) {
+      tell(`${one.label} vs ${two.label}`, 'Round 1');
+      sound.say(`${spoken(one)}, versus ${spoken(two)}`);
+    } else {
+      tell(`Round ${fight.round}`, fight.score[0] === fight.score[1] ? 'The last one' : undefined);
+      sound.say(`Round ${fight.round}`);
+    }
+  }
+
+  function play() {
+    const { phase } = fight;
+    const input = read(0);
+    const other = duo ? read(1) : dive(fight, 1, brain(fight));
+    tapped.clear();
+    step(fight, [input, other]);
+    screen.notice(fight.events, fight);
+    screen.tick();
+    fight.events.forEach(({ type }) => sound.play(type));
+
+    const ready = fight.men[0].energy >= 100;
+    if (ready !== wasReady) {
+      wasReady = ready;
+      game.querySelector('[data-press="special"]')!.classList.toggle('ready', ready);
+      if (ready) sound.play('ready');
+    }
+
+    if (fight.phase === phase) {
+      if (phase === 'fight' && fight.t === 45) words = undefined;
+      if (phase === 'over' && fight.t === 95) {
+        const { winner, perfect } = fight;
+        if (winner === undefined) tell('Draw');
+        else {
+          tell(`${fight.men[winner].fighter.label} wins`, perfect ? 'Not a scratch' : undefined);
+          sound.say(`${spoken(fight.men[winner].fighter)} wins`);
+        }
+      }
+      return;
+    }
+    if (fight.phase === 'intro') announce();
+    else if (fight.phase === 'fight') {
+      tell('Fight!');
+      sound.say('Fight!');
+    } else if (fight.phase === 'over') {
+      const late = fight.men.every(({ life }) => life > 0);
+      tell(late ? 'Time is up' : 'K.O.', undefined, '#ffffff');
+      sound.say(late ? 'Time is up' : 'K. O.');
+    } else if (fight.phase === 'done') finish();
+  }
+
+  // The panel
+
+  const make = <T extends keyof HTMLElementTagNameMap>(tag: T, text = '', className = '') => {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    element.className = className;
+    return element;
+  };
+
+  function open(title: string, content: HTMLElement[], actions: [string, () => void][]) {
+    find('outcome').textContent = title;
+    find('words').replaceChildren(...content);
+    const buttons = actions.map(([label, act], i) => {
+      const button = make('button', label, i ? 'key plain' : 'key');
+      button.type = 'button';
+      button.addEventListener('click', act);
+      return button;
+    });
+    find('actions').replaceChildren(...buttons);
+    return () => buttons[0].focus({ preventScroll: true });
+  }
+
+  const quote = ({ year, label, wins, loses }: Fighter, won: boolean) => {
+    const block = make('blockquote', `“${won ? wins : loses}”`);
+    const source = make('cite', year ? `${label}, in ` : `${label} has nothing to say yet`);
+    if (year) {
+      const link = make('a', `the YOLO Report ${year}`);
+      link.href = `/my-life/yolo-report-${year}/`;
+      source.append(link);
+    }
+    block.append(source);
+    return block;
+  };
+
+  const choose = () => {
+    if (picked[1] === FUTURE) picked[1] = fighterOf(randomYear(picked[0].year));
+    corner = 0;
+    screen.clear();
+    show();
+    setMode('select');
+  };
+
+  function finish() {
+    const side = fight.winner!;
+    const [winner, loser] = [fight.men[side].fighter, fight.men[1 - side].fighter];
+    const won = !duo && side === 0;
+    const content: HTMLElement[] = [quote(winner, true), quote(loser, false)];
+    const actions: [string, () => void][] = [['Rematch', start], ['Change year', choose]];
+    let title = `${winner.label} wins`;
+    if (won) {
+      streak++;
+      if (loser === FUTURE) {
+        title = 'You beat the future';
+        streak = 0;
+      }
+      if (loser.year && !beaten.includes(loser.year)) {
+        beaten.push(loser.year);
+        try {
+          localStorage.setItem('fight', JSON.stringify(beaten));
+        } catch {}
+      }
+      const left = FIGHTERS.filter(({ year }) => !beaten.includes(year) && year !== picked[0].year);
+      const challenger = streak === 3 ? FUTURE : fighterOf(randomYear(picked[0].year, left.length ? left : FIGHTERS));
+      if (challenger === FUTURE) content.push(make('p', 'Three in a row. Somebody who does not exist yet wants a word with you.'));
+      actions.unshift([challenger === FUTURE ? 'Fight the future' : `Next: ${challenger.label}`, () => {
+        picked[1] = challenger;
+        start();
+      }]);
+    } else if (!duo) streak = 0;
+    const focus = open(title, content, actions);
+    setMode('result');
+    // A player still hitting the keys must not press the first button by accident.
+    setTimeout(() => mode === 'result' && focus(), 700);
+  }
+
+  function pause() {
+    if (mode !== 'fight') return;
+    const list = make('dl', '', 'moves');
+    const lines = [
+      ['Back', 'block'],
+      ['Punch, punch, kick', 'a combo'],
+      ['Down + punch', 'uppercut, against jumps'],
+      ['Down + kick', 'sweep, knocks down'],
+      ['Jump, then kick', 'jump kick'],
+      ['Special', 'when the blue bar is full'],
+      ['Hic!', 'too much beer: shorter, but it hurts more'],
+    ];
+    for (const [term, what] of lines) list.append(make('dt', term), make('dd', what));
+    const focus = open('Pause', [list], [['Go on', resume], ['Change year', choose]]);
+    setMode('pause');
+    focus();
+  }
+
+  function resume() {
+    setMode('fight');
+    game.focus({ preventScroll: true });
+  }
+
+  // The controls
+
+  all<HTMLCanvasElement>('face').forEach((canvas) => portrait(canvas, Number(canvas.dataset.face)));
+  all('pick').forEach((button) => button.addEventListener('click', () => pick(Number(button.dataset.pick))));
+  find('random').addEventListener('click', () => pick(randomYear(picked[1 - corner].year)));
+  all('corner').forEach((button, side) =>
+    button.addEventListener('click', () => {
+      corner = side as 0 | 1;
+      show();
+    }),
+  );
+  find('go').addEventListener('click', () => {
+    streak = 0;
+    start();
+  });
+  find('pause').addEventListener('click', pause);
+  find('duo').addEventListener('click', ({ currentTarget }) => {
+    duo = !duo;
+    (currentTarget as HTMLElement).setAttribute('aria-pressed', String(duo));
+    (currentTarget as HTMLElement).textContent = `2 players: ${duo ? 'on' : 'off'}`;
+    help();
+    show();
+  });
+  find('sound').addEventListener('click', ({ currentTarget }) => {
+    sound.set(!sound.on);
+    (currentTarget as HTMLElement).setAttribute('aria-pressed', String(sound.on));
+    (currentTarget as HTMLElement).textContent = `Sound: ${sound.on ? 'on' : 'off'}`;
+    sound.music(mode === 'fight');
+    if (mode === 'fight') game.focus({ preventScroll: true });
+  });
+
+  const zoomButton = game.querySelector<HTMLElement>('.bar [data-zoom]')!;
+  const zoomed = () => frame.classList.contains('zoomed');
+  const nameZoom = () => (zoomButton.textContent = zoomed() ? 'Exit full screen' : 'Full screen');
+  function zoom(on: boolean) {
+    frame.classList.toggle('zoomed', on);
+    // The iPhone refuses the real full screen: the page is filled instead.
+    if (on) document.documentElement.requestFullscreen?.().catch(() => {});
+    else if (document.fullscreenElement) void document.exitFullscreen();
+    nameZoom();
+  }
+  nameZoom();
+  frame.querySelectorAll('[data-zoom]').forEach((button) =>
+    button.addEventListener('click', () => {
+      zoom(!zoomed());
+      if (mode === 'fight') game.focus({ preventScroll: true });
+    }),
+  );
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement) frame.classList.remove('zoomed');
+    nameZoom();
+  });
+
+  addEventListener('keydown', (event) => {
+    if (event.metaKey || event.ctrlKey || event.altKey || !game.isConnected || frame.classList.contains('behind')) return;
+    if (event.code === 'Escape' || event.code === 'KeyP') {
+      if (mode === 'fight') pause();
+      else if (mode === 'pause') resume();
+      else return;
+      return event.preventDefault();
+    }
+    if (mode !== 'fight' || !USED.has(event.code)) return;
+    // Space and Enter still press the button that has the focus.
+    if ((event.code === 'Space' || event.code === 'Enter') && (event.target as Element).closest('button, a')) return;
+    event.preventDefault();
+    if (event.repeat) return;
+    held.add(event.code);
+    tapped.add(event.code);
+  });
+  addEventListener('keyup', ({ code }) => held.delete(code));
+  addEventListener('blur', pause);
+  document.addEventListener('visibilitychange', () => document.hidden && pause());
+
+  // Fingers
+
+  const touch = () => {
+    if (game.classList.contains('touch')) return;
+    game.classList.add('touch');
+    if (duo) find('duo').click();
+    screen.resize();
+  };
+  if (matchMedia('(pointer: coarse)').matches) touch();
+  addEventListener('pointerdown', ({ pointerType }) => pointerType === 'touch' && touch(), true);
+
+  const cross = find('cross');
+  const aim = (event: PointerEvent) => {
+    const { left, top, width, height } = cross.getBoundingClientRect();
+    const x = (event.clientX - left) / width - 0.5;
+    const y = (event.clientY - top) / height - 0.5;
+    const far = Math.hypot(x, y) > 0.1;
+    // Each direction covers a little more than its quarter, so that two can be held.
+    fingers.left = far && x < -Math.abs(y) * 0.5;
+    fingers.right = far && x > Math.abs(y) * 0.5;
+    fingers.up = far && y < -Math.abs(x) * 0.7;
+    fingers.down = far && y > Math.abs(x) * 0.7;
+    for (const way of ['up', 'left', 'right', 'down'] as const) cross.querySelector(`.${way}`)!.classList.toggle('on', fingers[way]);
+  };
+  const letGo = () => {
+    fingers.left = fingers.right = fingers.up = fingers.down = false;
+    cross.querySelectorAll('.on').forEach((arrow) => arrow.classList.remove('on'));
+  };
+  cross.addEventListener('pointerdown', (event) => {
+    cross.setPointerCapture(event.pointerId);
+    aim(event);
+  });
+  cross.addEventListener('pointermove', (event) => cross.hasPointerCapture(event.pointerId) && aim(event));
+  cross.addEventListener('pointerup', letGo);
+  cross.addEventListener('pointercancel', letGo);
+  all('press').forEach((button) => {
+    const key = button.dataset.press as 'punch' | 'kick' | 'special';
+    const set = (on: boolean) => {
+      fingers[key] = on;
+      if (on) tapped.add(MOVES[key][0]);
+      button.classList.toggle('on', on);
+    };
+    button.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      button.setPointerCapture(event.pointerId);
+      set(true);
+    });
+    button.addEventListener('pointerup', () => set(false));
+    button.addEventListener('pointercancel', () => set(false));
+  });
+  game.addEventListener('contextmenu', (event) => game.classList.contains('touch') && event.preventDefault());
+
+  // The clock
+
+  let before = 0;
+  let late = 0;
+  function tick(now: number) {
+    requestAnimationFrame(tick);
+    // The window of the game was closed, or another page took its place.
+    if (!game.isConnected) return sound.music(false);
+    late = Math.min(late + (now - before), 80);
+    before = now;
+    if (late < 1000 / 60) return;
+    while (late >= 1000 / 60) {
+      late -= 1000 / 60;
+      clock++;
+      since++;
+      if (mode === 'fight') play();
+    }
+    const special = letter(duo ? 'KeyH' : 'KeyL');
+    const fingersOnly = game.classList.contains('touch');
+    screen.draw(fight, picked[1].year, clock, {
+      hud: mode !== 'select',
+      words: mode === 'fight' ? words : undefined,
+      since,
+      still: mode === 'pause',
+      keys: fingersOnly ? ['', ''] : [special, duo ? letter('KeyL') : ''],
+    });
+  }
+
+  new ResizeObserver(screen.resize).observe(find('screen'));
+  show();
+  setMode('select');
+  document.fonts.load("20px 'Jersey 10'");
+  document.fonts.load("20px 'Press Start 2P'");
+  requestAnimationFrame(tick);
+</script>
