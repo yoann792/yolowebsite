@@ -17,7 +17,7 @@ const { open } = Astro.props;
   <main>
     <slot />
   </main>
-  <nav class:list={{ covered: open }} aria-label="Desktop" style={`--icons: ${SECTIONS.length}`}>
+  <nav class:list={{ covered: open }} aria-label="Desktop">
     {
       SECTIONS.map(({ slug, name, icon }) => (
         <a href={`/${slug}/`} data-icon={slug} draggable="false" aria-current={slug === open ? 'page' : undefined}>
@@ -110,22 +110,30 @@ const { open } = Astro.props;
     padding: 0;
   }
 
+  /* As many icons in the right column as the screen can hold, and the others in a second one. */
   nav {
+    --cell: 90px;
     grid-area: 2 / 2;
-    display: flex;
-    flex-direction: column;
-    /* The icons get closer on a low screen, so that the last one still fits. */
-    gap: clamp(2px, (100dvh - 26px - 2 * 16px - var(--icons) * 90px) / (var(--icons) - 1), 22px);
+    box-sizing: border-box;
+    height: calc(100dvh - 26px);
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(auto-fill, var(--cell));
+    gap: 4px;
+    align-content: space-between;
+    /* The columns go from right to left. */
+    direction: rtl;
     padding: 16px 18px;
     isolation: isolate;
   }
 
-  /* The Trash sits in the corner, away from the others. */
+  /* The Trash keeps the corner. */
   a:last-child {
-    margin-top: auto;
+    grid-area: -2 / 1;
   }
 
   a {
+    direction: ltr;
     position: relative;
     width: 104px;
     display: flex;
@@ -203,9 +211,10 @@ const { open } = Astro.props;
     opacity: 0.75;
   }
 
-  /* Seven icons are too tall for a phone: smaller ones all fit. */
+  /* Smaller icons on a phone */
   @media (max-height: 699px) {
     nav {
+      --cell: 82px;
       padding-block: 8px;
     }
 
