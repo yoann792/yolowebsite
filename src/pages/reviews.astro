@@ -148,7 +148,7 @@ const total = REVIEWS.length;
   </template>
 
   <dialog data-form aria-labelledby="form-title">
-    <form method="dialog">
+    <form>
       <h2 id="form-title">Write a review</h2>
       <fieldset>
         <legend>Your rating</legend>
@@ -748,7 +748,9 @@ const total = REVIEWS.length;
     dialog.showModal();
   });
   dialog.querySelector('[data-cancel]')!.addEventListener('click', () => dialog.close());
-  form.addEventListener('submit', () => {
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    dialog.close();
     const data = new FormData(form);
     const review = { name: String(data.get('name')).trim() || 'Anonymous', words: String(data.get('words')).trim() };
     store(review);
