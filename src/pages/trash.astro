@@ -103,6 +103,7 @@ const PAPERS = 16;
               </>
             ))}
           </p>
+          {!item.inUse && <p class="sources"><a href={`/flop-tv/#${item.id}`}>As seen on Flop TV</a></p>}
           {item.inUse && (
             <p class="lock">
               <span aria-hidden="true">🔒</span> This item cannot be deleted, because Yoann says it is still alive.
