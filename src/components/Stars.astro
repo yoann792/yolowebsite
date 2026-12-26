@@ -1,0 +1,66 @@
+---
+import { STAR } from '../reviews/star';
+
+interface Props {
+  /** How many are lit */
+  count: number;
+  size?: number;
+  /** Starts with five, and drops the ones that were not earned */
+  drop?: boolean;
+}
+
+const { count, size = 22, drop } = Astro.props;
+---
+
+<span class:list={['stars', { drop }]} role="img" aria-label={`${count} out of 5 stars`} style={`--star: ${size}px`}>
+  {
+    [1, 2, 3, 4, 5].map((n) => (
+      <svg viewBox="0 0 11 10" aria-hidden="true">
+        <path class="off" d={STAR} />
+        {(n <= count || drop) && <path class:list={[n <= count ? 'on' : 'lost']} style={`--n: ${5 - n}`} d={STAR} />}
+      </svg>
+    ))
+  }
+</span>
+
+<style>
+  .stars {
+    display: inline-flex;
+    gap: calc(var(--star) / 8);
+    vertical-align: middle;
+  }
+
+  svg {
+    width: var(--star);
+    height: calc(var(--star) * 10 / 11);
+    overflow: visible;
+    shape-rendering: crispEdges;
+  }
+
+  .off {
+    fill: #ccc;
+  }
+
+  .on,
+  .lost {
+    fill: #e2342c;
+  }
+
+  .lost {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: fall 0.9s calc(0.7s + var(--n) * 0.32s) cubic-bezier(0.5, 0, 0.9, 0.6) both;
+  }
+
+  @keyframes fall {
+    20% { transform: translateY(-35%) rotate(-14deg); }
+    85% { opacity: 1; }
+    to { transform: translate(40%, 900%) rotate(150deg); opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lost {
+      display: none;
+    }
+  }
+</style>

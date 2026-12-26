@@ -2,6 +2,7 @@ import life from './assets/icons/my-life.png';
 import me from './assets/icons/me.png';
 import thoughts from './assets/icons/my-thoughts.png';
 import monitor from './assets/icons/monitor.png';
+import reviews from './assets/icons/reviews.png';
 import tools from './assets/icons/my-tools.png';
 import trash from './assets/icons/trash.png';
 import winamp from './assets/icons/winamp.png';
@@ -14,6 +15,7 @@ export const SECTIONS = [
   { slug: 'my-music', name: 'My music', icon: winamp },
   { slug: 'activity-monitor', name: 'Activity Monitor', icon: monitor },
   { slug: 'me', name: 'Me', icon: me },
+  { slug: 'reviews', name: 'Reviews', icon: reviews },
   { slug: 'trash', name: 'Trash', icon: trash },
 ] as const;
 

@@ -1,0 +1,758 @@
+---
+import me from '../assets/icons/me.png';
+import Stars from '../components/Stars.astro';
+import Section from '../layouts/Section.astro';
+import { REVIEWS, SUSPECT, TOPICS, hrefOf, pictureOf } from '../reviews/reviews';
+import { STAR } from '../reviews/star';
+
+const total = REVIEWS.length;
+---
+
+<Section slug="reviews" description="My life, rated one star by my liver, my bed, my gym and my banker.">
+  <div class="reviews" data-reviews>
+    <header>
+      <img src={me.src} width="96" height="96" alt="" />
+      <div class="who">
+        <h2>Yoann Lopez</h2>
+        <p class="score"><Stars count={1} size={33} drop /> <b>1.0</b></p>
+        <p class="line"><span data-total>{total}</span> reviews · Human being · Paris</p>
+      </div>
+      <dl class="bars">
+        {
+          [5, 4, 3, 2, 1].map((n) => (
+            <div>
+              <dt>{n} <span class="hide">stars</span></dt>
+              <dd>
+                <i style={`--part: ${n === 1 ? 100 : 0}%`} />
+                <b data-ones={n === 1 ? '' : undefined}>{n === 1 ? total : 0}</b>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </header>
+
+    <dl class="facts">
+      <div>
+        <dt>Opens</dt>
+        <dd>Around 6 am. Weekends: around 9 am.</dd>
+      </div>
+      <div>
+        <dt>Would come back</dt>
+        <dd>{total} out of {total}. None of them has a choice.</dd>
+      </div>
+    </dl>
+
+    <div class="tools" data-tools hidden>
+      <div class="topics" role="group" aria-label="Show the reviews about">
+        <button type="button" aria-pressed="true" data-topic="">All</button>
+        {TOPICS.map((topic) => <button type="button" aria-pressed="false" data-topic={topic}>{topic}</button>)}
+      </div>
+      <label>
+        Sort by
+        <select data-sort>
+          <option value="bitter">Most bitter</option>
+          <option value="new">Newest</option>
+          <option value="old">Oldest</option>
+        </select>
+      </label>
+      <button type="button" class="write" data-write>Write a review</button>
+    </div>
+
+    <div data-mine></div>
+
+    <div data-list>
+      {
+        REVIEWS.map(({ id, name, badge, topic, year, title, text, helpful, reply }) => (
+          <article data-topic={topic} data-year={year}>
+            <img src={pictureOf(id).src} width="64" height="64" alt="" />
+            <div class="author">
+              <h3>{name}</h3>
+              <p>{badge}</p>
+            </div>
+            <div class="body">
+              <p class="rating">
+                <Stars count={1} /> <span>{year}</span>
+              </p>
+              <h4>{title}</h4>
+              <p>{text}</p>
+              <p class="helpful">
+                <button type="button" data-helpful aria-pressed="false" hidden>Helpful</button>
+                <span>
+                  <span data-you hidden>You, </span>
+                  <span data-others>{helpful}</span> found this helpful.
+                </span>
+              </p>
+              <blockquote>
+                <p class="from">Response from the owner</p>
+                <p>“{reply.quote}”</p>
+                <a href={hrefOf(reply)}>YOLO Report {reply.year}</a>
+              </blockquote>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <details class="suspect">
+      <summary>1 review is not counted</summary>
+      <p class="why">{SUSPECT.why}</p>
+      <article>
+        <img src={pictureOf(SUSPECT.id).src} width="64" height="64" alt="" />
+        <div class="author">
+          <h3>{SUSPECT.name}</h3>
+          <p>{SUSPECT.badge}</p>
+        </div>
+        <div class="body">
+          <p class="rating">
+            <Stars count={5} /> <span>{SUSPECT.year}</span>
+          </p>
+          <h4>{SUSPECT.title}</h4>
+          <p>{SUSPECT.text}</p>
+          <blockquote>
+            <p class="from">Response from the owner</p>
+            <p>“{SUSPECT.reply.quote}”</p>
+            <a href={hrefOf(SUSPECT.reply)}>YOLO Report {SUSPECT.reply.year}</a>
+          </blockquote>
+        </div>
+      </article>
+    </details>
+
+    <p class="small">
+      The reviewers are not real. The numbers are, and so are the owner’s responses: they were all written in the YOLO
+      Reports.
+    </p>
+  </div>
+
+  <template data-visitor>
+    <article>
+      <img src={me.src} width="64" height="64" alt="" />
+      <div class="author">
+        <h3 data-name></h3>
+        <p>Visitor</p>
+      </div>
+      <div class="body">
+        <p class="rating"><Stars count={1} /> <span>Just now</span></p>
+        <p class="words" data-words></p>
+        <p class="helpful">
+          <button type="button" data-delete>Delete</button>
+          <span>Only you can see this review. It stays in this browser.</span>
+        </p>
+        <blockquote>
+          <p class="from">Response from the owner</p>
+          <p>“Not bad for once!”</p>
+          <a href="/my-life/yolo-report-2022/#friends--family-">YOLO Report 2022</a>
+        </blockquote>
+      </div>
+    </article>
+  </template>
+
+  <dialog data-form aria-labelledby="form-title">
+    <form method="dialog">
+      <h2 id="form-title">Write a review</h2>
+      <fieldset>
+        <legend>Your rating</legend>
+        <div class="pick">
+          {
+            [1, 2, 3, 4, 5].map((n) => (
+              <button type="button" data-star={n} aria-label={n === 1 ? '1 star' : `${n} stars`}>
+                <svg viewBox="0 0 11 10" aria-hidden="true">
+                  <path class="off" d={STAR} />
+                  <path class="on" d={STAR} />
+                </svg>
+              </button>
+            ))
+          }
+        </div>
+        <p data-verdict aria-live="polite">Be honest.</p>
+      </fieldset>
+      <label>
+        Your name
+        <input name="name" maxlength="40" required autocomplete="off" placeholder="The left knee" />
+      </label>
+      <label>
+        Your review
+        <textarea name="words" rows="4" maxlength="500" required placeholder="I came for the snacks."></textarea>
+      </label>
+      <p class="small">Your review stays in this browser. Nobody else will see it.</p>
+      <div class="buttons">
+        <button type="button" data-cancel>Cancel</button>
+        <button class="default">Post</button>
+      </div>
+    </form>
+  </dialog>
+</Section>
+
+<style>
+  .reviews {
+    max-width: 720px;
+    margin: 0 auto;
+    font: 14px/1.5 var(--geneva);
+  }
+
+  h2,
+  h3,
+  h4,
+  p,
+  dl,
+  dd {
+    margin: 0;
+  }
+
+  img {
+    image-rendering: pixelated;
+  }
+
+  header {
+    display: grid;
+    grid-template-columns: auto 1fr minmax(150px, 210px);
+    align-items: center;
+    gap: 12px 20px;
+  }
+
+  h2 {
+    font: 26px/1.1 var(--chicago);
+  }
+
+  .score {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 8px 0 6px;
+  }
+
+  .score b {
+    font: 26px/1 var(--chicago);
+  }
+
+  .line,
+  .author p,
+  .rating span,
+  .small {
+    color: #555;
+    font-size: 13px;
+  }
+
+  .bars div {
+    display: grid;
+    grid-template-columns: 12px 1fr;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    line-height: 17px;
+  }
+
+  .bars dd {
+    display: grid;
+    grid-template-columns: 1fr 18px;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bars i {
+    height: 9px;
+    border: 1px solid var(--ink);
+    background: linear-gradient(#e2342c, #e2342c) 0 / var(--part) 100% no-repeat #eee;
+  }
+
+  .bars b {
+    font-weight: normal;
+    text-align: right;
+  }
+
+  .hide {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 28px;
+    margin: 18px 0 0;
+    padding: 10px 0;
+    border: dotted #999;
+    border-width: 1px 0;
+    font-size: 13px;
+  }
+
+  .facts div {
+    display: flex;
+    gap: 8px;
+  }
+
+  .facts dt {
+    color: #555;
+    white-space: nowrap;
+  }
+
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin-top: 14px;
+    font-size: 13px;
+  }
+
+  .tools[hidden] {
+    display: none;
+  }
+
+  .tools label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .topics {
+    display: flex;
+  }
+
+  .write {
+    margin-left: auto;
+  }
+
+  button,
+  select {
+    padding: 4px 11px 5px;
+    border: 1px solid var(--ink);
+    border-radius: 4px;
+    background: var(--platinum);
+    box-shadow:
+      inset 1px 1px 0 var(--platinum-light),
+      inset -1px -1px 0 var(--platinum-dark);
+    color: var(--ink);
+    font: 13px/1.2 var(--chicago);
+    white-space: nowrap;
+  }
+
+  .topics button {
+    margin-left: -1px;
+    border-radius: 0;
+  }
+
+  .topics button:first-child {
+    margin-left: 0;
+    border-radius: 4px 0 0 4px;
+  }
+
+  .topics button:last-child {
+    border-radius: 0 4px 4px 0;
+  }
+
+  button:active,
+  button[aria-pressed='true'] {
+    background: #666;
+    box-shadow: none;
+    color: var(--paper);
+  }
+
+  :is(button, select, input, textarea, summary, a):focus-visible {
+    outline: 2px solid #339;
+    outline-offset: 2px;
+  }
+
+  article {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    grid-template-areas: 'picture author' 'picture body';
+    gap: 0 18px;
+    padding: 22px 0;
+    border-bottom: 1px solid #ddd;
+  }
+
+  article[hidden] {
+    display: none;
+  }
+
+  article > img {
+    grid-area: picture;
+  }
+
+  .author {
+    grid-area: author;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 10px;
+  }
+
+  .body {
+    grid-area: body;
+    min-width: 0;
+  }
+
+  h3 {
+    font: 16px/1.3 var(--chicago);
+    overflow-wrap: anywhere;
+  }
+
+  .rating {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 5px 0 9px;
+  }
+
+  h4 {
+    margin-bottom: 3px;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  .words {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  .helpful {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    color: #555;
+    font-size: 13px;
+  }
+
+  blockquote {
+    margin: 14px 0 0;
+    padding: 10px 14px 11px;
+    border: 1px solid #c9c27a;
+    background: #ffffcf;
+  }
+
+  .from {
+    color: #555;
+    font-size: 12px;
+  }
+
+  blockquote a {
+    color: #339;
+    font-size: 12px;
+  }
+
+  .suspect {
+    margin: 22px 0;
+    padding: 10px 14px;
+    border: 1px dashed #999;
+    background: #f4f4f4;
+  }
+
+  .suspect summary {
+    font: 14px/1.4 var(--chicago);
+  }
+
+  .why {
+    margin-top: 8px;
+  }
+
+  .suspect article {
+    padding: 16px 0 6px;
+    border: 0;
+  }
+
+  dialog {
+    box-sizing: border-box;
+    width: min(100% - 24px, 420px);
+    max-height: calc(100% - 24px);
+    overflow: auto;
+    padding: 20px;
+    border: 1px solid var(--ink);
+    background: var(--platinum);
+    box-shadow:
+      inset 1px 1px 0 var(--platinum-light),
+      inset -1px -1px 0 var(--platinum-dark),
+      3px 3px 0 rgb(0 0 0 / 0.5);
+    color: var(--ink);
+    font: 14px/1.45 var(--geneva);
+  }
+
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.25);
+  }
+
+  form {
+    display: grid;
+    gap: 14px;
+  }
+
+  form h2 {
+    font-size: 18px;
+  }
+
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .pick {
+    display: flex;
+    margin: 4px 0 4px -6px;
+  }
+
+  .pick button {
+    padding: 6px;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .pick svg {
+    display: block;
+    width: 33px;
+    height: 30px;
+    overflow: visible;
+    shape-rendering: crispEdges;
+  }
+
+  .pick .off {
+    fill: #aaa;
+  }
+
+  .pick .on {
+    fill: #e2342c;
+    transform-box: fill-box;
+    transform-origin: center;
+    visibility: hidden;
+  }
+
+  .pick .lit .on {
+    visibility: visible;
+  }
+
+  form label {
+    display: grid;
+    gap: 4px;
+  }
+
+  input,
+  textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid var(--ink);
+    border-radius: 0;
+    background: var(--paper);
+    color: var(--ink);
+    /* Under 16px, an iPhone zooms on the field. */
+    font: 16px/1.4 var(--geneva);
+    resize: vertical;
+  }
+
+  .buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 16px;
+  }
+
+  .buttons button {
+    min-width: 74px;
+  }
+
+  .buttons .default {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 640px) {
+    header {
+      grid-template-columns: 56px minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    .score {
+      gap: 10px;
+    }
+
+    .score :global(.stars) {
+      --star: 24px !important;
+    }
+
+    header img {
+      width: 56px;
+      height: 56px;
+    }
+
+    .bars {
+      grid-column: 1 / -1;
+    }
+
+    .topics {
+      width: 100%;
+    }
+
+    .tools label {
+      gap: 0;
+      font-size: 0;
+    }
+
+    .topics button {
+      flex: auto;
+      padding-inline: 2px;
+      font-size: 12px;
+    }
+
+    article {
+      grid-template-columns: 48px 1fr;
+      grid-template-areas: 'picture author' 'body body';
+      gap: 6px 12px;
+    }
+
+    article > img {
+      width: 48px;
+      height: 48px;
+    }
+
+    .author {
+      align-content: center;
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-reviews]')!;
+  const list = root.querySelector<HTMLElement>('[data-list]')!;
+  const mine = root.querySelector<HTMLElement>('[data-mine]')!;
+  const write = root.querySelector<HTMLButtonElement>('[data-write]')!;
+  const dialog = document.querySelector<HTMLDialogElement>('[data-form]')!;
+  const form = dialog.querySelector('form')!;
+  const articles = [...list.querySelectorAll<HTMLElement>('article')];
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+  root.querySelectorAll<HTMLElement>('[data-tools], [data-helpful]').forEach((element) => (element.hidden = false));
+
+  // The list
+
+  const topics = [...root.querySelectorAll<HTMLButtonElement>('button[data-topic]')];
+  topics.forEach((button) =>
+    button.addEventListener('click', () => {
+      const { topic } = button.dataset;
+      topics.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+      articles.forEach((article) => (article.hidden = !!topic && article.dataset.topic !== topic));
+    }),
+  );
+
+  root.querySelector<HTMLSelectElement>('[data-sort]')!.addEventListener('change', (event) => {
+    const order = (event.target as HTMLSelectElement).value;
+    const direction = order === 'new' ? -1 : 1;
+    const year = (article: HTMLElement) => Number(article.dataset.year);
+    list.append(...(order === 'bitter' ? articles : articles.toSorted((a, b) => direction * (year(a) - year(b)))));
+  });
+
+  list.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest<HTMLElement>('[data-helpful]');
+    if (!button) return;
+    const on = button.getAttribute('aria-pressed') !== 'true';
+    button.setAttribute('aria-pressed', String(on));
+    const line = button.parentElement!;
+    line.querySelector<HTMLElement>('[data-you]')!.hidden = !on;
+    // “You, the kidneys and the stomach”, but “The kidneys and the stomach”
+    const others = line.querySelector<HTMLElement>('[data-others]')!;
+    const [first] = others.textContent!;
+    others.textContent = (on ? first.toLowerCase() : first.toUpperCase()) + others.textContent!.slice(1);
+  });
+
+  // The rating, which can be anything as long as it is one star
+
+  const stars = [...dialog.querySelectorAll<HTMLButtonElement>('[data-star]')];
+  const verdict = dialog.querySelector<HTMLElement>('[data-verdict]')!;
+  const corrections = [
+    'Corrected to 1 star, for consistency.',
+    'We checked with the liver. 1 star.',
+    'Are you the bar?',
+    'The other stars are not attached very well.',
+  ];
+  let attempts = 0;
+  let timer = 0;
+
+  const light = (count: number) =>
+    stars.forEach((star, index) => {
+      star.querySelector('.on')!.getAnimations().forEach((animation) => animation.cancel());
+      star.classList.toggle('lit', index < count);
+    });
+
+  const correct = (count: number) => {
+    verdict.textContent = corrections[attempts++ % corrections.length];
+    stars.slice(1, count).forEach((star, index) => {
+      if (still.matches) return star.classList.remove('lit');
+      const fall = star.querySelector('.on')!.animate(
+        [
+          { transform: 'none' },
+          { transform: 'translateY(-35%) rotate(-14deg)', offset: 0.2 },
+          { transform: 'translate(30%, 700%) rotate(150deg)', opacity: 0 },
+        ],
+        { duration: 800, delay: (count - 2 - index) * 130, easing: 'cubic-bezier(0.5, 0, 0.9, 0.6)', fill: 'forwards' },
+      );
+      fall.onfinish = () => {
+        star.classList.remove('lit');
+        fall.cancel();
+      };
+    });
+  };
+
+  stars.forEach((star, index) =>
+    star.addEventListener('click', () => {
+      clearTimeout(timer);
+      light(index + 1);
+      if (index) {
+        verdict.textContent = 'Thank you! Saving…';
+        timer = window.setTimeout(correct, 700, index + 1);
+      } else verdict.textContent = 'Fair.';
+    }),
+  );
+
+  // The visitor's own review
+
+  const KEY = 'review';
+  const read = (): { name: string; words: string } | undefined => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+      if (typeof saved?.name === 'string' && typeof saved.words === 'string') return saved;
+    } catch {}
+  };
+  const store = (value?: { name: string; words: string }) => {
+    try {
+      if (value) localStorage.setItem(KEY, JSON.stringify(value));
+      else localStorage.removeItem(KEY);
+    } catch {}
+  };
+
+  const show = (review?: { name: string; words: string }) => {
+    mine.replaceChildren();
+    write.hidden = !!review;
+    const count = String(articles.length + (review ? 1 : 0));
+    root.querySelectorAll('[data-total], [data-ones]').forEach((element) => (element.textContent = count));
+    if (!review) return;
+    const copy = document.querySelector<HTMLTemplateElement>('[data-visitor]')!.content.cloneNode(true) as DocumentFragment;
+    copy.querySelector('[data-name]')!.textContent = review.name;
+    copy.querySelector('[data-words]')!.textContent = review.words;
+    copy.querySelector('[data-delete]')!.addEventListener('click', () => {
+      store();
+      show();
+      write.focus();
+    });
+    mine.append(copy);
+  };
+  show(read());
+
+  write.addEventListener('click', () => {
+    form.reset();
+    light(0);
+    clearTimeout(timer);
+    verdict.textContent = 'Be honest.';
+    dialog.showModal();
+  });
+  dialog.querySelector('[data-cancel]')!.addEventListener('click', () => dialog.close());
+  form.addEventListener('submit', () => {
+    const data = new FormData(form);
+    const review = { name: String(data.get('name')).trim() || 'Anonymous', words: String(data.get('words')).trim() };
+    store(review);
+    show(review);
+    mine.scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' });
+  });
+</script>
