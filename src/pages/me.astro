@@ -1,5 +1,310 @@
 ---
+import me from '../assets/icons/me.png';
 import Section from '../layouts/Section.astro';
+
+/** Every fact here is real. Figures are dated, because they get old. */
+const LINKS = [
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/yolo/' },
+  { label: 'Snowball', href: 'https://www.snowball.xyz/' },
+  { label: 'X', href: 'https://twitter.com/ThisIsYoann' },
+  { label: 'Medium', href: 'https://medium.com/@yoann_lopez' },
+];
+
+const JOBS = [
+  {
+    years: '2020 – now',
+    name: 'Snowball',
+    href: 'https://www.snowball.xyz/',
+    role: 'Founder',
+    text: 'I published my personal finances in a YOLO Report, and dozens of people wrote back with questions about investing. So I started a tiny newsletter. At the end of 2025, it had 70,000+ readers, a team of six and €500,000+ in yearly revenue. I should stop calling it tiny. In 2026, we launched Money Buddy: your own investment strategy, plus an expert on WhatsApp. The expert is me.',
+  },
+  {
+    years: '2017 – 2020',
+    name: 'Comet',
+    href: 'https://www.comet.co/',
+    role: 'Freelancer, then Chief Marketing Officer',
+    text: 'A startup for freelancers. I joined as a freelancer, liked it so much that I became an employee (the 4th one), and ended up running the marketing.',
+  },
+  {
+    years: '2013 – 2016',
+    name: 'Withings',
+    href: 'https://www.withings.com/',
+    role: 'Product intern, then marketing',
+    text: 'I wrote a school report about them, asked them for an internship, and stayed almost three years. By the end of 2015, that made 995 days. Yes, I counted.',
+  },
+  {
+    years: '2004 – 2011',
+    name: 'Everything else',
+    role: 'Student jobs',
+    text: 'Fast food, night shifts sorting mail, delivery driver, French tutor in Memphis, fruit picker in Australia, and tech support for Nikon from a call center in Santo Domingo.',
+  },
+];
+
+const PROJECTS = [
+  {
+    name: 'L’effet Snowball',
+    href: 'https://www.editions-eyrolles.com/Livre/9782416004315/l-effet-snowball-ou-comment-investir-avec-intelligence',
+    status: 'Published',
+    text: 'My book about investing, in French. 8,000+ copies sold. It came out in 2022, a year in which I read zero books.',
+  },
+  {
+    name: 'The YOLO Reports',
+    href: '/my-life/',
+    status: 'Every year',
+    text: 'My life in numbers since 2015. YOLO stands for YOann LOpez. I know.',
+  },
+  {
+    name: 'Behind the Curtain',
+    href: 'https://behindthecurtain.substack.com/',
+    status: 'Alive',
+    text: 'The backstage of Snowball, in a newsletter. A newsletter about a newsletter, then.',
+  },
+  {
+    name: 'NotchTune',
+    status: 'Not public yet',
+    text: 'A Mac app that hides under the notch and finds me new music, because Spotify’s algorithm was holding me hostage.',
+  },
+  {
+    name: 'Happenstance',
+    href: 'https://www.producthunt.com/posts/happenstance',
+    status: 'On hold since 2016',
+    text: 'An email that introduces you to a stranger. 5,000+ people are on the waiting list. They are very patient.',
+  },
+  {
+    name: 'Unmakr',
+    href: 'https://www.instagram.com/unmakr/',
+    status: 'See you when I retire',
+    text: 'We took six iconic objects apart to look at their guts. The last one was in 2018.',
+  },
+];
+
+const outside = (href: string) => (href.startsWith('/') ? {} : { target: '_blank', rel: 'noopener' });
 ---
 
-<Section slug="me" />
+<Section
+  slug="me"
+  description="The CV of Yoann Lopez, founder of Snowball. Economist by training, marketer by accident."
+>
+  <div class="cv">
+    <header>
+      <img src={me.src} width="96" height="96" alt="" />
+      <div>
+        <h2>Yoann Lopez</h2>
+        <p>Founder of Snowball. Economist by training, marketer by accident.</p>
+        <ul class="links">
+          {LINKS.map(({ label, href }) => <li><a href={href} {...outside(href)}>{label}</a></li>)}
+        </ul>
+      </div>
+    </header>
+
+    <p class="intro">
+      Hi! I build stuff, I write about money, and I track way too many things about myself. This is my CV. It is short,
+      because you have things to do.
+    </p>
+
+    <section>
+      <h3>Work</h3>
+      {
+        JOBS.map(({ years, name, href, role, text }) => (
+          <article>
+            <p class="side">{years}</p>
+            <div>
+              <h4>{href ? <a href={href} {...outside(href)}>{name}</a> : name}</h4>
+              <p class="role">{role}</p>
+              <p>{text}</p>
+            </div>
+          </article>
+        ))
+      }
+    </section>
+
+    <section>
+      <h3>Projects</h3>
+      {
+        PROJECTS.map(({ name, href, status, text }) => (
+          <article>
+            <p class="side">{status}</p>
+            <div>
+              <h4>{href ? <a href={href} {...outside(href)}>{name}</a> : name}</h4>
+              <p>{text}</p>
+            </div>
+          </article>
+        ))
+      }
+      <p class="more">The ones that did not make it are in the <a href="/trash/">Trash</a>.</p>
+    </section>
+
+    <section>
+      <h3>Education</h3>
+      <article>
+        <p class="side">2016</p>
+        <div>
+          <h4>Le Wagon</h4>
+          <p>I quit my job to learn how to code.</p>
+        </div>
+      </article>
+      <article>
+        <p class="side">2005 – 2013</p>
+        <div>
+          <h4>Economics, mostly</h4>
+          <p>
+            A master in law and economics (Rotterdam and Hamburg) and another one in innovation and technology management
+            (Paris 1 Panthéon-Sorbonne). Before that: Toulon, Aix-en-Provence, Memphis and Paris. Seven universities to end
+            up in marketing.
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <section>
+      <h3>Skills</h3>
+      <article>
+        <p class="side">Good at</p>
+        <p>Starting things from scratch, marketing, writing, and explaining money without the boring words.</p>
+      </article>
+      <article>
+        <p class="side">Bad at</p>
+        <p>
+          Math (I wanted to make fireworks for a living, math said no), and finishing what I plan: I completed 27.3% of
+          my objectives in 2025.
+        </p>
+      </article>
+      <article>
+        <p class="side">Slow at</p>
+        <p>Marathons. I ran two, both at Loch Ness.</p>
+      </article>
+    </section>
+
+    <section>
+      <h3>References</h3>
+      <p class="more">
+        My liver, my bed and my banker have all left <a href="/reviews/">a review</a>. For anything nicer, ask me
+        on <a href="https://www.linkedin.com/in/yolo/" target="_blank" rel="noopener">LinkedIn</a>.
+      </p>
+    </section>
+  </div>
+</Section>
+
+<style>
+  .cv {
+    max-width: 640px;
+    margin: 0 auto;
+    font: 14px/1.5 var(--geneva);
+  }
+
+  h2,
+  h3,
+  h4,
+  p,
+  ul {
+    margin: 0;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  img {
+    flex: none;
+    image-rendering: pixelated;
+  }
+
+  h2 {
+    margin-bottom: 4px;
+    font: 26px/1.1 var(--chicago);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .links a {
+    display: block;
+    padding: 4px 11px 5px;
+    border: 1px solid var(--ink);
+    border-radius: 4px;
+    background: var(--platinum);
+    box-shadow:
+      inset 1px 1px 0 var(--platinum-light),
+      inset -1px -1px 0 var(--platinum-dark);
+    color: var(--ink);
+    font: 13px/1.2 var(--chicago);
+    text-decoration: none;
+  }
+
+  .links a:active {
+    background: #666;
+    box-shadow: none;
+    color: var(--paper);
+  }
+
+  .intro {
+    margin-top: 20px;
+    font-size: 15px;
+  }
+
+  h3 {
+    margin-top: 28px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--ink);
+    font: 16px/1.3 var(--chicago);
+  }
+
+  article {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    gap: 0 18px;
+    margin-top: 14px;
+  }
+
+  h4 {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .side,
+  .role {
+    color: #555;
+    font-size: 13px;
+  }
+
+  .side {
+    line-height: 21px;
+  }
+
+  .more {
+    margin-top: 14px;
+  }
+
+  .cv :is(h4, .more) a {
+    color: #339;
+  }
+
+  a:focus-visible {
+    outline: 2px solid #339;
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 560px) {
+    header {
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    img {
+      width: 64px;
+      height: 64px;
+    }
+
+    article {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
