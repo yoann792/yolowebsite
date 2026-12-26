@@ -1,3 +1,4 @@
+import flop from './assets/icons/flop-tv.png';
 import life from './assets/icons/my-life.png';
 import me from './assets/icons/me.png';
 import thoughts from './assets/icons/my-thoughts.png';
@@ -16,6 +17,7 @@ export const SECTIONS = [
   { slug: 'activity-monitor', name: 'Activity Monitor', icon: monitor },
   { slug: 'me', name: 'Me', icon: me },
   { slug: 'reviews', name: 'Reviews', icon: reviews },
+  { slug: 'flop-tv', name: 'Flop TV', icon: flop },
   { slug: 'trash', name: 'Trash', icon: trash },
 ] as const;
 
