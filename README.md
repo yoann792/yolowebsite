@@ -8,6 +8,7 @@ Site personnel, construit avec [Astro](https://astro.build) et publié sur https
 - `src/components` : les blocs réutilisables
 - `src/desktop` : les fenêtres du bureau (ouvrir, déplacer, redimensionner, empiler). Chaque section s’ouvre dans son cadre, la page ne change jamais dessous
 - `src/game` : le mini jeu d'entrée de la page d'accueil (`engine.ts` les règles, `art.ts` et `render.ts` le dessin, `camera.ts` la console, `sound.ts` les sons)
+- `src/fight` : le jeu de combat « Yoann vs Yoann ». `roster.ts` les combattants et ce que valent leurs chiffres (lus dans `src/monitor/data.ts`), `rules.ts` les règles, `brain.ts` l’ordinateur, `body.ts`, `heads.ts` et `wear.ts` le dessin des combattants, `stages.ts` les décors, `render.ts` l’écran, `sound.ts` les sons
 - `src/wrapped` : les versions animées des reports. `engine.ts` est commun (scènes au scroll, plein écran), chaque année a son dossier pour son univers
 - `src/monitor` : le moniteur d’activité. `data.ts` contient tous les chiffres suivis d’un report à l’autre (un nouveau report ajoute une valeur par ligne), `scope.ts` dessine l’écran
 - `src/trash` : la Corbeille. `items.ts` liste ce qu'on y trouve, avec ses sources, `pile.ts` fait tomber et rouler le tas
