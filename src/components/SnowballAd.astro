@@ -58,6 +58,8 @@ const FLAKES = [
     margin-left: 28px;
     user-select: none;
     -webkit-user-select: none;
+    /* Quick taps on the button that runs must not zoom the page. */
+    touch-action: manipulation;
     /* Late, like any good pop-up */
     animation: pop 0.25s steps(5) 0.9s backwards;
   }
@@ -72,8 +74,23 @@ const FLAKES = [
     display: none;
   }
 
-  /* No free room on the left: only the icon. Same sizes in Desktop.astro. */
-  @media (max-width: 760px), (max-height: 459px) {
+  /* No free room on the left: over the icons, like a real pop-up, but never over a window. */
+  @media (max-width: 760px) {
+    .ad {
+      grid-column: 1 / 3;
+      place-self: center;
+      z-index: 1;
+      width: min(332px, 100% - 24px);
+      margin-left: 0;
+    }
+
+    :global(.busy) > .ad {
+      display: none;
+    }
+  }
+
+  /* Not high enough: only the icon. Same height in Desktop.astro. */
+  @media (max-height: 459px) {
     .ad {
       display: none;
     }
@@ -330,9 +347,13 @@ const FLAKES = [
     if (distance(x, y, spot) < CLOSE_ENOUGH) run(x, y);
   });
 
+  // Not every browser gives the pointer of a click.
+  let touched = false;
+  no.addEventListener('pointerdown', (event) => (touched = event.pointerType === 'touch'));
+
   no.addEventListener('click', (event) => {
     // A finger cannot come close without touching: it runs from the tap. The keyboard (detail 0) always wins.
-    if ((event as PointerEvent).pointerType === 'touch' && event.detail && canRun()) {
+    if (touched && event.detail && canRun()) {
       const box = field.getBoundingClientRect();
       run(event.clientX - box.left, event.clientY - box.top);
       return;
@@ -355,11 +376,12 @@ const FLAKES = [
     close();
   });
 
-  // It moves like a window, but stays whole and off the column of icons.
+  // It moves like a window, but stays whole and, where there is room, off the column of icons.
+  const narrow = matchMedia('(max-width: 760px)');
   let moved = { x: 0, y: 0 };
   const move = (x: number, y: number) => {
     const between = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max));
-    const right = desktop.clientWidth - nav.offsetWidth - ad.offsetWidth;
+    const right = desktop.clientWidth - (narrow.matches ? 0 : nav.offsetWidth) - ad.offsetWidth;
     const bottom = desktop.clientHeight - ad.offsetHeight - 4;
     moved = {
       x: between(x, -ad.offsetLeft, right - ad.offsetLeft),

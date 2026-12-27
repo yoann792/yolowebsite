@@ -159,7 +159,7 @@ const { open } = Astro.props;
   }
 
   /* It takes over from the pop-up: once closed, or where there is no room for it (see SnowballAd.astro). */
-  @media (min-width: 761px) and (min-height: 460px) {
+  @media (min-height: 460px) {
     :global(:root:not(.ad-closed)) .snowball {
       display: none;
     }
