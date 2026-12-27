@@ -1,0 +1,375 @@
+---
+import snowman from '../assets/snowball/snowman.png';
+import { SNOWBALL } from '../sections';
+import Window from './Window.astro';
+
+/** Where each flake falls: left (%), size (px), duration (s), head start (s) */
+const FLAKES = [
+  [4, 3, 6, 1],
+  [13, 6, 8, 5],
+  [24, 3, 7, 3],
+  [38, 3, 5, 2],
+  [47, 6, 9, 7],
+  [58, 3, 6, 4],
+  [69, 3, 8, 1],
+  [78, 6, 7, 6],
+  [87, 3, 5, 3],
+  [95, 3, 9, 8],
+];
+---
+
+<!-- A pop-up of the 2000s, on the left of the desktop. Closed, it becomes the Snowball icon. -->
+<aside class="ad" data-ad aria-label="Snowball">
+  <script is:inline>
+    try {
+      if (localStorage.getItem('snowball') === 'closed') document.documentElement.classList.add('ad-closed');
+    } catch {}
+  </script>
+  <Window title="You won!" compact>
+    <div class="sky">
+      {
+        FLAKES.map(([left, size, duration, start], i) => (
+          <i style={`--i: ${(i * 7) % 10}; left: ${left}%; width: ${size}px; height: ${size}px; animation: fall ${duration}s linear -${start}s infinite`} />
+        ))
+      }
+      <strong>CONGRATULATIONS!!!</strong>
+      <div class="snowman" style={`background-image: url(${snowman.src})`}></div>
+      <p>You are the <b>1,000,000th</b> visitor!</p>
+    </div>
+    <div class="offer" data-offer>
+      <p class="prize">You have won: <b>nothing.</b></p>
+      <p>Getting rich quick is a scam.<br />Getting there slowly is my job.</p>
+      <a class="ok" href={SNOWBALL} target="_blank" rel="noopener">OK, show me Snowball</a>
+      <div class="field" data-field>
+        <button type="button" data-no>No thanks, I prefer scams</button>
+      </div>
+      <small>Snowball is in French. Compound interest isn’t.</small>
+    </div>
+    <p class="bye" data-bye role="status"></p>
+  </Window>
+</aside>
+
+<style>
+  .ad {
+    grid-area: 2 / 1;
+    place-self: center start;
+    width: 332px;
+    height: 398px;
+    margin-left: 28px;
+    user-select: none;
+    -webkit-user-select: none;
+    /* Late, like any good pop-up */
+    animation: pop 0.25s steps(5) 0.9s backwards;
+  }
+
+  /* It waits for the end of the entry game. */
+  :global(.playing) .ad {
+    visibility: hidden;
+    animation: none;
+  }
+
+  :global(.ad-closed) .ad {
+    display: none;
+  }
+
+  /* No free room on the left: only the icon. Same sizes in Desktop.astro. */
+  @media (max-width: 760px), (max-height: 459px) {
+    .ad {
+      display: none;
+    }
+  }
+
+  .ad.leaving {
+    transform: scale(0);
+    transition: transform 0.25s steps(5);
+  }
+
+  .sky {
+    position: relative;
+    height: 142px;
+    overflow: hidden;
+    border-bottom: 1px solid var(--ink);
+    /* Snow on the ground */
+    background: linear-gradient(transparent 118px, #fff 0), linear-gradient(#1c1a8c, #3f6fe0 118px);
+    color: #fff;
+  }
+
+  .sky i {
+    position: absolute;
+    top: -6px;
+    background: #fff;
+  }
+
+  .sky strong {
+    position: absolute;
+    inset: 12px 0 auto;
+    color: #ffee00;
+    font: 23px/1 var(--display);
+    letter-spacing: -0.5px;
+    text-align: center;
+    text-shadow: 2px 2px 0 #e0007a;
+    animation: blink 1.2s steps(1) infinite;
+  }
+
+  .snowman {
+    position: absolute;
+    left: 14px;
+    bottom: 6px;
+    width: 96px;
+    height: 96px;
+    background-size: 200% 100%;
+    image-rendering: pixelated;
+    animation: wave 0.9s steps(1) infinite;
+  }
+
+  .sky p {
+    position: absolute;
+    left: 120px;
+    right: 8px;
+    top: 43px;
+    margin: 0;
+    font: 15px/1.25 var(--chicago);
+  }
+
+  .sky b {
+    display: block;
+    font-size: 24px;
+    font-weight: 400;
+  }
+
+  .offer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 10px 0;
+    font: 13px/1.4 var(--geneva);
+    text-align: center;
+  }
+
+  .offer p {
+    margin: 0;
+  }
+
+  .offer .prize {
+    margin-bottom: 4px;
+    font: 17px/1.3 var(--chicago);
+  }
+
+  .prize b {
+    font-weight: 400;
+    color: #d4006e;
+  }
+
+  .ok,
+  button {
+    box-sizing: border-box;
+    padding: 0 14px;
+    border: 1px solid var(--ink);
+    border-radius: 4px;
+    background: var(--platinum);
+    box-shadow:
+      inset 1px 1px 0 var(--platinum-light),
+      inset -1px -1px 0 var(--platinum-dark);
+    color: var(--ink);
+    font: 14px/26px var(--chicago);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: default;
+  }
+
+  /* The thick ring of the button that Return presses */
+  .ok {
+    margin-top: 15px;
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+    border-radius: 4px;
+    line-height: 30px;
+  }
+
+  .ok:focus-visible,
+  button:focus-visible {
+    outline: 3px solid #339;
+    outline-offset: 2px;
+  }
+
+  .ok:hover,
+  .ok:active,
+  button:active {
+    background: #339;
+    box-shadow: none;
+    color: var(--paper);
+  }
+
+  /* Where the other button runs, and never leaves: it must not get under a click meant for OK. */
+  .field {
+    position: relative;
+    align-self: stretch;
+    height: 68px;
+    margin-top: 10px;
+  }
+
+  button {
+    position: absolute;
+    left: 50%;
+    top: 6px;
+    translate: -50% 0;
+  }
+
+  button.running {
+    left: 0;
+    top: 0;
+    translate: var(--x) var(--y);
+    transition: translate 0.12s steps(4);
+  }
+
+  small {
+    color: #666;
+    font-size: 11px;
+  }
+
+  .bye {
+    display: none;
+    margin: 0;
+    padding: 56px 10px 0;
+    font: 17px/1.5 var(--chicago);
+    text-align: center;
+    white-space: pre-line;
+  }
+
+  .refused .offer {
+    display: none;
+  }
+
+  .refused .bye {
+    display: block;
+  }
+
+  @keyframes pop {
+    from { transform: scale(0); }
+  }
+
+  @keyframes blink {
+    50% {
+      color: #fff;
+      text-shadow: 2px 2px 0 #1c1a8c;
+    }
+  }
+
+  @keyframes wave {
+    50% { background-position: 100% 0; }
+  }
+
+  @keyframes fall {
+    to { transform: translate(-14px, 154px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ad,
+    .sky strong,
+    .snowman {
+      animation: none;
+    }
+
+    .sky i {
+      animation: none !important;
+      top: calc(var(--i) * 12px);
+    }
+  }
+</style>
+
+<script>
+  import { onDrag } from '../desktop/drag';
+
+  const root = document.documentElement;
+  const ad = document.querySelector<HTMLElement>('[data-ad]')!;
+  const desktop = ad.closest<HTMLElement>('.desktop')!;
+  const nav = desktop.querySelector<HTMLElement>('nav')!;
+  const field = ad.querySelector<HTMLElement>('[data-field]')!;
+  const no = ad.querySelector<HTMLButtonElement>('[data-no]')!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const MENU_BAR = 26;
+
+  /** What the button says each time it gets away. After the last one, it gives up. */
+  const TAUNTS = ['Too slow', 'Nope', 'Almost!', 'OK, you win'];
+  const CLOSE_ENOUGH = 12; // pixels between the mouse and the button before it runs
+  const REST = 160; // ms
+
+  let runs = 0;
+  let lastRun = 0;
+  let spot = { x: 0, y: 0 };
+
+  /** From a point to the button, once it is at a given spot of the field */
+  const distance = (x: number, y: number, at: typeof spot) =>
+    Math.hypot(
+      Math.max(at.x - x, 0, x - at.x - no.offsetWidth),
+      Math.max(at.y - y, 0, y - at.y - no.offsetHeight),
+    );
+
+  function run(x: number, y: number) {
+    no.textContent = TAUNTS[runs++];
+    lastRun = performance.now();
+    const room = { x: field.clientWidth - no.offsetWidth, y: field.clientHeight - no.offsetHeight };
+    const spots = Array.from({ length: 12 }, () => ({ x: Math.random() * room.x, y: Math.random() * room.y }));
+    spots.push({ x: 0, y: 0 }, { x: room.x, y: 0 }, { x: 0, y: room.y }, room);
+    // Any spot out of reach will do, or else the farthest one.
+    spot =
+      spots.find((at) => distance(x, y, at) > 50) ??
+      spots.reduce((best, at) => (distance(x, y, at) > distance(x, y, best) ? at : best));
+    no.style.setProperty('--x', `${Math.round(spot.x)}px`);
+    no.style.setProperty('--y', `${Math.round(spot.y)}px`);
+    no.classList.add('running');
+  }
+
+  const canRun = () => runs < TAUNTS.length && !calm.matches;
+
+  field.addEventListener('pointermove', (event) => {
+    if (event.pointerType !== 'mouse' || !canRun() || performance.now() - lastRun < REST) return;
+    const box = field.getBoundingClientRect();
+    const [x, y] = [event.clientX - box.left, event.clientY - box.top];
+    if (!runs) spot = { x: no.offsetLeft - no.offsetWidth / 2, y: no.offsetTop };
+    if (distance(x, y, spot) < CLOSE_ENOUGH) run(x, y);
+  });
+
+  no.addEventListener('click', (event) => {
+    // A finger cannot come close without touching: it runs from the tap. The keyboard (detail 0) always wins.
+    if ((event as PointerEvent).pointerType === 'touch' && event.detail && canRun()) {
+      const box = field.getBoundingClientRect();
+      run(event.clientX - box.left, event.clientY - box.top);
+      return;
+    }
+    ad.classList.add('refused');
+    ad.querySelector('[data-bye]')!.textContent = 'Fine.\nYour savings account says hi.';
+    setTimeout(close, 2600);
+  });
+
+  function close() {
+    try {
+      localStorage.setItem('snowball', 'closed');
+    } catch {}
+    ad.classList.add('leaving');
+    setTimeout(() => root.classList.add('ad-closed'), calm.matches ? 0 : 250);
+  }
+
+  ad.querySelector('.close')!.addEventListener('click', (event) => {
+    event.preventDefault();
+    close();
+  });
+
+  // It moves like a window, but stays whole and off the column of icons.
+  let moved = { x: 0, y: 0 };
+  const move = (x: number, y: number) => {
+    const between = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max));
+    const right = desktop.clientWidth - nav.offsetWidth - ad.offsetWidth;
+    const bottom = desktop.clientHeight - ad.offsetHeight - 4;
+    moved = {
+      x: between(x, -ad.offsetLeft, right - ad.offsetLeft),
+      y: between(y, MENU_BAR - ad.offsetTop, bottom - ad.offsetTop),
+    };
+    ad.style.translate = `${moved.x}px ${moved.y}px`;
+  };
+  onDrag(ad.querySelector<HTMLElement>('.title-bar')!, () => {
+    const from = moved;
+    return (dx, dy) => move(from.x + dx, from.y + dy);
+  });
+  addEventListener('resize', () => ad.offsetWidth && move(moved.x, moved.y));
+</script>

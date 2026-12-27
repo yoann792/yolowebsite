@@ -27,3 +27,6 @@ export const SECTIONS = [
 ] as const;
 
 export type Slug = (typeof SECTIONS)[number]['slug'];
+
+/** Where the pop-up and the icon of Snowball lead. `origin` tells Snowball where the visit comes from. */
+export const SNOWBALL = 'https://snowball.xyz/money-buddy?origin=yoann.co';
