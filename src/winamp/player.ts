@@ -41,7 +41,7 @@ export async function createPlayer(
       say(
         preview
           ? '30-second previews. Sign in to Spotify in this browser to hear full songs.'
-          : 'Spotify is playing the playlist. To change song, use the arrows above.',
+          : 'Spotify is playing the playlist. For an earlier song, use the arrows above.',
       );
       void nameSong(uri);
     },
@@ -127,6 +127,21 @@ export async function createPlayer(
     main = position;
     onMove(main);
   });
+
+  // Winamp's next and previous buttons go from song to song, not from month to month.
+  rig.addEventListener(
+    'click',
+    (event) => {
+      const button = (event.target as Element).closest('#next, #previous, .playlist-next-button, .playlist-previous-button');
+      if (!button) return;
+      event.stopPropagation();
+      if (button.matches('#next, .playlist-next-button')) amp.media.skip();
+      // Spotify's player cannot be sent to an earlier song: back to the start of this one.
+      else amp.media.seek(0);
+      if (amp.getMediaStatus() !== 'PLAYING') amp.play();
+    },
+    true,
+  );
 
   amp.onClose(onClose);
 

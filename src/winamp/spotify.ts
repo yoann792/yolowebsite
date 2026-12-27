@@ -140,6 +140,14 @@ export const spotifyMedia = (host: HTMLElement, hooks: Hooks) =>
       this.order((controller) => controller.seek(Math.round(seconds)));
     }
 
+    /**
+     * Spotify's player has no order for the next song, but it goes there by itself at the
+     * end of one. After the last song, the next playlist follows: see `update`.
+     */
+    skip() {
+      this.seek(Math.floor(this.duration()));
+    }
+
     seekToPercentComplete(percent: number) {
       this.seek((this.duration() * percent) / 100);
     }
@@ -183,9 +191,17 @@ export const spotifyMedia = (host: HTMLElement, hooks: Hooks) =>
         const ended = this.length - Math.max(before, position) < NEAR_END;
         if (!ended) hooks.onPaused();
         // The last song is over: on to the next playlist.
-        else this.settling = window.setTimeout(() => this.emit('ended'), SETTLE);
+        else this.settle();
       }
+      // Without an account, Spotify stops there with an ad for itself, and never says it is paused.
+      if (!isPaused && !isBuffering && duration && position >= duration) this.settle();
       this.emit('timeupdate');
+    }
+
+    /** The end of a song. With nothing after it, it was the last. */
+    settle() {
+      clearTimeout(this.settling);
+      this.settling = window.setTimeout(() => this.emit('ended'), SETTLE);
     }
 
     getAnalyser() {
