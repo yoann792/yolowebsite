@@ -62,6 +62,15 @@ export class Pen {
     }
   }
 
+  /** Color alone, without any line around */
+  tint(path: Path2D, fill: string, width = 0) {
+    const { color } = this;
+    color.fillStyle = color.strokeStyle = fill;
+    color.lineWidth = width;
+    if (width) color.stroke(path);
+    else color.fill(path);
+  }
+
   /** Solid black */
   black(path: Path2D) {
     this.ink.fill(path);

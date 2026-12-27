@@ -31,6 +31,9 @@ export type Mood = 'smile' | 'proud' | 'tired' | 'sleep' | 'wow' | 'calm';
 const ORANGE = '#ff8a1f';
 const RED = '#e8302f';
 const SKIN = '#ffd3ae';
+const HAIR = '#2b1812';
+const SHINE = '#7d4c33';
+const STUBBLE = '#d9a07c';
 const NAVY = '#29357e';
 const YELLOW = '#ffd91a';
 const SKY = '#7fd0f5';
@@ -55,10 +58,45 @@ function rush({ pen, w, h, time }: Cell, x: number, y: number, clear: number) {
   }
 }
 
-/** The hero: a red hat, an orange jacket, as on the slope of 2021 */
+/** Curly hair: many round locks with one outline around them all, and a curl in each */
+function curls(pen: Pen, locks: [x: number, y: number, r: number][], line = 1.9) {
+  const mass = new Path2D();
+  for (const [x, y, r] of locks) {
+    mass.moveTo(x + r, y);
+    mass.arc(x, y, r, 0, TAU);
+  }
+  pen.shape(mass, undefined, line * 2);
+  pen.shape(mass, HAIR, 0);
+  locks.forEach(([x, y, r], i) => {
+    const curl = new Path2D();
+    const from = chance(i + 3) * TAU;
+    curl.arc(x, y, r * 0.62, from, from + 3.6);
+    curl.arc(x + Math.cos(from) * r * 0.12, y + Math.sin(from) * r * 0.12, r * 0.26, from + 3.6, from + 6);
+    pen.tint(curl, SHINE, r * 0.2);
+  });
+}
+/** The hair behind the head, then the locks that fall on the forehead */
+const MANE: [number, number, number][] = [
+  [-19, 3, 4.6], [-21, -4, 5.4], [-21, -12, 6], [-17.5, -20, 6.4], [-10.5, -26, 6.6], [-2, -28.5, 6.8], [7, -27.5, 6.6], [14.5, -22.5, 6.6], [20, -15, 6.2], [21.5, -7, 5.6], [19.5, 1, 4.8],
+  [-8, -18, 7], [2, -20, 7.4], [11, -16, 7],
+];
+const FRINGE: [number, number, number][] = [[-15.5, -9.5, 4.2], [-11, -15, 4.8], [-4, -17.4, 5], [3.4, -16.6, 5], [10, -15.4, 4.8], [15.4, -10, 4.2]];
+
+/** The hero: dark curls, a three-day beard, an orange jacket */
 export function face(pen: Pen, mood: Mood, time: number) {
   const blink = Math.sin(time * 0.9) > 0.985 || mood === 'sleep';
+  curls(pen, MANE);
+  for (const side of [-1, 1]) pen.round(side * 17.2, 3, 3.6, SKIN, 1.7);
   pen.box(0, 2, 34, 36, SKIN, 1.9, 13);
+  // Three days without a razor: a shade on the jaw, and short hairs
+  pen.tint(new Path2D('M-17 3v4a13 13 0 0 0 13 13h8a13 13 0 0 0 13 -13v-4q-1.6 7.4 -7.4 7q-3.6 -.6 -9.6 -.6t-9.6 .6q-5.8 .4 -7.4 -7Z'), STUBBLE);
+  for (let i = 0; i < 46; i++) {
+    const x = (chance(i * 3) - 0.5) * 31;
+    const low = 19 - (Math.abs(x) / 16) ** 3 * 9;
+    const high = 10.4 - (Math.abs(x) / 16) ** 4 * 5;
+    const y = mix(high, low, chance(i * 3 + 1));
+    pen.line([[x, y], [x + (chance(i) - 0.5) * 0.7, y + 1]], 0.55);
+  }
   for (const side of [-1, 1]) {
     if (blink || mood === 'calm') pen.curve(`M${side * 8 - 3.5} 1q3.5 3.4 7 0`, undefined, 1.8);
     else {
@@ -71,10 +109,7 @@ export function face(pen: Pen, mood: Mood, time: number) {
   pen.curve('M-1.5 4q3.4 3 -.5 5', undefined, 1.4);
   const mouth = { smile: 'M-6 12q6 6 12 0', proud: 'M-7 11.5q7 9 14 0Z', tired: 'M-4 14q4 -1.6 8 0', sleep: 'M-2.6 13a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0', wow: 'M-3.5 14a3.5 4.4 0 1 0 7 0a3.5 4.4 0 1 0 -7 0', calm: 'M-5 12.4q5 3.6 10 0' }[mood];
   pen.curve(mouth, mood === 'proud' ? '#fff' : mood === 'wow' ? '#8a2338' : undefined, 1.8);
-  pen.curve('M-19 -8q-1 -23 19 -23t19 23Z', RED, 1.9);
-  pen.box(0, -9, 42, 8.5, '#f4513f', 1.9, 4);
-  for (let i = -3; i <= 3; i++) pen.line([[i * 5.6, -12], [i * 5.6, -6]], 0.9);
-  pen.round(0, -32, 5.4, '#fff', 1.8);
+  curls(pen, FRINGE, 1.5);
 }
 function bust(pen: Pen, mood: Mood, time: number) {
   const breath = Math.sin(time * 1.8) * 0.8;
@@ -848,9 +883,8 @@ const dawn: Draw = (cell) => {
     pen.curve('M-16 26q-5 -38 16 -38t16 38Z', ORANGE, 2);
     pen.box(0, 6, 22, 26, '#4c6fd0', 1.9, 5);
     pen.box(0, 12, 15, 9, '#6f90e8', 1.5, 2);
-    pen.round(0, -23, 13, RED, 2);
-    pen.box(0, -17, 27, 7, '#f4513f', 1.8, 3.4);
-    pen.round(0, -37, 5, '#fff', 1.8);
+    pen.box(0, -11, 11, 8, SKIN, 1.8, 3);
+    curls(pen, Array.from({ length: 16 }, (_, i) => (i < 11 ? [Math.sin((i / 11) * TAU) * 11, -24 - Math.cos((i / 11) * TAU) * 10, 5] : [Math.sin(((i - 11) / 5) * TAU) * 5, -24 + Math.cos(((i - 11) / 5) * TAU) * 5, 5])));
   });
 };
 
