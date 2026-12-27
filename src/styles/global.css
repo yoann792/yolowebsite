@@ -25,6 +25,44 @@
   --platinum-dark: #999;
   --chicago: 'ChicagoFLF', 'Charcoal', 'Geneva', system-ui, sans-serif;
   --geneva: 'Geneva', 'Verdana', system-ui, sans-serif;
+
+  /* The mouse pointers of the late 90s, 16 pixels wide */
+  --cursor-arrow: url('../assets/cursors/arrow.png') 1 1, default;
+  --cursor-hand: url('../assets/cursors/hand.png') 6 1, pointer;
+  --cursor-beam: url('../assets/cursors/beam.png') 6 8, text;
+  --cursor-grab: url('../assets/cursors/grab.png') 8 8, grab;
+  --cursor-grabbing: url('../assets/cursors/grabbing.png') 8 8, grabbing;
+  --cursor-cross: url('../assets/cursors/cross.png') 7 7, crosshair;
+  --cursor-zoom: url('../assets/cursors/zoom.png') 6 6, zoom-in;
+}
+
+/* On a sharp screen they would look tiny and smooth: half as big again, with pixels that show. */
+@supports (cursor: image-set(url('x.png') 2x) 1 1, auto) {
+  @media (min-resolution: 1.5dppx) {
+    :root {
+      --cursor-arrow: image-set(url('../assets/cursors/arrow@3x.png') 2x) 2 2, default;
+      --cursor-hand: image-set(url('../assets/cursors/hand@3x.png') 2x) 9 2, pointer;
+      --cursor-beam: image-set(url('../assets/cursors/beam@3x.png') 2x) 9 12, text;
+      --cursor-grab: image-set(url('../assets/cursors/grab@3x.png') 2x) 12 12, grab;
+      --cursor-grabbing: image-set(url('../assets/cursors/grabbing@3x.png') 2x) 12 12, grabbing;
+      --cursor-cross: image-set(url('../assets/cursors/cross@3x.png') 2x) 11 11, crosshair;
+      --cursor-zoom: image-set(url('../assets/cursors/zoom@3x.png') 2x) 9 9, zoom-in;
+    }
+  }
+}
+
+/* Pages use these variables, never the names of the browser's own pointers. */
+html,
+:where(button, select, label, summary, input) {
+  cursor: var(--cursor-arrow);
+}
+
+:where(a:any-link) {
+  cursor: var(--cursor-hand);
+}
+
+:where(textarea, input:is([type='text'], :not([type]))) {
+  cursor: var(--cursor-beam);
 }
 
 body {

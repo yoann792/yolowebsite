@@ -111,7 +111,7 @@ const { title, status, back = '/', zoom, compact, frame } = Astro.props;
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
-    cursor: default;
+    cursor: var(--cursor-arrow);
   }
 
   /* The six grooves */
@@ -209,7 +209,7 @@ const { title, status, back = '/', zoom, compact, frame } = Astro.props;
     border: 1px solid var(--ink);
     background: var(--platinum)
       repeating-linear-gradient(135deg, var(--platinum-dark) 0 1px, var(--platinum-light) 1px 2px, transparent 2px 4px);
-    cursor: nwse-resize;
+    cursor: var(--cursor-arrow);
     touch-action: none;
   }
 

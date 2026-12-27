@@ -145,12 +145,16 @@ const day = new Intl.DateTimeFormat(text.locale, { dateStyle: 'long', timeZone: 
 
   summary {
     font: 14px/1.4 var(--chicago);
-    cursor: pointer;
+    cursor: var(--cursor-hand);
   }
 
   ol {
     margin: 10px 0 4px;
     padding-left: 30px;
+  }
+
+  .text :global(:where(h2, h3, p, li)) {
+    cursor: var(--cursor-beam);
   }
 
   .text :global(h2),
@@ -209,7 +213,7 @@ const day = new Intl.DateTimeFormat(text.locale, { dateStyle: 'long', timeZone: 
     border: 1px solid var(--ink);
     background: none;
     box-shadow: 2px 2px 0 rgb(0 0 0 / 0.25);
-    cursor: zoom-in;
+    cursor: var(--cursor-zoom);
   }
 
   .text :global(.zoom:focus-visible) {
