@@ -2,6 +2,7 @@ import fight from './assets/icons/fight.png';
 import flop from './assets/icons/flop-tv.png';
 import life from './assets/icons/my-life.png';
 import me from './assets/icons/me.png';
+import wrapped from './assets/icons/snowball-wrapped.png';
 import thoughts from './assets/icons/my-thoughts.png';
 import monitor from './assets/icons/monitor.png';
 import reviews from './assets/icons/reviews.png';
@@ -23,6 +24,7 @@ export const SECTIONS = [
   { slug: 'me', name: 'Me', icon: me },
   { slug: 'reviews', name: 'Reviews', icon: reviews },
   { slug: 'flop-tv', name: 'Flop TV', icon: flop },
+  { slug: 'snowball-wrapped', name: 'Snowball Wrapped', label: 'Snowball\nWrapped', icon: wrapped },
   { slug: 'trash', name: 'Trash', icon: trash },
 ] as const;
 

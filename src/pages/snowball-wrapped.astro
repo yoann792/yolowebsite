@@ -1,0 +1,17 @@
+---
+import Files from '../components/Files.astro';
+import Section from '../layouts/Section.astro';
+
+/** Each one is a page of its own in public/, at an address already shared: never move it. */
+const WRAPPED = [
+  { name: 'Snowball Wrapped 2026', href: '/snowball-2026/', date: new Date('2026-12-27'), tab: true },
+];
+---
+
+<Section
+  slug="snowball-wrapped"
+  description="The years of Snowball, my company, each one as an animated review."
+  status={`${WRAPPED.length} item${WRAPPED.length > 1 ? 's' : ''}`}
+>
+  <Files files={WRAPPED} />
+</Section>
