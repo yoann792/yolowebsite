@@ -135,6 +135,11 @@ const { open } = Astro.props;
     isolation: isolate;
   }
 
+  /* Its name on two lines needs the taller row. */
+  a[data-icon='snowball-wrapped'] {
+    grid-area: 1 / 2;
+  }
+
   /* The Trash keeps the corner. */
   a[data-icon='trash'] {
     grid-area: -2 / 1;
