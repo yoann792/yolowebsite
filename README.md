@@ -16,6 +16,7 @@ Site personnel, construit avec [Astro](https://astro.build) et publié sur https
 - `src/reviews` : les avis à une étoile. `reviews.ts` contient tous les textes ; les réponses du propriétaire sont des phrases exactes des reports
 - `src/winamp` : le lecteur Winamp de « My music ». `playlists.ts` liste les playlists mensuelles, `skins.ts` les skins, `spotify.ts` pilote le lecteur de Spotify, `window.ts` le place sur le bureau
 - `src/styles` : le CSS global
+- `public/snowball-2026` : « Les coulisses de Snowball, édition 2026 », la rétrospective animée de Snowball, servie telle quelle sur `/snowball-2026/`. Page autonome en HTML, CSS et JS, sans lien avec le reste du site ; PolySans est chargée depuis media.snowball.xyz
 - `public` : les fichiers servis tels quels. `share.png` est l’image d’aperçu des liens partagés, ses textes sont dans `src/layouts/Base.astro`
 
 ```sh
