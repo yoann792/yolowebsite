@@ -6,7 +6,7 @@ const INKS: Record<string, string> = {
   k: '#231242', // outline
   w: '#ffffff',
   // The hero
-  c: '#19bcd6', C: '#0a7f9f', s: '#ffcda3', S: '#ea9767', h: '#5b3122',
+  c: '#19bcd6', C: '#0a7f9f', s: '#ffcda3', S: '#ea9767', h: '#5b3122', H: '#b06a3e',
   y: '#ffd02e', Y: '#f2931d', b: '#4a58d6', B: '#2f3797', p: '#ff3f91', P: '#b81f6d',
   // The mushroom
   r: '#ff3f91', R: '#c01f72', m: '#ffe9c4', M: '#e0b482',
@@ -37,18 +37,19 @@ function sprite(rows: string[]): Picture {
   return picture;
 }
 
+/** A cap on curly hair. The curls stick out, so this part is 2 pixels wider on each side. */
 const HEAD = [
-  '....kkkkkk......',
-  '...kcccwwck.....',
-  '..kcccccwwck....',
-  '..kccccccccckk..',
-  '..kCCCCCCCCCCCk.',
-  '..khhhsskskkkk..',
-  '..khhsssksksk...',
-  '..kshssssssssSk.',
-  '..kSsssssssSSk..',
-  '...kSssskkkk....',
-  '....kkSSSk......',
+  '......kkkkkk........',
+  '.....kcccwwck.......',
+  '....kcccccwwck......',
+  '...kkccccccccckk....',
+  '..kHkCCCCCCCCCCCk...',
+  '.kHhhHhhHhhHkkkk....',
+  '..khHhhHhhhksksk....',
+  '.kHhhhHhhsssssSSk...',
+  '..khHhhhssssssSk....',
+  '.kHhhHhSsskkkk......',
+  '..kkkkkkSSSk........',
 ];
 const TORSO = {
   // Both arms swing against the legs.
@@ -78,7 +79,7 @@ const hero = (tall: boolean) =>
   Object.fromEntries(
     Object.entries(POSES).map(([pose, [torso, legs]]) => [
       pose,
-      sprite([...HEAD, ...(tall ? stretch(TORSO[torso], 3, 4) : TORSO[torso]), ...(tall ? stretch(LEGS[legs], 0, 3) : LEGS[legs])]),
+      sprite([...HEAD, ...[...(tall ? stretch(TORSO[torso], 3, 4) : TORSO[torso]), ...(tall ? stretch(LEGS[legs], 0, 3) : LEGS[legs])].map((row) => `..${row}..`)]),
     ]),
   ) as Record<Pose, Picture>;
 
