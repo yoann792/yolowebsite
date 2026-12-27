@@ -6,7 +6,7 @@ const INKS: Record<string, string> = {
   k: '#231242', // outline
   w: '#ffffff',
   // The hero
-  c: '#19bcd6', C: '#0a7f9f', s: '#ffcda3', S: '#ea9767', h: '#5b3122', H: '#b06a3e',
+  c: '#19bcd6', C: '#0a7f9f', s: '#ffcda3', S: '#ea9767', h: '#2e1a1a', H: '#6b4434',
   y: '#ffd02e', Y: '#f2931d', b: '#4a58d6', B: '#2f3797', p: '#ff3f91', P: '#b81f6d',
   // The mushroom
   r: '#ff3f91', R: '#c01f72', m: '#ffe9c4', M: '#e0b482',
