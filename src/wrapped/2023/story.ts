@@ -58,34 +58,30 @@ function rush({ pen, w, h, time }: Cell, x: number, y: number, clear: number) {
   }
 }
 
-/** Curly hair: many round locks with one outline around them all, and a curl in each */
-function curls(pen: Pen, locks: [x: number, y: number, r: number][], line = 1.9) {
-  const mass = new Path2D();
-  for (const [x, y, r] of locks) {
-    mass.moveTo(x + r, y);
-    mass.arc(x, y, r, 0, TAU);
-  }
-  pen.shape(mass, undefined, line * 2);
-  pen.shape(mass, HAIR, 0);
-  locks.forEach(([x, y, r], i) => {
-    const curl = new Path2D();
-    const from = chance(i + 3) * TAU;
-    curl.arc(x, y, r * 0.62, from, from + 3.6);
-    curl.arc(x + Math.cos(from) * r * 0.12, y + Math.sin(from) * r * 0.12, r * 0.26, from + 3.6, from + 6);
-    pen.tint(curl, SHINE, r * 0.2);
+/** Loose curls: an outline of uneven waves from spot to spot, then a few locks that catch the light */
+function curls(pen: Pen, edge: Spot[], locks: string[], line = 1.9) {
+  let d = '';
+  edge.forEach(([x, y], i) => {
+    const [px, py] = edge[(i || edge.length) - 1];
+    const r = Math.hypot(x - px, y - py) * (0.56 + chance(i + 5) * 0.16);
+    d += i ? `A${r} ${r} 0 0 1 ${x} ${y}` : `M${x} ${y}`;
   });
+  pen.curve(`${d}Z`, HAIR, line);
+  locks.forEach((lock, i) => pen.tint(new Path2D(lock), SHINE, 1 + chance(i) * 0.5));
 }
-/** The hair behind the head, then the locks that fall on the forehead */
-const MANE: [number, number, number][] = [
-  [-19, 3, 4.6], [-21, -4, 5.4], [-21, -12, 6], [-17.5, -20, 6.4], [-10.5, -26, 6.6], [-2, -28.5, 6.8], [7, -27.5, 6.6], [14.5, -22.5, 6.6], [20, -15, 6.2], [21.5, -7, 5.6], [19.5, 1, 4.8],
-  [-8, -18, 7], [2, -20, 7.4], [11, -16, 7],
+/** Up from one ear, over the top, down to the other, then back along the forehead */
+const MANE: Spot[] = [
+  [-16.4, 2.5], [-20.6, -2.5], [-21, -9.5], [-21.4, -16], [-16, -22], [-10.5, -27.5], [-2, -27.4], [4.6, -30], [12, -25.8], [18.2, -21.6], [21, -14.5], [21, -7.6], [20.2, -1.6], [16.4, 2.5],
+  [15.8, -5], [12.4, -10.5], [6, -12.4], [1.5, -10.6], [-4, -13.6], [-9.5, -11], [-14, -9.4], [-15.8, -4.5],
 ];
-const FRINGE: [number, number, number][] = [[-15.5, -9.5, 4.2], [-11, -15, 4.8], [-4, -17.4, 5], [3.4, -16.6, 5], [10, -15.4, 4.8], [15.4, -10, 4.2]];
+const LOCKS = [
+  'M-17.6 -3q-2 -3.4 .4 -5.6t-.4 -5.4', 'M-14 -12.6q-3 -3 .4 -5.2t4.4 -.6', 'M-9.4 -13.6q-2.6 -4.6 1.6 -6.4t2 -3.4', 'M-3.6 -15.6q-1.8 -3.6 1.8 -5.2t5.2 -3', 'M-13.6 -20.6q3 -1 3 -3.4', 'M4.6 -24.6q3.6 .8 5 -1.4',
+  'M1 -12.8q4.4 -.8 3.4 -4.6t2.6 -4.4', 'M7.4 -14.2q4 -1.4 2.6 -4.6', 'M12.6 -12.4q3.6 -2.6 1.4 -5.4', 'M17 -4q2 -3.6 -.4 -5.8t.6 -4.6',
+];
 
 /** The hero: dark curls, a three-day beard, an orange jacket */
 export function face(pen: Pen, mood: Mood, time: number) {
   const blink = Math.sin(time * 0.9) > 0.985 || mood === 'sleep';
-  curls(pen, MANE);
   for (const side of [-1, 1]) pen.round(side * 17.2, 3, 3.6, SKIN, 1.7);
   pen.box(0, 2, 34, 36, SKIN, 1.9, 13);
   // Three days without a razor: a shade on the jaw, and short hairs
@@ -109,7 +105,10 @@ export function face(pen: Pen, mood: Mood, time: number) {
   pen.curve('M-1.5 4q3.4 3 -.5 5', undefined, 1.4);
   const mouth = { smile: 'M-6 12q6 6 12 0', proud: 'M-7 11.5q7 9 14 0Z', tired: 'M-4 14q4 -1.6 8 0', sleep: 'M-2.6 13a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0', wow: 'M-3.5 14a3.5 4.4 0 1 0 7 0a3.5 4.4 0 1 0 -7 0', calm: 'M-5 12.4q5 3.6 10 0' }[mood];
   pen.curve(mouth, mood === 'proud' ? '#fff' : mood === 'wow' ? '#8a2338' : undefined, 1.8);
-  curls(pen, FRINGE, 1.5);
+  // Some curls do as they please
+  for (const free of ['M-13 -25q-4.4 -.6 -4.6 -4', 'M-3 -28q-.6 -4.4 3.4 -5', 'M17 -23.6q4 -.4 4.6 -3.6', 'M21 -5q3.6 .4 4 -2.4']) pen.curve(free, undefined, 1.6);
+  curls(pen, MANE, LOCKS);
+  pen.curve('M-1.4 -12.4q3.6 1.8 1.4 4.6q-1.8 1 -2 -.8', undefined, 1.5);
 }
 function bust(pen: Pen, mood: Mood, time: number) {
   const breath = Math.sin(time * 1.8) * 0.8;
@@ -884,7 +883,12 @@ const dawn: Draw = (cell) => {
     pen.box(0, 6, 22, 26, '#4c6fd0', 1.9, 5);
     pen.box(0, 12, 15, 9, '#6f90e8', 1.5, 2);
     pen.box(0, -11, 11, 8, SKIN, 1.8, 3);
-    curls(pen, Array.from({ length: 16 }, (_, i) => (i < 11 ? [Math.sin((i / 11) * TAU) * 11, -24 - Math.cos((i / 11) * TAU) * 10, 5] : [Math.sin(((i - 11) / 5) * TAU) * 5, -24 + Math.cos(((i - 11) / 5) * TAU) * 5, 5])));
+    curls(
+      pen,
+      [[-9, -14], [-13, -19], [-13.4, -25], [-10, -31], [-4, -35], [3, -35.6], [9, -32], [13, -26.5], [13, -20], [9.4, -14], [4, -11.6], [-3, -11.4]],
+      ['M-9 -17q-2 -3.6 .8 -5.8t0 -5.4', 'M-4 -14q-2.6 -4 .8 -6.4t-.4 -6.4', 'M2 -14q3 -4 0 -6.6t1.4 -7.4', 'M7.6 -16.6q3 -3.4 .4 -6t.8 -5'],
+      1.8,
+    );
   });
 };
 
