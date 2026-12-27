@@ -140,6 +140,14 @@ export const spotifyMedia = (host: HTMLElement, hooks: Hooks) =>
       this.order((controller) => controller.seek(Math.round(seconds)));
     }
 
+    /**
+     * Spotify's player has no order for the next song, but it goes there by itself at the
+     * end of one. After the last song, the next playlist follows: see `update`.
+     */
+    skip() {
+      this.seek(Math.floor(this.duration()));
+    }
+
     seekToPercentComplete(percent: number) {
       this.seek((this.duration() * percent) / 100);
     }
