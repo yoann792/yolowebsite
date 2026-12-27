@@ -205,6 +205,11 @@ const { open } = Astro.props;
     opacity: 0.7;
   }
 
+  /* A moved icon keeps its balloon in its own layer: the whole icon goes above its neighbours. */
+  a.hint {
+    z-index: 1;
+  }
+
   /* Balloon help, for a visitor who clicks once and waits */
   a.hint::after {
     content: 'Double-click to open';
