@@ -22,6 +22,7 @@
     }
     docH = document.documentElement.scrollHeight - vh;
     for (const s of scenes) s.resize && s.resize(vw, vh);
+    for (const f of onMeasure) f();
   };
   const scene = (id, def) => {
     const el = document.getElementById(id);
@@ -31,7 +32,7 @@
     s.init && s.init(s);
     return s;
   };
-  const onFrame = [];
+  const onFrame = [], onMeasure = [];
   let last = performance.now();
   const frame = (now) => {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -207,6 +208,6 @@
     return { w: r.width, h: r.height, d };
   };
 
-  window.App = { $, $$, clamp, lerp, map, smooth, outBack, RM, fr, scenes, scene, onFrame, start, measure, play, music, setSound, buzz, tapify, fit,
+  window.App = { $, $$, clamp, lerp, map, smooth, outBack, RM, fr, scenes, scene, onFrame, onMeasure, start, measure, play, music, setSound, buzz, tapify, fit,
     isOn: () => on, onSound: (f) => listeners.push(f), size: () => ({ vw, vh }) };
 })();

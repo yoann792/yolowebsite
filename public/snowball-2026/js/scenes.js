@@ -50,9 +50,9 @@
 
   /* ---------- 6. Pennylane : la calculatrice imprime ---------- */
   const ticket = $('.ticket'), cout = $('.calc output'), keys = $$('.keys i'); let kh = -1;
-  scene('calc', { update(p) {
-    const k = map(p, 0.06, 0.82), H = ticket.offsetHeight; ticket.style.transform = `translateY(${(1 - k) * H}px)`; ticket.style.clipPath = `inset(0 -4px ${(1 - k) * 100}% -4px)`;
-    const s = 'BANQUE PRO ?'; cout.textContent = k <= 0 ? '0' : s.slice(0, Math.ceil(k * 1.5 * s.length)); const q = k > 0 && k < 1 ? Math.floor(k * 40) : -1; if (q !== kh) { keys.forEach((e) => e.classList.remove('hit')); if (q >= 0) { keys[(q * 7) % 16].classList.add('hit'); play('print', 70); } kh = q; }
+  scene('calc', { resize() { this.H = ticket.offsetHeight; }, update(p, dt, t, s) {
+    const k = map(p, 0.06, 0.82), H = s.H; ticket.style.transform = `translateY(${(1 - k) * H}px)`; ticket.style.clipPath = `inset(0 -4px ${(1 - k) * 100}% -4px)`;
+    const ask = 'BANQUE PRO ?'; cout.textContent = k <= 0 ? '0' : ask.slice(0, Math.ceil(k * 1.5 * ask.length)); const q = k > 0 && k < 1 ? Math.floor(k * 40) : -1; if (q !== kh) { keys.forEach((e) => e.classList.remove('hit')); if (q >= 0) { keys[(q * 7) % 16].classList.add('hit'); play('print', 70); } kh = q; }
   } });
 
   /* ---------- 7. Console éclatée ---------- */
@@ -60,11 +60,11 @@
   const anchors = { screen: [-0.6, 0.2, 0.05], front: [1.0, -0.6, 0.2], pcb: [-0.6, -1.0, 0], batt: [0.6, 0.35, -0.28], back: [-0.9, -1.0, -0.2] };
   wires.innerHTML = tags.map(() => '<path/><circle r="5"/>').join('');
   const wp = $$('path', wires), wc = $$('circle', wires);
-  scene('expl', { update(p, dt, t, s) {
+  scene('expl', { resize() { this.box = tags.map((e) => [e.offsetWidth, e.offsetHeight]); this.W = explPin.clientWidth; this.H = explPin.clientHeight; }, update(p, dt, t, s) {
     G3.booted = true; G3.watch(dt); G3.render(explPin, 'explode', p, t, dt); if (!G3.ready) { tags.forEach((e, i) => set(e, { opacity: 1, transform: `translate(${i % 2 ? 46 : 6}vw,${16 + i * 15}vh)` })); return; }
-    const W = explPin.clientWidth, H = explPin.clientHeight, wide = W > 900;
+    const { W, H } = s, wide = W > 900;
     let n = 0; const ys = { screen: 0.13, front: 0.31, pcb: 0.5, batt: 0.67, back: 0.85 };
-    tags.forEach((e, i) => { const k = map(p, 0.34 + i * 0.075, 0.4 + i * 0.075) * (1 - map(p, 0.86, 0.91)); if (k > 0.5) n++; const key = e.dataset.p, q = G3.project(key, ...anchors[key]), L = i % 2 === 0, w = e.offsetWidth, h = e.offsetHeight; const x = L ? (wide ? W * 0.5 - 330 - w : 10) : (wide ? W * 0.5 + 330 : W - w - 10), y = clamp(ys[key] * H - h / 2, 54, H - h - 10); set(e, { opacity: k, transform: `translate(${x}px,${y}px) scale(${0.6 + 0.4 * outBack(k)})` }); const ex = L ? x + w : x; wp[i].setAttribute('d', `M${ex} ${y + h / 2}L${lerp(ex, q[0], 0.35)} ${y + h / 2}L${q[0]} ${q[1]}`); wp[i].style.opacity = k; wc[i].setAttribute('cx', q[0]); wc[i].setAttribute('cy', q[1]); wc[i].style.opacity = k; });
+    tags.forEach((e, i) => { const k = map(p, 0.34 + i * 0.075, 0.4 + i * 0.075) * (1 - map(p, 0.86, 0.91)); if (k > 0.5) n++; const key = e.dataset.p, q = G3.project(key, ...anchors[key]), L = i % 2 === 0, w = s.box[i][0], h = s.box[i][1]; const x = L ? (wide ? W * 0.5 - 330 - w : 10) : (wide ? W * 0.5 + 330 : W - w - 10), y = clamp(ys[key] * H - h / 2, 54, H - h - 10); set(e, { opacity: k, transform: `translate(${x}px,${y}px) scale(${0.6 + 0.4 * outBack(k)})` }); const ex = L ? x + w : x; wp[i].setAttribute('d', `M${ex} ${y + h / 2}L${lerp(ex, q[0], 0.35)} ${y + h / 2}L${q[0]} ${q[1]}`); wp[i].style.opacity = k; wc[i].setAttribute('cx', q[0]); wc[i].setAttribute('cy', q[1]); wc[i].style.opacity = k; });
     if (s.n !== undefined && n > s.n) { play('pop'); App.buzz(10); } s.n = n;
   } });
 
@@ -80,8 +80,7 @@
   };
   const hue = ['#FF8ACD', '#8AF1FF', '#FFE959', '#76F7AE', '#B37DFF', '#FF9F69'];
   $$('.ico').forEach((c) => { const g = c.getContext('2d'), v = +c.dataset.v, map2 = { ...P }; if (!/heart|mail/.test(c.dataset.ico)) { map2.r = hue[v % 6]; map2.p = hue[(v + 2) % 6]; map2.b = hue[(v + 1) % 6]; map2.g = hue[(v + 3) % 6]; } if (c.dataset.ico === 'gem') map2.B = 'rgba(0,0,0,.28)'; IC[c.dataset.ico].forEach((l, y) => [...l].forEach((ch, x) => { if (map2[ch]) { if (ch === 'B' && c.dataset.ico === 'gem') { g.fillStyle = map2.b; g.fillRect(x, y, 1, 1); } g.fillStyle = map2[ch]; g.fillRect(x, y, 1, 1); } })); });
-  const alb = $('.album'), stks = $$('.stk');
-  let foilOn = false; new IntersectionObserver((e) => (foilOn = e[0].isIntersecting)).observe(alb);
+  const alb = $('.album'), stks = $$('.stk'); /* le reflet est en CSS pur (scenes.css), sans calcul par image */
   new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && play('slap', 70)), { threshold: 0.4 }).observe(alb); const so = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { play('slap', 75); so.unobserve(e.target); } }), { rootMargin: '0px 0px -14% 0px' }); stks.forEach((e) => so.observe(e));
 
   /* ---------- 9. Défragmentation ---------- */
@@ -182,9 +181,9 @@
   const openToc = (v) => { toc.hidden = !v; chap.setAttribute('aria-expanded', v); };
   chap.addEventListener('click', () => { openToc(toc.hidden); play('click'); }); toc.addEventListener('click', (e) => { if (e.target.closest('a')) openToc(false); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !toc.hidden) { openToc(false); chap.focus(); } }); addEventListener('pointerdown', (e) => { if (!toc.hidden && !e.target.closest('#toc,#chap')) openToc(false); });
-  App.onFrame.push((p) => { const r = Math.round(lerp(4, 12, p)), x = lerp(4, snd.getBoundingClientRect().left - 34, p); hb.style.transform = `translateX(${x}px)`; hg.clearRect(0, 0, 28, 28); App.pixBall(hg, 14, 20 - r + 7 - 0, r, (x / Math.max(4, r)) % 6.283);
-    const m = scrollY + innerHeight * 0.45; let name = secs[0].dataset.chap; for (const s of secs) if (s.offsetTop <= m) name = s.dataset.chap; if (name !== cur) { cur = name; const k = secs.findIndex((s) => s.dataset.chap === name); chap.textContent = `${k + 1}/16 ${name}`; tl.forEach((a, i) => (i === k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))); }
-    if (foilOn) alb.style.setProperty('--foil', ((scrollY * 0.14 + (G3.mx || 0) * 30) % 200) + '%'); });
+  let right = innerWidth - 120, tops = []; App.onMeasure.push(() => { right = snd.getBoundingClientRect().left - 34; tops = secs.map((s) => s.offsetTop); });
+  App.onFrame.push((p) => { const r = Math.round(lerp(4, 12, p)), x = lerp(4, right, p); hb.style.transform = `translateX(${x}px)`; hg.clearRect(0, 0, 28, 28); App.pixBall(hg, 14, 20 - r + 7 - 0, r, (x / Math.max(4, r)) % 6.283);
+    const m = scrollY + innerHeight * 0.45; let name = secs[0].dataset.chap; for (let i = 0; i < secs.length; i++) if (tops[i] <= m) name = secs[i].dataset.chap; if (name !== cur) { cur = name; const k = secs.findIndex((s) => s.dataset.chap === name); chap.textContent = `${k + 1}/16 ${name}`; tl.forEach((a, i) => (i === k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))); } });
 
   /* ---------- Partage ---------- */
   const copy = $('#copy'), lnk = $('#lnk'), link = lnk.textContent;
