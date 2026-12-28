@@ -82,6 +82,9 @@
     for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const d = i * i + j * j; if (d <= r * r + r * 0.6) { g.fillStyle = d > (r - 1) * (r - 1) + r * 0.3 ? C.ink : (i - j > r * 0.75 ? '#9fdbe8' : '#fff'); g.fillRect(Math.round(x + i), Math.round(y + j), 1, 1); } }
     if (eyes) { const e = Math.max(1, Math.round(r / 5)); g.fillStyle = C.ink; g.fillRect(Math.round(x - r * 0.35), Math.round(y - r * 0.2), e, e + 1); g.fillRect(Math.round(x + r * 0.3), Math.round(y - r * 0.2), e, e + 1); }
   };
+  const WM = new Path2D(document.querySelector('#wm path').getAttribute('d'));
+  /* le logotype, centré en (x, y), sur w pixels de large */
+  const wordmark = (g, x, y, w, col) => { const k = w / 457; g.save(); g.translate(x, y); g.scale(k, k); g.translate(-257.5, -114.5); g.fillStyle = g.strokeStyle = col; g.lineWidth = 2.4; g.fill(WM, 'evenodd'); g.stroke(WM); g.restore(); };
   const small = document.createElement('canvas'); small.width = 136; small.height = 104;
   const drawLcd = (t) => {
     const g = small.getContext('2d'), w = 136, h = 104; g.imageSmoothingEnabled = false;
@@ -91,10 +94,10 @@
       g.fillStyle = C.lcd; g.fillRect(0, 0, w, h);
       g.textAlign = 'center'; g.fillStyle = C.ink;
       if (S.kind === 'boot') {
-        const k = clamp((t - G3.bootT) / 1.1), y = lerp(-20, 44, outBounce(k));
+        const k = clamp((t - G3.bootT) / 1.1), y = lerp(-20, 27, outBounce(k));
         pixBall(g, 68, Math.round(y), 15);
-        g.fillStyle = C.ink; g.fillRect(20, 61, 96, 1);
-        if (k >= 1) { g.font = '10px PressStart'; g.fillText('SNOWBALL', 69, 80); g.font = '8px PressStart'; if (Math.floor(t * 2.4) % 2) g.fillText('2026', 69, 95); }
+        g.fillStyle = C.ink; g.fillRect(20, 44, 96, 1);
+        if (k >= 1) { g.font = '8px PressStart'; if (Math.floor(t * 2.4) % 2) g.fillText('2026', 69, 98); }
       } else if (S.kind === 'num') {
         g.font = '8px PressStart'; g.fillText(S.small, 69, 26); let s = 18; g.font = s + 'px PressStart'; while (g.measureText(S.big).width > 126) { s--; g.font = s + 'px PressStart'; } g.fillText(S.big, 69, 60);
         const n = 14, k = S.k || 0; for (let i = 0; i < n; i++) { g.fillStyle = i / n < k ? C.ink : '#b3e4ec'; g.fillRect(12 + i * 8, 78, 6, 10); }
@@ -104,6 +107,7 @@
     }
     const G = lcdCtx; G.imageSmoothingEnabled = false; G.drawImage(small, 0, 0, 816, 624);
     if (S.kind !== 'off') { G.fillStyle = 'rgba(11,42,51,.07)'; for (let x = 0; x < 816; x += 6) G.fillRect(x, 0, 1, 624); for (let y = 0; y < 624; y += 6) G.fillRect(0, y, 816, 1); }
+    if (S.kind === 'boot' && t - G3.bootT >= 1.1) wordmark(G, 408, 402, 520, C.ink); /* en pleine définition, pas en pixels */
     if (S.clear) { G.globalAlpha = S.clear; G.fillStyle = C.lcd; G.fillRect(0, 0, 816, 624); G.globalAlpha = 1; }
     lcdTex.needsUpdate = true;
   };
@@ -140,6 +144,8 @@
     lcd = canvas(816, 624, () => {}); lcdCtx = lcd.getContext('2d'); lcdTex = tex(lcd); lcdTex.anisotropy = 8; lcdTex.generateMipmaps = false; lcdTex.minFilter = T.LinearFilter;
     parts.lcd = mesh(new T.PlaneGeometry(1.56, 1.193), new T.MeshBasicMaterial({ map: lcdTex, toneMapped: false }), [0, 0.03, 0.084]); parts.screen.add(parts.lcd);
     const led = mesh(new T.SphereGeometry(0.028, 16, 12), new T.MeshBasicMaterial({ color: '#5a2a44' }), [-0.84, 0.03, 0.084]); parts.led = led; parts.screen.add(led);
+    const wt = tex(canvas(512, 194, (g) => { g.clearRect(0, 0, 512, 194); wordmark(g, 256, 97, 500, '#fff'); })); wt.anisotropy = 8;
+    parts.screen.add(mesh(new T.PlaneGeometry(0.37, 0.14), new T.MeshBasicMaterial({ map: wt, transparent: true, toneMapped: false }), [0, -0.66, 0.084]));
     parts.screen.position.set(0, 0.66, 0.33);
     /* boutons */
     parts.btn = new T.Group();
