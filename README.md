@@ -18,6 +18,7 @@ Site personnel, construit avec [Astro](https://astro.build) et publié sur https
 - `src/styles` : le CSS global
 - `src/assets/cursors` : les curseurs de souris fin des années 90, branchés dans `src/styles/global.css` (variables `--cursor-…`)
 - `public/snowball-2026` : « Les coulisses de Snowball, édition 2026 », la rétrospective animée de Snowball, servie telle quelle sur `/snowball-2026/`. Page autonome en HTML, CSS et JS, ouverte dans un nouvel onglet depuis le dossier « Snowball Wrapped » (`src/pages/snowball-wrapped.astro`) ; PolySans est chargée depuis media.snowball.xyz
+- `public/every-run` : « Every run since 2013 », les courses de 13 ans dessinées à partir de leurs traces GPS, servie telle quelle sur `/every-run/`. `data.js` ne contient que des traces déjà coupées autour des lieux de départ et d’arrivée, avec le mois et l’année : ne jamais ajouter l’export Runkeeper ou des traces brutes dans ce dépôt public
 - `public` : les fichiers servis tels quels. `share.png` est l’image d’aperçu des liens partagés, ses textes sont dans `src/layouts/Base.astro`
 
 ```sh

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Every run since 2013</title>
+<meta name="description" content="13 years of my runs, from their GPS tracks: all at once from the same start line, drawing Paris one by one, and the same route 327 times.">
+<meta name="theme-color" content="#b43a22"><link rel="canonical" href="https://www.yoann.co/every-run/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website"><meta property="og:site_name" content="yoann.co"><meta property="og:url" content="https://www.yoann.co/every-run/"><meta property="og:title" content="Every run since 2013"><meta property="og:description" content="13 years of my runs, from their GPS tracks.">
+<meta property="og:image" content="https://www.yoann.co/every-run/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The GPS tracks of my runs drawing the streets of Paris"><meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Saira;font-weight:400;font-display:swap;src:url(fonts/saira-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Saira;font-weight:600;font-display:swap;src:url(fonts/saira-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Saira Extra Condensed";font-weight:800;font-display:swap;src:url(fonts/saira-extra-condensed-latin-800-normal.woff2) format("woff2")}
+:root{--red:#b43a22;--lane:#fff6e9;--night:#1b0d12;--sun:#ffd24a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--red);color:var(--lane);color-scheme:dark;font:16px/1.45 Saira,system-ui,sans-serif;display:flex;flex-direction:column}
+header{padding:14px max(16px,2.5vw) 10px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:end;justify-content:space-between;background:var(--red)}
+h1{margin:0;font:800 clamp(32px,5vw,52px)/.95 "Saira Extra Condensed","Arial Narrow",sans-serif}
+#home{color:inherit;display:inline-block;padding:4px 0;font-size:15px}#home:focus-visible{outline:3px solid var(--sun)}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 16px/1 Saira,system-ui,sans-serif;min-height:44px;padding:0 14px;border:2px solid var(--lane);background:transparent;color:var(--lane);border-radius:4px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button[aria-selected=true],button.go{background:var(--lane);color:var(--night)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+main{flex:1;min-height:300px;position:relative;background:var(--night);border:3px solid var(--lane);overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;left:16px;top:12px;pointer-events:none;text-shadow:0 0 6px var(--night),0 0 6px var(--night)}
+.big{font:800 clamp(40px,8vw,76px)/.9 "Saira Extra Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}
+#sub{max-width:30ch;margin-top:4px}
+#cap{position:absolute;left:16px;right:16px;bottom:12px;pointer-events:none;font-weight:600;text-shadow:0 0 6px var(--night),0 0 6px var(--night);max-width:62ch}
+#stage{flex:1;min-height:0;display:flex;gap:12px;margin:0 max(16px,2.5vw)}
+#tip{position:absolute;display:none;pointer-events:none;background:var(--lane);color:var(--night);padding:6px 10px;border-radius:4px;font-size:14px;max-width:230px}
+aside{width:290px;display:flex;flex-direction:column;min-height:0}aside[hidden]{display:none}
+h2{margin:0;font:800 28px/1 "Saira Extra Condensed","Arial Narrow",sans-serif}#si{margin:6px 0 10px;font-size:15px}
+#list{overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:6px}
+#list button{display:grid;grid-template-columns:52px 1fr;gap:0 10px;align-items:center;text-align:left;padding:6px 10px;min-height:56px;flex:none;border-width:1px;background:var(--red);line-height:1.2}
+#list b{grid-row:span 2;font:800 30px/1 "Saira Extra Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}#list small{font-weight:400;font-size:13px}
+#list button[aria-pressed=true],#years button[aria-pressed=true]{background:var(--lane);color:var(--night)}
+#track{flex:1 1 200px;position:relative;padding-top:30px}#hist{position:absolute;left:0;top:0;width:100%;height:34px}#track input{width:100%;display:block}#hl{font-size:13px;width:100%}
+#years{width:100%;display:grid;grid-template-columns:repeat(14,1fr);gap:4px}#years button{padding:0;border-width:1px;font-size:14px;background:var(--red)}#years i{display:block;height:5px;margin:5px 15% 0}
+footer{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:10px max(16px,2.5vw) 14px;background:var(--red)}
+#seek{height:30px;accent-color:var(--sun);margin:0}
+@media(max-width:760px){body{min-height:100%;height:auto}#stage{display:contents}main{flex:none;height:62vh;margin:0 16px}aside{width:auto;margin:6px 16px 20px}#list{flex:none;max-height:none;display:grid;grid-template-columns:1fr 1fr}#list button{grid-template-columns:38px 1fr;padding:6px 8px;font-size:14px}nav{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}nav button{padding:0 4px;font-size:15px}footer{order:1}aside{order:2}#years{grid-template-columns:repeat(7,1fr)}}
+</style></head><body>
+<header><div><a id="home" href="/">yoann.co</a><h1>Every run since 2013</h1></div><nav role="tablist" id="tabs">
+<button role="tab" id="t-bang" data-m="bang">All at once</button><button role="tab" id="t-paris" data-m="paris">Draw Paris</button><button role="tab" id="t-away" data-m="away">Away games</button></nav></header>
+<div id="stage"><main><canvas id="c" aria-label="Animated map of the runs"></canvas>
+<div class="hud"><div class="big" id="big"></div><div id="sub"></div></div><div id="cap" aria-live="polite"></div><div id="tip"></div></main>
+<aside id="side"><h2 id="st">Same run, again and again</h2><p id="si"></p><div id="list"></div></aside></div>
+<footer><button id="play" class="go">Pause</button><div id="track"><canvas id="hist" aria-hidden="true"></canvas><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position in the animation"></div><div id="hl"></div><div id="years" role="group" aria-label="Show one year"></div></footer>
+<script src="data.js"></script>
+<script>{
+const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// decode: each run becomes flat arrays x,y and a pen flag (0 = hidden stretch before this point)
+const raw=Uint8Array.from(atob(DATA.bin),c=>c.charCodeAt(0)),dv=new DataView(raw.buffer);let o=0;
+const R=DATA.runs.map(([grp,ym,cum,x,y,t0,dur,n,km,place])=>{const X=[0],Y=[0],P=[1];let a=0,b=0;const e=o+n;
+ while(o<e){const d=dv.getInt8(o);if(d===-128){const m=dv.getUint16(o+1,true),dx=dv.getInt16(o+3,true),dy=dv.getInt16(o+5,true);o+=7;for(let k=1;k<=m;k++){X.push(a+dx*k/m);Y.push(b+dy*k/m);P.push(0)}a+=dx;b+=dy}
+  else{a+=d;b+=dv.getInt8(o+1);o+=2;X.push(a);Y.push(b);P.push(1)}}
+ return{grp,ym,cum,x,y,t0,dur:dur*6,km,place,X,Y,P,n:X.length,c:null}});
+const ST=[[138,92,196],[208,69,143],[244,100,77],[255,165,61],[255,240,160]],col=(yr,a=1)=>{const f=Math.min(3.999,(yr-2013)/13*4),i=f|0,k=f-i;return`rgba(${ST[i].map((v,j)=>Math.round(v+(ST[i+1][j]-v)*k))},${a})`};
+R.forEach(r=>{r.yr=2013+(r.ym/12|0);r.c=col(r.yr)});
+const MON='January February March April May June July August September October November December'.split(' ');
+R.forEach((r,i)=>r.id=i);
+const RT=DATA.routes.map(([name,grp,km,pace,ids],i)=>{const m=ids.map(j=>R[j]);m.forEach(r=>r.rt=i);return{name,grp,km,pace,m,a:m[0].yr,b:m.at(-1).yr}});
+let sel=null,hov=null; // sel: {kind:'route'|'year',v,set}
+const on=r=>!sel||sel.set.has(r),pool=()=>sel?[...sel.set]:R,pc=s=>(s/60|0)+':'+String(s%60).padStart(2,'0');
+let W=0,H=0,D=1,mode='',t=0,run=true,last=0;
+const lay=document.createElement('canvas'),L=lay.getContext('2d');let drawn=-1,stage=-1;
+function size(){D=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=lay.width=W*D;cv.height=lay.height=H*D;drawn=-1;stage=-1;if(mode)hist()}
+const fmt=s=>{const h=s/3600|0,m=(s%3600)/60|0;return h?h+':'+String(m).padStart(2,'0'):m+' min'},mmss=s=>(s/60|0)+':'+String(Math.floor(s%60)).padStart(2,'0');
+
+/* ---- All at once: t runs 0..1, clock speeds up as the crowd thins ---- */
+let END=1490,clock=u=>sel?u*END:u<.55?u/.55*240:240+((u-.55)/.45)**1.5*(END-240); // in 10 s steps
+const cap=[[0,'Every run leaves from the same spot, at the same second. Ready?'],[60,'Each dot is me on a different day.'],[170,'Around 30 minutes. This is where most of my runs end: 5k and a shower.'],[215,'The 5k crowd is gone. Only the longer runs are left.'],[460,'Past 1 h 15. These are mostly marathon training, in 2016, 2017 and 2019.'],[800,'Past two hours. I must have been very bored, or very motivated.'],[1185,'Two dots left: the Loch Ness Marathon, 2016 and 2019.'],[1398,'2016 me finishes in 3:52. 2019 me is still out there, suffering.'],[1482,'4:06. Everybody is home. Here is the whole firework.']];
+// camera: each stage frames every point reached before the next one starts, so nobody leaves the picture
+let SC,BB;function camera(){END=sel?Math.max(...pool().map(r=>r.dur))+6:1490;SC=sel?[0]:[0,150,240,330,480,640,1050];BB=SC.map(()=>[-150,150,-150,150]);
+for(const r of pool())for(let i=0;i<r.n;i++){const k=r.t0+i,x=r.X[i],y=r.Y[i];for(let j=SC.length-1;j>=0;j--){if(j<SC.length-1&&k>SC[j+1]+1)break;const q=BB[j];if(x<q[0])q[0]=x;if(x>q[1])q[1]=x;if(y<q[2])q[2]=y;if(y>q[3])q[3]=y}}}
+let view=null; // last projection, for the pointer
+function bang(){if(!SC)camera();const k=clock(t);let s=0;SC.forEach((a,i)=>{if(k>=a)s=i});
+ const fin=t>=.985;if(fin)s=SC.length-1;
+ const[x0,x1,y0,y1]=BB[s],px=Math.min((W-32)/(x1-x0),(H-84)/(y1-y0))*D;if(stage!==s||k<drawn||fin&&drawn!==1e9){stage=s;L.clearRect(0,0,lay.width,lay.height);drawn=0}
+ const upto=fin?1e9:k,cx=W*D/2-(x0+x1)/2*px,cy=(H-44)*D/2-(y0+y1)/2*px;
+ if(drawn<upto){L.lineWidth=D*(fin?1:.9);L.lineJoin='round';L.globalAlpha=sel?(sel.set.size>60?.25:.6):fin?.5:.3;for(const r of pool()){const a=Math.max(0,Math.floor(drawn)-r.t0),b=Math.min(r.n-1,Math.floor(upto)-r.t0);if(b<=a)continue;L.strokeStyle=r.c;L.beginPath();L.moveTo(cx+r.X[a]*px,cy+r.Y[a]*px);for(let i=a+1;i<=b;i++)r.P[i]?L.lineTo(cx+r.X[i]*px,cy+r.Y[i]*px):L.moveTo(cx+r.X[i]*px,cy+r.Y[i]*px);L.stroke()}L.globalAlpha=1;drawn=upto}
+ g.drawImage(lay,0,0);
+ view={px,f:r=>[cx,cy],k:fin?1e9:k};
+ let out=0;for(const r of pool()){if(k<r.dur)out++;const q=k-r.t0;if(q<0||q>=r.n-1||fin)continue;const i=q|0,f=q-i,x=cx+(r.X[i]+(r.X[i+1]-r.X[i])*f)*px,y=cy+(r.Y[i]+(r.Y[i+1]-r.Y[i])*f)*px;g.fillStyle=r.c;const z=(sel||k>400?4:2.2)*D;g.beginPath();g.arc(x,y,z,0,7);g.fill()}
+ const bm=[200,500,1000,2000,5000].filter(m=>m*px<W*D*.2).at(-1)||200,bar=bm*px,by=W<600?100:136;g.strokeStyle='#fff6e999';g.lineWidth=D;g.beginPath();g.moveTo(16*D,by*D);g.lineTo(16*D+bar,by*D);g.stroke();g.fillStyle='#fff6e9';g.font=`600 ${14*D}px Saira,sans-serif`;g.textAlign='left';g.fillText(bm<1000?bm+' m':bm/1000+' km',16*D,(by+18)*D);
+ $('big').textContent=fin?pool().length+(sel?' times':' runs'):fmt(k*10);$('sub').textContent=fin?(sel?'':'of my 1,220 GPS runs. The others stay too close to home.'):out===1?'1 of me still running':out+' of me still running';
+ if(sel)return sel.kind==='route'?'The same run on '+sel.set.size+' different days. The spread between the dots is my good days and my bad days.':sel.v+': '+sel.set.size+' runs with a track, all leaving together.';
+ let c='';cap.forEach(([a,x])=>{if(k>=a)c=x});return fin?cap.at(-1)[1]:c}
+
+/* ---- Draw Paris ---- */
+const P0=R.filter(r=>r.grp===0),SPOTS=[['Buttes-Chaumont',48.8809,2.3828],['Bastille',48.8532,2.3692],['Nation',48.8484,2.3959],['Lac Daumesnil',48.8316,2.414],['Parc Montsouris',48.8222,2.338],['Champ de Mars',48.8556,2.2986]].map(([n,a,b])=>[n,(b-2.345)*73260,(48.86-a)*111320]);
+function trace(c,r,px,cx,cy,ox,oy){c.beginPath();c.moveTo(cx+(r.X[0]+ox)*px,cy+(r.Y[0]+oy)*px);for(let i=1;i<r.n;i++){const x=cx+(r.X[i]+ox)*px,y=cy+(r.Y[i]+oy)*px;r.P[i]?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
+function line(c,A,px,cx,cy){c.beginPath();A.forEach(([x,y],i)=>c[i?'lineTo':'moveTo'](cx+x*px,cy+y*px));c.stroke()}
+const TOP={};for(const r of P0)if(r.rt!=null){const y=TOP[r.yr]||={};y[r.rt]=(y[r.rt]||0)+1}
+const best=y=>Object.entries(TOP[y]||{}).sort((a,b)=>b[1]-a[1])[0];
+function paris(){const PA=sel?P0.filter(on):P0;if(!PA.length){g.drawImage(lay,0,0);$('big').textContent=sel.v;$('sub').textContent='';return'No run with a track in Paris that year.'}const n=Math.min(PA.length,Math.floor(t*PA.length*1.04)),px=Math.min(W/11600,H/10400)*D,cx=W*D/2-1700*px,cy=H*D/2-1100*px;
+ if(n<drawn||drawn<0){L.clearRect(0,0,lay.width,lay.height);drawn=0;L.lineJoin='round';L.globalAlpha=1;L.fillStyle='#26141b';L.beginPath();DATA.paris.forEach(([x,y],i)=>L[i?'lineTo':'moveTo'](cx+x*px,cy+y*px));L.fill();L.lineWidth=170*px;L.strokeStyle='#2f4558';line(L,DATA.seine,px,cx,cy);if(sel){L.lineWidth=D;L.globalAlpha=.07;L.strokeStyle='#fff6e9';for(const r of P0)trace(L,r,px,cx,cy,r.x,r.y)}}
+ L.lineWidth=(sel?1.8:1.3)*D;L.lineJoin='round';L.globalAlpha=sel?.5:.34;for(;drawn<n;drawn++){const r=PA[drawn];L.strokeStyle=r.c;trace(L,r,px,cx,cy,r.x,r.y)}L.globalAlpha=1;
+ g.drawImage(lay,0,0);const done=t>=.985;
+ if(!done)for(let i=Math.max(0,n-5);i<n;i++){g.strokeStyle='#fff';g.globalAlpha=(i-n+6)/6;g.lineWidth=2.4*D;trace(g,PA[i],px,cx,cy,PA[i].x,PA[i].y)}g.globalAlpha=1;
+ view={px,f:r=>[cx+r.x*px,cy+r.y*px],k:1e9,n,PA};
+ {g.font=`600 ${14*D}px Saira,sans-serif`;g.textAlign='center';g.fillStyle='#8fb0c8';g.fillText('Seine',cx-1700*px,cy-250*px);for(const[s,x,y]of SPOTS){const X=cx+x*px,Y=cy+y*px;if(X<60*D||X>W*D-60*D)continue;g.lineWidth=4*D;g.strokeStyle='#1b0d12';g.strokeText(s,X,Y-16*D);g.fillStyle='#fff6e9';g.fillText(s,X,Y-16*D)}}
+ const r=PA[Math.max(0,n-1)],q=best(r.yr);
+ if(sel){$('big').textContent=n+(n===1?' time':sel.kind==='route'?' times':' runs');$('sub').textContent=done?'':MON[r.ym%12]+' '+r.yr;return sel.kind==='year'&&best(sel.v)?'My usual in '+sel.v+': '+RT[best(sel.v)[0]].name+', '+best(sel.v)[1]+' times.':''}
+ $('big').textContent=done?'13 years':MON[r.ym%12].slice(0,3)+' '+r.yr;$('sub').textContent=(done?DATA.total[1]:r.cum).toLocaleString('en')+' km run so far, everywhere';
+ return done?'The gaps are around where I lived. Nice try.':q&&q[1]>3?'My usual in '+r.yr+': '+RT[q[0]].name+', '+q[1]+' times.':''}
+
+/* ---- Away games ---- */
+const AW=[];for(const r of R)if(r.grp===1){let a=AW.find(a=>a.n===r.place);a||AW.push(a={n:r.place,r:[]});a.r.push(r)}
+AW.forEach(a=>a.best=a.r.reduce((p,q)=>q.km>p.km?q:p));AW.sort((a,b)=>(b.n==='Loch Ness')-(a.n==='Loch Ness')||a.best.ym-b.best.ym);
+function away(){const top=W<600?100:118,n=AW.length,cols=W<480?3:W<900?4:5,rows=Math.ceil(n/cols),w=W/cols,h=(H-top-40)/rows;
+ AW.forEach((a,i)=>{const r=a.best;let x0=0,x1=0,y0=0,y1=0;for(let j=0;j<r.n;j++){x0=Math.min(x0,r.X[j]);x1=Math.max(x1,r.X[j]);y0=Math.min(y0,r.Y[j]);y1=Math.max(y1,r.Y[j])}
+  const px=Math.min((w-30)/(x1-x0||1),(h-44)/(y1-y0||1))*D,ox=((i%cols)+.5)*w*D-(x0+x1)/2*px,oy=(top+((i/cols|0)*h)+(h-36)/2)*D-(y0+y1)/2*px;
+  const q=Math.min(1,t*1.25-i*.018)*(r.n-1);if(q<=0)return;
+  g.strokeStyle=r.c;g.lineWidth=2.2*D;g.lineJoin='round';g.beginPath();g.moveTo(ox,oy);for(let j=1;j<=q;j++)g.lineTo(ox+r.X[j]*px,oy+r.Y[j]*px);g.stroke();
+  const j=q|0;g.fillStyle='#fff';g.beginPath();g.arc(ox+r.X[j]*px,oy+r.Y[j]*px,3.5*D,0,7);g.fill();
+  g.textAlign='center';g.fillStyle='#fff6e9';const X=((i%cols)+.5)*w*D,Y=(top+((i/cols|0)+1)*h-20)*D;g.font=`600 ${(W<600?13:15)*D}px Saira,sans-serif`;g.fillText(a.n,X,Y);g.fillStyle='#fff6e9bb';g.font=`400 ${13*D}px Saira,sans-serif`;g.fillText(r.km+' km, '+r.yr,X,Y+16*D)});
+ $('big').textContent=AW.length+' places';$('sub').textContent='Not drawn at the same scale.';return''}
+
+const V={bang:[bang,70],paris:[paris,45],away:[away,9]};
+const redraw=()=>{drawn=-1;stage=-1;SC=null;hov=null;$('tip').style.display='none';panel()};
+function pick(kind,v){if(sel&&sel.kind===kind&&sel.v===v)sel=null;else sel={kind,v,set:new Set(kind==='route'?RT[v].m:R.filter(r=>r.yr===v))};t=calm?1:0;run=!calm;redraw();if(innerWidth<=760)document.querySelector('main').scrollIntoView({block:'start',behavior:calm?'auto':'smooth'})}
+const span=q=>q.a===q.b?q.a:q.a+' to '+q.b;
+DATA.years.forEach(([y])=>{const b=document.createElement('button');b.textContent="'"+String(y).slice(2);b.setAttribute('aria-label',y);const i=document.createElement('i');i.style.background=col(y);b.append(i);b.onclick=()=>pick('year',y);b.dataset.y=y;$('years').append(b)});
+RT.forEach((q,i)=>{const b=document.createElement('button'),n=document.createElement('b'),s=document.createElement('span'),d=document.createElement('small');n.textContent=q.m.length;s.textContent=q.name;d.textContent=q.km+' km, '+span(q);b.append(n,s,d);b.dataset.i=i;b.onclick=()=>pick('route',i);$('list').append(b)});
+function panel(){$('side').hidden=$('years').hidden=mode==='away';$('years').style.display=mode==='away'?'none':'';
+ document.querySelectorAll('#list button').forEach(b=>{const i=+b.dataset.i;b.hidden=mode==='paris'&&RT[i].grp!==0;b.style.display=b.hidden?'none':'';b.setAttribute('aria-pressed',!!sel&&sel.kind==='route'&&sel.v===i)});
+ document.querySelectorAll('#years button').forEach(b=>b.setAttribute('aria-pressed',!!sel&&sel.kind==='year'&&sel.v===+b.dataset.y));
+ const q=sel&&sel.kind==='route'&&RT[sel.v],Y=sel&&sel.kind==='year'&&DATA.years.find(y=>y[0]===sel.v);
+ $('si').textContent=q?q.name+': '+q.m.length+' times, '+span(q)+'. Usually '+q.km+' km at '+pc(q.pace)+' per km. Tap it again to see everything.':Y?Y[0]+': '+Y[1]+' runs, '+Y[2]+' km in total. Tap the year again to see everything.':'Almost one run out of three on this page is the same one. Pick a route to isolate it.';hist()}
+function hist(){const c=$('hist'),w=c.clientWidth,h=34;if(!w)return;c.width=w*D;c.height=h*D;const x=c.getContext('2d'),N=sel?24:Math.max(24,Math.min(90,w/7|0)),B=Array(N).fill(0);
+ if(mode==='away'||mode==='paris'&&sel){$('hl').textContent='';return}
+ const P=mode==='bang'?pool():P0.filter(on);if(mode==='bang'){if(!SC)camera();let j=0;const S=P.map(r=>r.dur).sort((a,b)=>a-b);for(let i=0;i<N;i++){const k=clock((i+1)/N);while(j<S.length&&S[j]<=k){B[i]++;j++}}}
+ else P.forEach((r,i)=>{B[Math.min(N-1,i/P.length/1.04*N|0)]+=r.km});
+ const m=Math.max(...B,1);B.forEach((v,i)=>{x.fillStyle=mode==='paris'&&P.length?col(P[Math.min(P.length-1,i/N*1.04*P.length|0)].yr):'#fff6e9cc';const e=v/m*(h-4);x.fillRect((8+i*(w-16)/N)*D,(h-e)*D,((w-16)/N-1.5)*D,e*D)});
+ $('hl').textContent=mode==='bang'?'Bars: how many runs stop at that moment.':'Bars: kilometres run, oldest on the left.'}
+cv.addEventListener('pointermove',e=>find(e));cv.addEventListener('pointerdown',e=>find(e));cv.addEventListener('pointerleave',()=>{hov=null;$('tip').style.display='none'});
+function find(e){if(mode==='away'||!view)return;const b=cv.getBoundingClientRect(),mx=(e.clientX-b.left)*D,my=(e.clientY-b.top)*D;let bd=(e.pointerType==='touch'?22:12)*D,hit=null;bd*=bd;
+ for(const r of mode==='paris'?(view.PA||[]).slice(0,view.n):pool()){const[ox,oy]=view.f(r),m=Math.min(r.n,view.k-r.t0);for(let i=0;i<m;i++){if(!r.P[i])continue;const dx=ox+r.X[i]*view.px-mx,dy=oy+r.Y[i]*view.px-my,d=dx*dx+dy*dy;if(d<bd){bd=d;hit=r}}}
+ hov=hit;const T=$('tip');if(!hit){T.style.display='none';return}
+ const q=hit.rt!=null&&RT[hit.rt];T.textContent=(hit.place?hit.place+', ':'')+MON[hit.ym%12]+' '+hit.yr+': '+hit.km+' km in about '+fmt(hit.dur*10)+'.'+(q?' '+q.name+', run '+q.m.length+' times.':(hit.place?'':' Not one of my regular routes.'));
+ T.style.display='block';const x=(e.clientX-b.left),y=(e.clientY-b.top);T.style.left=Math.max(6,Math.min(x+14,W-T.offsetWidth-6))+'px';T.style.top=Math.max(6,y-T.offsetHeight-14)+'px'}
+function glow(){if(!hov||!view||mode==='away')return;const[ox,oy]=view.f(hov);g.strokeStyle='#fff';g.lineWidth=2.6*D;trace(g,hov,view.px,ox,oy,0,0)}
+function go(m){mode=m;t=0;run=true;view=null;if(sel&&(m==='away'||m==='paris'&&sel.kind==='route'&&RT[sel.v].grp!==0))sel=null;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m));if(calm){t=1;run=false}redraw();try{history.replaceState(null,'','#'+m)}catch{}}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.m));
+$('play').onclick=()=>{if(t>=1){t=0;run=true}else run=!run};$('seek').oninput=e=>{t=e.target.value/1000;run=false};
+let lc='';function loop(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;const[f,s0]=V[mode],s=sel?16:s0;if(run&&s)t=Math.min(1,t+dt/s);
+ if(document.activeElement!==$('seek')||run)$('seek').value=t*1000;$('play').textContent=t>=1?'Replay':run?'Pause':'Play';
+ g.fillStyle='#1b0d12';g.fillRect(0,0,cv.width,cv.height);const c=f(dt);glow();if(c!==lc)$('cap').textContent=lc=c;requestAnimationFrame(loop)}
+new ResizeObserver(size).observe(cv);size();const h=location.hash.slice(1);go(V[h]?h:'bang');
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(V[h]&&h!==mode)go(h)});
+requestAnimationFrame(loop)}
+</script></body></html>
